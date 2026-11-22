@@ -61,8 +61,8 @@ defined by the domain (repository interface, event dispatch) and provides HTTP, 
 :::
 
 The direction of dependencies is unambiguous: Symfony depends on the domain (it implements its interfaces), never the other way around.
-From Symfony, the domain layer imports only `Symfony\Component\Uid`. The only trace of infrastructure in it
-is the Doctrine mapping attributes (see the [mapping choice](#mapping-volba-heading)). That is why
+From Symfony, the domain layer imports only `Symfony\Component\Uid`. The only traces of infrastructure in it
+are the Doctrine mapping attributes (see the [mapping choice](#mapping-volba-heading)). That is why
 Doctrine can be replaced with another ORM, and Messenger with another bus system, without touching domain
 logic; only the metadata gets rewritten. Hexagonal, onion, and clean architecture
 all formalize this direction of dependencies. The [chapter on architectural styles](/architektonicke-styly) compares them.
@@ -387,7 +387,7 @@ final readonly class Email
     {
         // Form input is normalized here (lowercase, trim).
         // The constructor only validates the value and never changes it, which protects
-        // the invariant "two instances with the same value are equivalent".
+        // the invariant “two instances with the same value are equivalent.”
         return new self(mb_strtolower(trim($raw)));
     }
 
@@ -464,7 +464,7 @@ A few details worth knowing:
 - **It does not verify that the mailbox exists.** Valid syntax ≠ a deliverable address.
 
 The domain layer therefore validates only the **syntax**. Whether the address is real is confirmed
-only by an e-mail with a verification link (an out-of-band process), which the domain models
+only by an email with a verification link (an out-of-band process), which the domain models
 as an `EmailVerification` aggregate or an `EmailVerificationRequested` event.
 For more thorough syntax validation there is the
 [`egulias/email-validator`](https://github.com/egulias/EmailValidator) library,
@@ -724,7 +724,7 @@ and commits. The repository then only calls `persist()` and controls neither the
 The middleware also changes the moment of the commit: `flush()` writes the SQL, and the commit happens
 only in the middleware after the handler finishes. A synchronous dispatch in the handler therefore runs
 inside an open transaction. Listeners in the same process do not mind; a rollback reverts
-their writes too. Side effects outside the process (e-mail, broker), however, would react to
+their writes too. Side effects outside the process (email, broker), however, would react to
 an event that never happened. They belong in the [Outbox](/outbox-pattern), where the
 event is committed together with the aggregate.
 
@@ -744,7 +744,7 @@ Object Pattern**; in the literature the name *persistence model* has taken hold,
 and its general parent pattern is Fowler's *Data Mapper* (*PoEAA*, 2002)
 [[4]](https://martinfowler.com/eaaCatalog/dataMapper.html).
 
-The two most frequently cited advocates of a pure domain are against it. Vladimir Khorikov
+Yet the two most frequently cited advocates of a pure domain are against it. Vladimir Khorikov
 calls a full-fledged persistence model too expensive. The complexity grows with every
 one-to-many and many-to-many association. On top of that, you lose the ORM change tracking that
 reliable domain events depend on
@@ -898,7 +898,7 @@ The Persisted Object Pattern keeps the domain entirely outside the ORM: it has n
   the existing `UserPersistenceModel` and overwrite its fields; a new instance would
   collide with the primary key and reset the optimistic lock.
 
-The Persisted Object pays off **only in contexts where the separation really
+The Persisted Object Pattern pays off **only in contexts where the separation really
 matters** (a high-value Core Domain, long-term maintenance, a plan
 to replace persistence). For most Bounded Contexts, attributes are an acceptable compromise.
 :::
@@ -913,7 +913,7 @@ columns. The risk of drift does not go away, though: the component maps what you
 and does not report a missing field.
 
 The remaining examples in the book stay with attributes directly on aggregates and do not develop the Persisted Object
-Pattern further. The principles are the same; each aggregate only needs its own mapper.
+Pattern further. The principles are the same; the only difference is that each aggregate needs its own mapper.
 
 ## 10.07 Doctrine custom types for Value Objects {#doctrine-custom-types}
 
@@ -1196,7 +1196,7 @@ and `cancel()`, because each operation carries its own invariant and its own eve
 `OrderPaid` says more than `OrderStatusChanged(Confirmed, Paid)`. If you keep both,
 you get two paths into the same state that record different events: `markPaid()`
 emits `OrderPaid`, `transitionTo()` emits `OrderStatusChanged`. A projection that
-listens to only one of them then sees the change one time and misses it another, depending on which path was taken.
+listens to only one of them then sees the change on one path and misses it on the other.
 
 A generic transition pays off where there are many states, the transitions are uniform,
 and distinct events would bring nothing: a ticket workflow, document states in an approval process.
@@ -1250,7 +1250,7 @@ is an anti-pattern: it weakens the aggregate and leads to an anemic model.
 :::code{language="php" filename="src/Ordering/Domain/Service/PaymentService.php (ANTI-PATTERN)"}
 <?php
 
-// ANTI-PATTERN: the rule "only a confirmed order can be paid" is an invariant
+// ANTI-PATTERN: the rule “only a confirmed order can be paid” is an invariant
 // of the Order aggregate, not the responsibility of an external service.
 final class PaymentService
 {
@@ -1384,7 +1384,7 @@ The handler writes two aggregates in one transaction. That is a deviation from t
 of Vernon's [exceptions](/navrh-agregatu#breaking-the-rule) covers it. Splitting it into two
 transactions would allow a paid order without a payment. But according to Khononov, an invariant shared
 by two aggregates is a signal that the boundary between `Order` and `Payment` lies
-somewhere else. The example keeps the deviation for simplicity; that is why the canonical model leaves payment
+somewhere else. The example keeps the deviation for simplicity. The canonical model heeds that signal: it leaves payment
 in the `Payment` context and sends the order only `markPaid()`. An alternative within
 a single context is eventual consistency: `Order` records
 `PaymentRecorded`, and `Payment` is created only in reaction to the event. The cost is a window during which the
@@ -1423,7 +1423,7 @@ conditions around the code.
 
 The full treatment, including the PHP implementation, the combinators, and the integration with Doctrine,
 is in the [Specification Pattern](/mene-zname-vzory#specification) section
-of Supporting Tactical Patterns.
+of the Supporting Tactical Patterns chapter.
 
 ## 10.11 Implementing domain events {#domain-events}
 
@@ -1460,7 +1460,7 @@ final readonly class UserRegistered
 :::
 :::
 
-`UserRegistered` carries the minimum needed to restore context: the user ID, the e-mail, and the time of registration.
+`UserRegistered` carries the minimum needed to restore context: the user ID, the email, and the time of registration.
 Unlike the order events, which carry value objects (see
 [Aggregate Design](/navrh-agregatu#references-by-id)), these are primitives. The Identity context
 ([Authorization in DDD](/autorizace-v-ddd)) also subscribes to the event, which is why it has the shape
@@ -1670,7 +1670,7 @@ activation model with `VerificationToken` in the chapters
 
 The trio of command, handler, and bus appears here for the first time, so a brief word on the terms.
 A **command** is an immutable object describing an intent:
-“register a user with this name and e-mail.” It has no behavior and carries only the use case
+“register a user with this name and email.” It has no behavior and carries only the use case
 data. A **handler** is the class that carries out the command: it loads the aggregates, calls
 the domain method, and saves the result.
 
@@ -1792,8 +1792,8 @@ final readonly class RegisterUserHandler
 ### The race condition in the naive variant with `findByEmail()` {#register-race-heading}
 
 A naive handler checks uniqueness through `findByEmail()` before `save()`.
-That is a **TOCTOU race**: two parallel registrations with the same e-mail both pass the check (the database has not yet seen
-the other one's write), and both are saved successfully. You end up with two users with the same e-mail.
+That is a **TOCTOU race**: two parallel registrations with the same email both pass the check (neither of them sees
+the other one's write yet), and both are saved successfully. You end up with two users with the same email.
 
 A safe solution has two layers:
 
@@ -1803,7 +1803,7 @@ A safe solution has two layers:
 - **Translation into a domain exception** in the command handler, so the controller does not
   have to know infrastructure types. The repository cannot do it in this form, because its `save()`
   only calls `persist()`. The handler therefore deliberately imports `EntityManagerInterface`
-  and the DBAL exception. It is a pragmatic concession from the
+  and the DBAL exception. It is a pragmatic departure from the
   [Dependency Rule](/architektonicke-styly#clean), forced by the explicit flush.
 
 The explicit `flush()` in the handler has a concrete reason: the database constraint is
@@ -1924,11 +1924,11 @@ where `GetUserProfileHandler` reads from its own read repository and returns a r
 DDD has two kinds of validation, each in a different layer:
 
 - **Symfony Validator (application layer)** – validation of input data
-  at the level of Commands and Queries: e-mail format, name length, required fields.
+  at the level of Commands and Queries: email format, name length, required fields.
   The `#[Assert\Email]` and `#[Assert\NotBlank]` attributes belong directly
   on the command classes. This validation protects the domain layer from invalid input.
 - **Domain validation (domain layer)** – domain rules enforced by
-  entities, aggregates, and value objects: “a user with this e-mail already exists,”
+  entities, aggregates, and value objects: “a user with this email already exists,”
   “an order cannot be confirmed without items.” It is part of the domain model
   and must not depend on the Symfony Validator.
 
@@ -1938,7 +1938,7 @@ ends with an understandable error message, not a domain exception. The order of 
 has a visible consequence: the validator runs on the raw string from the request, that is, **before**
 `Email::fromUserInput()`. An address with leading or trailing spaces therefore ends in a 422, not a 409; normalization
 never gets to it. Semantic
-rules (“a user with this e-mail already exists”) belong exclusively to the domain layer.
+rules (“a user with this email already exists”) belong exclusively to the domain layer.
 
 The double format check is not free redundancy: both sides have to agree.
 `Assert\Email` defaults to the `html5` mode, which is looser than `strict`; the
@@ -2230,7 +2230,7 @@ services:
     #
     # WARNING: these directories appear only in chapters 11, 14, and 15. If you read
     # in order, add each line with its chapter – otherwise container
-    # compilation fails with "The file ../src/Reporting/ does not exist".
+    # compilation fails with “The file ../src/Reporting/ does not exist.”
     # ──────────────────────────────────────────────────
     App\Identity\: { resource: '../src/Identity/', exclude: ['../src/Identity/Domain/'] }
     App\Outbox\:    { resource: '../src/Outbox/' }
@@ -2238,7 +2238,7 @@ services:
     App\Reporting\: { resource: '../src/Reporting/' }
     # The bus middleware from 12.15 sits outside the contexts. Add this line
     # only together with it – a nonexistent directory breaks container compilation with
-    # "The file ../src/Infrastructure/ does not exist".
+    # “The file ../src/Infrastructure/ does not exist.”
     App\Infrastructure\: { resource: '../src/Infrastructure/' }
     App\Payment\:   { resource: '../src/Payment/',   exclude: ['../src/Payment/Domain/Event/'] }
     App\Warehouse\: { resource: '../src/Warehouse/', exclude: ['../src/Warehouse/Domain/Event/'] }
@@ -2304,7 +2304,7 @@ The domain models, repositories, and value objects of a specific context (includ
 - question: How do you tell an Application Service from a Domain Service?
   answer: 'A Domain Service holds pure domain logic that naturally belongs to no aggregate or value object; it is stateless and does not talk to the infrastructure. An Application Service, by contrast, orchestrates a use case: it takes input from the controller, loads aggregates through the repository, calls the domain logic, and hands the result over for persistence. An Application Service never contains domain rules, only a sequence of steps. A detailed analysis is in the <a href="#application-services">Implementing application services section</a> and the <a href="#domain-services">Domain services (and when not to use them) section</a>.'
 - question: Should domain operations throw exceptions or return a Result type?
-  answer: 'In the PHP and Symfony ecosystem, exceptions are the dominant approach. When an invariant is violated, the aggregate throws a specific domain exception (for example, <code>InsufficientFundsException</code>). The application layer translates it into an HTTP response or a message for the user. A Result/Either type is possible in PHP, but it adds complexity without a matching benefit. Controllers react only to domain subtypes, never to a generic <code>Exception</code>. The variants are analyzed in the <a href="#error-handling">Error handling strategy in DDD section</a>.'
+  answer: 'In the PHP and Symfony ecosystem, exceptions are the dominant approach. When an invariant is violated, the aggregate throws a specific domain exception (for example, <code>InsufficientFundsException</code>). The application layer translates it into an HTTP response or a message for the user. A Result/Either type is possible in PHP, but it adds complexity without a matching benefit. Controllers react only to domain subtypes (with Messenger, unwrapped from <code>HandlerFailedException</code>) and never catch a generic <code>Exception</code>. The variants are analyzed in the <a href="#error-handling">Error handling strategy in DDD section</a>.'
 - question: When should you use a Doctrine Custom Type for a Value Object?
-  answer: 'A Doctrine Custom Type fits where a value object is stored as a simple value in a single column: an e-mail, a URL, a custom identifier. The Custom Type translates the value object into a primitive on write and reconstructs it on read. Domain code then always works with a typed object. For value objects composed of several columns, such as <code>Money</code> with an amount and a currency, <code>embeddable</code> mapping is a better fit. A detailed analysis is in the <a href="#doctrine-custom-types">Doctrine custom types for Value Objects section</a>.'
+  answer: 'A Doctrine Custom Type fits where a value object is stored as a simple value in a single column: an email, a URL, a custom identifier. The Custom Type translates the value object into a primitive on write and reconstructs it on read. Domain code then always works with a typed object. For value objects composed of several columns, such as <code>Money</code> with an amount and a currency, <code>embeddable</code> mapping is a better fit. A detailed analysis is in the <a href="#doctrine-custom-types">Doctrine custom types for Value Objects section</a>.'
 :::

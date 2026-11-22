@@ -129,7 +129,7 @@ At any given moment, a developer has **one concrete question**: “may they see 
 
 ## 11.02 Four layers of authorization {#ctyri-vrstvy}
 
-First, the strategic context. Identity and permissions form a **Bounded Context** of their own, which Vernon calls the Identity and Access Context in *Implementing Domain-Driven Design*. In the `IDDD_Samples` reference implementation, it stands as a separate module next to Collaboration and Agile PM, and the other contexts consume it as a service. Typologically, it is a [Generic Subdomain](/subdomeny#tri-kategorie): it is bought (Keycloak, Auth0, an OIDC provider), not modeled in-house. The authorization *decision*, however, stays in the consuming context, because it depends on that context's entities and states. The source of identities and roles lies outside it, and [Context Mapping](/context-mapping) describes the link between the two as an Open Host Service.
+First, the strategic context. Identity and permissions form a **Bounded Context** of their own, which Vernon calls the Identity and Access Context in *Implementing Domain-Driven Design*. In the `IDDD_Samples` reference implementation, it stands as a separate module next to Collaboration and Agile PM, and the other contexts consume it as a service. In terms of subdomain type, it is a [Generic Subdomain](/subdomeny#tri-kategorie): it is bought (Keycloak, Auth0, an OIDC provider), not modeled in-house. The authorization *decision*, however, stays in the consuming context, because it depends on that context's entities and states. The source of identities and roles lies outside it, and [Context Mapping](/context-mapping) describes the link between the two as an Open Host Service.
 
 Inside the consuming context, the decision is made in four successive layers. Each has its own question, Symfony tool, and granularity. The layers act as *filters*: each next one answers a finer question and assumes that the previous one has already said “yes.”
 
@@ -403,7 +403,7 @@ final readonly class CreateSecurityUserOnUserRegistered
 :::
 
 The listener fetches the hash from the aggregate, because it does not belong in the domain event. The event may be
-serialized, and a password fingerprint in the payload is an unnecessary risk. The price is a dependency of `Identity`
+serialized, and a password hash in the payload is an unnecessary risk. The price is a dependency of `Identity`
 on the `UserManagement` repository; it is a one-way link to an interface, not to a model,
 and `Identity` is a generic context that only serves the others. The listener writes a Doctrine entity of the security layer,
 so it lives in the infrastructure next to `SecurityUser`, not in the application layer.
@@ -745,7 +745,7 @@ final class CancellationWindowExpiredException extends \DomainException
 }
 :::
 
-After the check, the handler calls the domain operation `$order->cancel(...)`, which verifies the invariants (state, cancellation window) inside the aggregate. This creates **two independent barriers**: the Voter says “Petr may,” the aggregate says “it can be done right now at all.” The aggregate layer is covered in [section 11.06](#aggregate-level). The catch: the handler carries the `#[AsMessageHandler]` attribute, and in an asynchronous worker no token exists. The [next section](#async-authorization) deals with that.
+After the check, the handler calls the domain operation `$order->cancel(...)`, which verifies the invariants (state, cancellation window) inside the aggregate. This creates **two independent barriers**: the Voter answers “may Petr do this?”, and the aggregate answers “can this be done right now at all?” The aggregate layer is covered in [section 11.06](#aggregate-level). The catch: the handler carries the `#[AsMessageHandler]` attribute, and in an asynchronous worker no token exists. The [next section](#async-authorization) deals with that.
 
 ### Voter in a Twig template {#voter-twig-heading}
 
@@ -785,7 +785,7 @@ The same Voter also covers decisions in the view, such as hiding the “Cancel o
 :::callout{type="warn"}
 ### A Voter does not load the subject it decides about {#voter-anti-fetching-heading}
 
-A Voter that calls `$this->repository->find($id)` for a subject that should have come to it as a parameter is an anti-pattern. It receives `$subject` in memory; the handler has already loaded it. A second load means a *duplicate query*, and in the worse case a *race condition*: between the query in the Voter and the operation in the handler, the entity changes, and the decision is made on stale state.
+A Voter that calls `$this->repository->find($id)` for a subject that should have come to it as a parameter is an anti-pattern. It receives `$subject` in memory; the handler has already loaded it. A second load means a *duplicate query*, and at worst a *race condition*: between the query in the Voter and the operation in the handler, the entity changes, and the decision is made on stale state.
 
 The ban does not apply to *supplementary* data that is not on the subject: team membership, delegation, a tenant hierarchy. The Voter has to load that, and the Symfony documentation assumes injected services in a Voter [[7]](https://symfony.com/doc/current/security/voters.html). Such queries belong behind a cache valid for the duration of the request; otherwise a list with two hundred rows generates two hundred queries.
 :::
@@ -880,7 +880,7 @@ final readonly class CancelOrderHandler
 
 The asynchronous variant is the complete one. Both examples carry the same FQCN, so only one of them goes into the project – this one. The synchronous version above stays so that the authorization question itself is visible in it; it would not hold up in a worker, because `AuthorizationCheckerInterface` has no token there.
 
-For the ownership rule, comparing `actorId` with the aggregate's owner is enough. The Voter does not disappear from the HTTP layer, though: before sending the command, the controller calls `is_granted` as quick feedback for the UI. The decisive check, however, sits in the handler and the aggregate and runs on every processing, synchronous or asynchronous.
+For the ownership rule, comparing `actorId` with the aggregate's owner is enough. The Voter does not disappear from the HTTP layer, though: before sending the command, the controller calls `is_granted` as quick feedback for the UI. The decisive check, however, sits in the handler and the aggregate and runs every time the command is processed, synchronously or asynchronously.
 
 ### When the worker needs the whole Voter {#async-is-granted-for-user}
 
@@ -1089,7 +1089,7 @@ What happens when the customer Petr clicks “Cancel order #42” in the interfa
 4. **Application Handler** (`CancelOrderHandler`) loads the aggregate from the repository: `$order = $repo->get($orderId)`.
 5. **Use Case.** The synchronous handler calls `$auth->isGranted('order.cancel', $order)`, and `OrderVoter` asks the aggregate through `$order->isOwnedBy($user->customerId())`; the asynchronous variant calls `isOwnedBy()` directly with the `actorId` from the command. Petr is the owner → processing continues. *If he were not, and the command came through an entry point other than the controller → `AccessDeniedDomainException` → HTTP 403.*
 6. **Aggregate.** The handler calls `$order->cancel('changed mind', $now)`. The aggregate verifies that the order is neither shipped nor delivered and that no more than 24 h have passed since confirmation. Petr confirmed it 30 minutes ago → the state changes to `Cancelled`, and the `OrderCancelled` event is created. *If it had already shipped → `InvalidOrderStateTransitionException` → HTTP 409.*
-7. **Persistence + outbox.** The handler calls `$repo->save($order)`; the state of the aggregate and the `OrderCancelled` event are stored in the outbox table in one transaction.
+7. **Persistence + outbox.** The handler calls `$repo->save($order)` and stores the state of the aggregate. With the [Outbox Pattern](/outbox-pattern), the `OrderCancelled` event goes into the outbox table in the same transaction; the handler above sends it straight to the event bus to keep the example simple.
 8. **Field-level (response).** The controller redirects to the order detail. If the detail contained `audit_log` and Petr were not an admin, the read model would leave it out: for his own order, he sees the status, but not who modified it and when.
 
 Each layer fails in its own way: a different HTTP status, a different error message, different logs. A generic “Access denied” is not enough.
@@ -1578,7 +1578,7 @@ OPA is not the last stop. The shift of recent years points toward **ReBAC** (Rel
 The reference model is **Zanzibar**, Google's authorization system described at USENIX ATC '19. It stores relationships as `object#relation@user` tuples, describes the relationship configuration in its own namespace language, and handles consistency with tokens called zookies. The operational numbers from the paper give a sense of scale: trillions of ACL entries, millions of authorization checks per second, and p95 latency under 10 ms. Today there are two open implementations of the same model: **OpenFGA** (a CNCF project) and **SpiceDB** from Authzed, with a schema language that distinguishes stored relationships from computed permissions.
 
 :::callout{type="warn"}
-### You practically have no PHP client {#rebac-php-heading}
+### In practice, there is no PHP client {#rebac-php-heading}
 
 The ecosystem around ReBAC leaves PHP out so far. Official OpenFGA SDKs exist for Node.js, Go, .NET, Python, and Java; PHP is not among them. The community `evansims/openfga-php` is marked as abandoned on Packagist. For SpiceDB, there is no PHP package at all. Cerbos has an official `cerbos/cerbos-sdk-php`, but with adoption in the thousands of downloads. Anyone who wants a ReBAC engine in a Symfony project writes an HTTP or gRPC client and maintains it themselves. Before that, it pays to check whether the problem really requires a relationship graph, or whether a link table and a Voter that queries it are enough.
 :::
@@ -1586,7 +1586,7 @@ The ecosystem around ReBAC leaves PHP out so far. Official OpenFGA SDKs exist fo
 :::callout{type="pattern"}
 ### RBAC vs. ABAC: when to switch? {#abac-vs-rbac-heading}
 
-RBAC is enough as long as *“the role describes the permission by itself”* holds: the admin may do everything, the customer may do their own things, the refund agent may issue refunds. As soon as permissions depend on *relationships between entities* (tenant, ownership, a time window, a state machine), the number of roles gets out of control. Either narrowly specific roles such as `ROLE_TENANT_42_ORDER_REFUND_AGENT` appear, or Voters with 200 lines of if-else. That is the time to think in ABAC terms, that is, in attributes instead of roles. The implementation in Symfony 8 still stays in Voters; a custom policy layer does not pay off until the policy has to live outside the application.
+RBAC is enough as long as *“the role describes the permission by itself”* holds: the admin may do everything, the customer may act on their own data, the refund agent may issue refunds. As soon as permissions depend on *relationships between entities* (tenant, ownership, a time window, a state machine), the number of roles gets out of control. Either narrowly specific roles such as `ROLE_TENANT_42_ORDER_REFUND_AGENT` appear, or Voters with 200 lines of if-else. That is the time to think in ABAC terms, that is, in attributes instead of roles. The implementation in Symfony 8 still stays in Voters; a custom policy layer does not pay off until the policy has to live outside the application.
 :::
 
 ## 11.09 Multi-tenancy – tenant context {#multi-tenancy}
@@ -1731,12 +1731,12 @@ A common misconception: “without an active filter, tenant data is not returned
 
 The Doctrine SQLFilter modifies SQL generated by the ORM: DQL/QueryBuilder, `EntityManager::find()`, and lazy loading of collections. On `$conn->executeQuery('SELECT ...')`, Redis, Elasticsearch, or an external HTTP API, *no filter applies*, and `tenant_id` is added there by hand. Code review therefore has to watch for raw SQL without `tenant_id` in the `WHERE`. Static analysis can detect such queries too (a custom PHPStan rule or PHPArkitect).
 
-Nor does the filter affect entities that already sit in the identity map – they are returned as the EntityManager loaded them, until someone clears it. Temporary disabling (an admin query, a migration, a report across all tenants) uses `suspend()` and `restore()`, not `disable()`. `disable()` throws away the whole filter instance, including the parameters that were set, and after `enable()` someone has to set them again; a forgotten parameter then brings down the first query, or in the worse case the code keeps running without isolation.
+Nor does the filter affect entities that already sit in the identity map – they are returned as the EntityManager loaded them, until someone clears it. Temporary disabling (an admin query, a migration, a report across all tenants) uses `suspend()` and `restore()`, not `disable()`. `disable()` throws away the whole filter instance, including the parameters that were set, and after `enable()` someone has to set them again; a forgotten parameter then brings down the first query, or, at worst, the code keeps running without isolation.
 :::
 
 ### PostgreSQL Row-Level Security {#rls}
 
-PostgreSQL has a solution one floor lower for the hole described above. **Row-Level Security** moves filtering into the database, so it applies to native SQL, to console scripts, and to connections from outside the application as well:
+For the hole described above, PostgreSQL has a solution one level lower. **Row-Level Security** moves filtering into the database, so it applies to native SQL, to console scripts, and to connections from outside the application as well:
 
 :::code{language="sql" filename="migrations/tenant_rls.sql"}
 -- migrations/tenant_rls.sql
@@ -2134,7 +2134,7 @@ Compared with a test that has a method per case, the table has two advantages. A
 
 ## 11.11 Anti-patterns {#antivzory}
 
-The four anti-patterns follow the structure “symptom – consequence – remedy.” The first two summarize what the chapter has already covered, so that the whole list can be walked through in one place during code review.
+The four anti-patterns roughly follow the structure “symptom – consequence – remedy.” The first two summarize what the chapter has already covered, so that the whole list can be walked through in one place during code review.
 
 ### Anti-pattern 1: authorization in the controller {#anti-controller-heading}
 
@@ -2194,7 +2194,7 @@ Authorization in a DDD application on Symfony 8 sits on four layers, each with i
 - **Aggregate** – a domain invariant + a domain exception. “An order cannot be cancelled after it has shipped or later than 24 h after confirmation.” The aggregate throws `InvalidOrderStateTransitionException` or `CancellationWindowExpiredException`; the HTTP layer maps them to HTTP 409.
 - **Field** – Twig `is_granted` in the view (with the risk of data leakage), or a query filter / read model for sensitive data (PII, audit log). Lists need a filter in the query, not a Voter over every row.
 
-RBAC covers coarse permissions. As soon as the rules depend on relationships between entities, thinking in ABAC terms takes over, implemented, however, from Voters, not from a custom policy layer. Multi-tenancy is handled by a Doctrine SQLFilter with a kernel listener, set up fail-closed, and in PostgreSQL with RLS on top as a safety net beneath the application. A domain state rule belongs in the aggregate; the actor's relationship to the aggregate (ownership) is also defined by the aggregate, and the Voter asks it.
+RBAC covers coarse permissions. As soon as the rules depend on relationships between entities, thinking in ABAC terms takes over, implemented, however, from Voters, not from a custom policy layer. Multi-tenancy is handled by a Doctrine SQLFilter with a kernel listener, set up fail-closed, and in PostgreSQL also by RLS as a safety net beneath the application. A domain state rule belongs in the aggregate; the actor's relationship to the aggregate (ownership) is also defined by the aggregate, and the Voter asks it.
 
 When to leave Voters is not determined by the number of rules, but by three questions: must the policy be readable outside the development team, does it change at a different pace than the code, do several applications share it? As long as the answer is no three times, Voters with `Vote::addReason()` are the cheaper option. At the first yes, an external engine (OPA, Cerbos) comes in, and the Voter becomes a thin enforcement point.
 
@@ -2224,7 +2224,7 @@ A more precise log comes from a custom `AccessDecisionStrategyInterface`, or fro
 - question: Should I write one Voter per entity, or more?
   answer: 'One Voter per entity that covers N attributes (VIEW, CANCEL, REFUND, …). In <code>supports()</code>, it filters by <code>$subject instanceof Order</code> and by a whitelist of attributes; in <code>voteOnAttribute()</code>, the attributes are mapped through a <code>match</code> expression to private methods. Several Voters per entity pay off only when the permissions need completely different dependencies (typically ownership vs. roles) and you want to test them independently. Details in the <a href="#use-case-voter">Use Case – Symfony Voter section</a>.'
 - question: May a Voter load an aggregate from the database?
-  answer: 'Not the subject it decides about. The Voter receives it as <code>$subject</code>; the handler has already loaded it and passes it in memory. A second load is an anti-pattern (<a href="#anti-fetching-voter-heading">11.11</a>): it leads to a duplicate query and to deciding on a state that may have changed in the meantime. Supplementary data that is not on the subject (team membership, delegation, a tenant hierarchy) the Voter has to load, and Symfony assumes injected services in a Voter. Such queries belong behind a cache valid for the duration of the request.'
+  answer: 'Not the subject it decides about. The Voter receives it as <code>$subject</code>; the handler has already loaded it and passes it in memory. A second load is an anti-pattern (<a href="#anti-fetching-voter-heading">11.11</a>): it leads to a duplicate query and to deciding on a state that may have changed in the meantime. The Voter does have to load supplementary data that is not on the subject (team membership, delegation, a tenant hierarchy), and Symfony assumes injected services in a Voter. Such queries belong behind a cache valid for the duration of the request.'
 - question: When is ROLE_USER enough, and when is an attribute-based approach needed?
   answer: 'RBAC (roles) is enough as long as “the role describes the permission by itself” holds: ROLE_ADMIN may do everything, ROLE_REFUND_AGENT may issue refunds regardless of the specific entity. As soon as permissions depend on relationships (ownership, tenant, a time window, the state of the aggregate), RBAC grows out of hand and narrowly specific roles such as ROLE_TENANT_42_ORDER_AGENT appear. That is when thinking in ABAC terms takes over (<a href="#policy-based">11.08</a>): the decision evaluates attributes of the subject, the user, and the context. It does not mean writing a custom policy engine; in Symfony 8, the same thing is built from Voters, which can also return the reason for a denial.'
 - question: What if we have 100 different roles?

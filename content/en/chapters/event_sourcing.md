@@ -63,9 +63,9 @@ is overwritten or deleted.
 :::callout{type="note"}
 ### Event Sourcing terms {#es-pojmy-heading}
 
-- **Event** – An immutable record of something that happened in the domain, expressed in the past tense (e.g. `OrderPlaced`, `PaymentSucceeded`). It contains all the data needed to reconstruct the change of state.
+- **Event** – An immutable record of something that happened in the domain, expressed in the past tense (e.g., `OrderPlaced`, `PaymentSucceeded`). It contains all the data needed to reconstruct the change of state.
 - **Event Store** – A specialized append-only storage for events. Events are only ever added to it. Each event belongs to the event stream of a specific aggregate.
-- **Aggregate ([Aggregate](/zakladni-koncepty#aggregates))** – In Event Sourcing, an aggregate comes into being by replaying all the events from its stream. Every state mutation of the aggregate produces a new event instead of modifying attributes directly.
+- **[Aggregate](/zakladni-koncepty#aggregates)** – In Event Sourcing, an aggregate comes into being by replaying all the events from its stream. Every state mutation of the aggregate produces a new event instead of modifying attributes directly.
 - **Projection** – A read model assembled from events. Projections transform the event stream into a shape suited to specific queries – for example, a denormalized table for an order overview.
 - **Snapshot** – A periodically stored copy of the aggregate's current state that serves as a shortcut during replay. It lets you replay only the events newer than the last snapshot instead of the whole event stream from the beginning.
 :::
@@ -92,7 +92,7 @@ anyway – and that brings you to CQRS by a detour.
 :::callout{type="note"}
 ### Data flow in an ES + CQRS architecture {#es-cqrs-tok-heading}
 
-1. The user sends a **Command** (e.g. `PlaceOrder`).
+1. The user sends a **Command** (e.g., `PlaceOrder`).
 2. The Command Handler loads the aggregate by replaying its event stream from the Event Store.
 3. The aggregate validates the command and produces one or more **Domain Events**.
 4. The new events are stored in the **Event Store** (append).
@@ -186,7 +186,7 @@ not to replace a proven library in production.
 
 ## 13.04 Domain events as the foundation of Event Sourcing {#domenove-udalosti}
 
-In Event Sourcing, domain events (Domain Events) are the source of truth about the state of the system.
+In Event Sourcing, domain events are the source of truth about the state of the system.
 In an application built on Doctrine ORM, they are only notifications about side effects. That is why
 the requirements on their shape are stricter.
 
@@ -558,7 +558,7 @@ final readonly class EventSerializer
 {
     /**
      * @param array<string, class-string<DomainEvent>> $typeMap Map of eventType to class,
-     *        e.g. 'ordering.order_placed' => OrderPlaced::class. It is configured
+     *        e.g., 'ordering.order_placed' => OrderPlaced::class. It is configured
      *        in services.yaml; without it, deserialization would have nothing to instantiate.
      */
     public function __construct(
@@ -882,7 +882,7 @@ abstract class EventSourcedAggregate
 
     /**
      * Dynamic dispatch to apply*() methods by event class.
-     * Convention: apply + ShortClassName, e.g. applyOrderPlaced().
+     * Convention: apply + ShortClassName, e.g., applyOrderPlaced().
      * apply*() methods in subclasses MUST be protected (not private),
      * otherwise PHP cannot call them from the context of this parent class.
      */
@@ -1656,7 +1656,7 @@ The outbox gives **at-least-once** delivery within one channel. Specifically:
 
 - **At-least-once:** if the relay crashes between the dispatch and the checkpoint update, the same event is published again after the restart. Consumers must be idempotent – exactly as the following section shows for projectors.
 - **Ordering:** the relay publishes in ascending order of `id`. Within the stream of one aggregate, this matches the order of versions, so the projector sees `OrderPlaced` before `OrderShipped`. Across aggregates, ordering is not guaranteed, and because of the gap problem described above, it is not a reliable global commit order.
-- **Latency:** between the commit of an event and its delivery to the projector there is a window corresponding to the relay's polling interval. In practice, 100 ms to 1 s; lower latency comes from an output transport that can push (e.g. PostgreSQL `LISTEN/NOTIFY` or Debezium).
+- **Latency:** between the commit of an event and its delivery to the projector there is a window corresponding to the relay's polling interval. In practice, 100 ms to 1 s; lower latency comes from an output transport that can push (e.g., PostgreSQL `LISTEN/NOTIFY` or Debezium).
 
 You do not have to write the push variant on PostgreSQL yourself. The Doctrine transport of Symfony Messenger
 has used `LISTEN/NOTIFY` on PostgreSQL since Symfony 5.1; it is controlled by the `use_notify` option
@@ -1794,7 +1794,7 @@ in an old event without an upcaster, or a bug in the projection logic. Symfony M
 offers two mechanisms for these:
 
 - **Retry transport** – after a failure, the message automatically returns to the queue with exponential backoff (defaults: 3 retries with a multiplier of 2, `max_delay` 0, meaning no cap, and a jitter of 0.1 that spreads the retries out in time).
-- **Failed transport (dead letter queue)** – after the retry attempts are exhausted, the message moves to a separate queue, where it waits for manual intervention. Neither is the event lost nor is the rest of the queue blocked.
+- **Failed transport (dead letter queue)** – after the retry attempts are exhausted, the message moves to a separate queue, where it waits for manual intervention. The event is not lost, and the rest of the queue is not blocked.
 
 :::callout{type="pattern"}
 ### YAML: Messenger configuration with retries and a dead letter queue {#messenger-retry-heading}
@@ -1851,7 +1851,7 @@ from the transport in batches instead of one at a time.
 ### Rebuilding projections
 
 The ability to rebuild a projection from scratch is a practical defense in Event Sourcing against bugs
-in projection logic. In operation, however, it is a non-trivial operation. A rebuild must run separately
+in projection logic. In production, however, it is not a trivial task. A rebuild must run separately
 from the normal operation of the projector, the old data must be removed correctly, and once it finishes, the
 projection must match the current state of the Event Store.
 
@@ -2051,7 +2051,7 @@ The event stream remains the source of truth, and a snapshot can be thrown away 
 ### When to create snapshots
 
 - After replaying the aggregate starts to slow down measurably – the threshold depends on the domain and typically ranges from hundreds to thousands of events. The interval in the example below (50) is a tunable parameter, not a recommendation.
-- Periodically (e.g. once a day) for aggregates with a high event frequency.
+- Periodically (e.g., once a day) for aggregates with a high event frequency.
 - On demand – as an optimization step after a data migration or import.
 
 :::callout{type="pattern"}
@@ -2279,8 +2279,8 @@ final class SnapshottingOrderRepository
 *src/Infrastructure/Ordering/SnapshottingOrderRepository.php*
 :::
 
-Snapshotting rests on two aggregate methods shown in the section
-[PHP: the Order aggregate with Event Sourcing](#es-order-aggregate-heading): `toSnapshot(): array`
+Snapshotting rests on two aggregate methods shown in the
+[PHP: the Order aggregate with Event Sourcing](#es-order-aggregate-heading) section: `toSnapshot(): array`
 serializes the current state, and the static `reconstituteFromSnapshot(array $state, int $version)`
 loads it back. Unlike `reconstituteFromEvents()`, it does not call `apply*()`: it sets the properties
 directly from the snapshot and restores the stream version through `restoreVersion()` from the base class.
@@ -2340,12 +2340,12 @@ namespace App\Infrastructure\EventSourcing\Versioning;
 
 /**
  * An upcaster transforms an event's payload from an older version to a newer one.
- * Each upcaster is responsible for exactly one version transition (e.g. v1 → v2).
+ * Each upcaster is responsible for exactly one version transition (e.g., v1 → v2).
  */
 interface EventUpcaster
 {
     /**
-     * The event type this upcaster applies to (e.g. “identity.user_registered”).
+     * The event type this upcaster applies to (e.g., “identity.user_registered”).
      */
     public function eventType(): string;
 
@@ -2471,7 +2471,7 @@ final readonly class UpcasterChain
     /**
      * Applies all relevant upcasters to the payload.
      *
-     * @param string              $eventType      Event type (e.g. “identity.user_registered”).
+     * @param string              $eventType      Event type (e.g., “identity.user_registered”).
      * @param int                 $schemaVersion  Version of the payload stored in the Event Store.
      * @param array<string, mixed> $payload        Original payload from the Event Store.
      * @return array<string, mixed> Transformed payload in the current version.
@@ -2507,7 +2507,7 @@ upcasters. The `fromPayload()` method of the current event class then receives o
 There are two approaches to the shape of the payload, and in practice they get mixed:
 
 - **Weak schema** – The payload is stored as free-form JSON without a formal definition. Upcasters transform the data ad hoc. The advantage is flexibility and development speed; the disadvantage is that errors in the transformation show up only at runtime, and consistency across versions is hard to verify.
-- **Strong schema** – Each version of an event has an explicitly defined schema (e.g. using JSON Schema or a PHP class with validation). The upcaster then transforms between two well-defined structures. The advantage is greater safety and the possibility of automated compatibility testing; the disadvantage is higher overhead with every schema change.
+- **Strong schema** – Each version of an event has an explicitly defined schema (e.g., using JSON Schema or a PHP class with validation). The upcaster then transforms between two well-defined structures. The advantage is greater safety and the possibility of automated compatibility testing; the disadvantage is higher overhead with every schema change.
 
 For most projects, a **combination of both approaches** works well. Critical events in the Core Domain
 get a strong schema: financial transactions, order states. A weak schema is enough
@@ -2522,7 +2522,7 @@ Some changes lack this property:
 - **A semantic change of a field.** `Order.shippingPrice` originally included VAT;
   from v3 on, it does not. The old data cannot be translated correctly – the VAT rate
   at the time the order was placed is not stored in the event. An upcaster can only
-  *assume* (e.g. a constant 21%). That is imprecise, and the reports then carry
+  *assume* (e.g., a constant 21%). That is imprecise, and the reports then carry
   wrong numbers.
 - **Event splitting.** The original `OrderPlaced` contained `customerData`
   inline. In the new version, it is split into `OrderPlaced` + `CustomerSnapshotted`
@@ -2658,7 +2658,7 @@ The Event Store is append-only by definition, but the GDPR requires a right to e
 For personal data, the safer path is the **reference approach**, which Verraes calls
 *forgettable payloads*
 [[10]](https://verraes.net/2019/05/eventsourcing-patterns-forgettable-payloads/).
-The event carries only the identifier of the data subject. The PII itself sits in a separate storage outside the event
+The event carries only the identifier of the data subject. The PII itself sits in a separate store outside the event
 stream and is deleted with an ordinary DELETE. Neither the structure nor the audit value of the stream suffers,
 and the deleted data is really gone.
 
@@ -2667,7 +2667,7 @@ The second option is **crypto-shredding**
 data subject has a symmetric key in a separate `subject_keys` table, which is used during serialization to
 encrypt the PII fields (`email`, `name`, `address`); the rest of the payload stays readable. After an erasure
 request, the key is destroyed, and what remains of the audit is “user #42 performed an action at time T”, with no way
-of identification. Verraes, however, adds a response from Harrison J. Brown, who consulted the matter
+to identify the person. Verraes, however, adds a response from Harrison J. Brown, who consulted the matter
 with a lawyer. Under the GDPR, encrypted personal data is still personal data, regardless
 of whether the key still exists, and destroying the key alone does not satisfy an erasure request. Verraes
 himself adds a technical caveat: a cipher that is unbreakable today may be a security
@@ -2688,7 +2688,7 @@ is for a lawyer to assess, not an architect.
 - question: What are projections in Event Sourcing?
   answer: 'A projection is a process that listens to events from the event store and builds read models from them – denormalized data structures intended for fast queries. A projection tends to be single-purpose: each read model usually has its own projection that keeps it up to date from the beginning or from the last processed offset. Projections can be rebuilt at any time by replaying events from the beginning, which is a safe way to fix errors in read models. A practical example is in the <a href="#projekce">Projections section</a>.'
 - question: What is snapshotting for in Event Sourcing?
-  answer: 'Snapshotting is a technique that periodically stores the serialized state of an aggregate so that its reconstruction does not have to replay the whole history of events from the beginning. On load, the latest snapshot is taken, and only the events that happened after it are applied. Snapshots solve the performance problem of long streams, typically for aggregates with events on the order of thousands. For short streams, they are unnecessary and add operational complexity. A detailed discussion is in the <a href="#snapshotting">Snapshotting section</a>.'
+  answer: 'Snapshotting is a technique that periodically stores the serialized state of an aggregate so that its reconstruction does not have to replay the whole history of events from the beginning. On load, the latest snapshot is taken, and only the events that happened after it are applied. Snapshots solve the performance problem of long streams, typically for aggregates with thousands of events. For short streams, they are unnecessary and add operational complexity. A detailed discussion is in the <a href="#snapshotting">Snapshotting section</a>.'
 - question: When does Event Sourcing pay off?
   answer: 'Event Sourcing pays off where the history of changes is valuable to the domain in itself (financial systems, warehouses, audited processes, regulated industries), or where you need to reconstruct the state at any point in the past. It is a poor fit for prototypes, MVPs, and plain CRUD applications. It is usually rolled out selectively in one Bounded Context, not across the whole application. Decision criteria are in the <a href="#kdy-pouzit">When to use Event Sourcing section</a>.'
 :::

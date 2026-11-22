@@ -29,7 +29,7 @@ a missing read model. A domain model does not rule out a fast application.
 :::callout{type="note"}
 ### DDD vs. performance: myths and reality
 
-- **Myth:** DDD is always slower than an anemic model (anemic domain model). **Reality:** Domain classes are plain PHP objects and add no extra runtime overhead. The overhead comes from persistence: how much data gets loaded and in how many queries. That can be tuned independently of the shape of the model.
+- **Myth:** DDD is always slower than an anemic domain model. **Reality:** Domain classes are plain PHP objects and add no extra runtime overhead. The overhead comes from persistence: how much data gets loaded and in how many queries. That can be tuned independently of the shape of the model.
 - **Myth:** Aggregates cause needless JOIN operations. **Reality:** Superfluous JOINs come from a badly drawn boundary, not from the aggregate as a pattern. A root that is too wide pulls data from the database that the caller will not use.
 - **Myth:** Doctrine ORM is slow for DDD. **Reality:** Doctrine offers DQL, native queries, extra lazy loading, query cache, and result cache. The bottleneck usually lies not in the ORM but in the way the application uses it.
 :::
@@ -746,7 +746,7 @@ final class OrderSummaryRow
 
 Doctrine ORM implements the Identity Map pattern (Martin Fowler, *Patterns of Enterprise Application
 Architecture*, Addison-Wesley, 2003).
-Each managed object (managed entity) is stored in memory under its identifier within one `EntityManager`.
+Each managed entity is stored in memory under its identifier within one `EntityManager`.
 If you load the same aggregate twice via `find()` by ID, Doctrine returns
 the object from memory the second time without an SQL query. A repeated DQL query does run SQL, but during hydration
 it returns the existing instance from the Identity Map, not a new copy.
@@ -852,7 +852,7 @@ is therefore loaded again via `find()`, not merged.
 ### Read-only entities and the scope of dirty checking {#read-only-entity-heading}
 
 On every `flush()`, dirty checking compares the current state of managed objects with their
-snapshot from the moment they were loaded. For reference data this is pure waste: code lists, the catalog, and
+snapshot from the moment they were loaded. For reference data this is pure waste: lookup tables, the catalog, and
 the price list do not change during a single run. The first lever is read-only entities.
 `#[ORM\Entity(readOnly: true)]` marks a whole class, `UnitOfWork::markReadOnly()` a single
 instance for the given run. `flush()` does not write changes to such an object to the database.
@@ -870,7 +870,7 @@ A cache belongs on results that are expensive in computation or I/O and do not c
 :::callout{type="note"}
 ### What to cache and what not to
 
-The cache is the place for read model results (DTOs), reporting queries, responses from external APIs, and computationally expensive projections. It is not the place for the current state of aggregates that are changing right now (a stale state would be read), nor for results whose staleness would cause domain inconsistencies. The result of domain logic never belongs even in a cache key. A discount, for example, is not calculated while the key is being built.
+The cache is the place for read model results (DTOs), reporting queries, responses from external APIs, and computationally expensive projections. It is not the place for the current state of aggregates that are changing right now (a stale state would be read), nor for results whose staleness would cause domain inconsistencies. The result of domain logic does not even belong in a cache key. A discount, for example, is not calculated while the key is being built.
 :::
 
 ### Query cache and result cache in Doctrine
@@ -1024,7 +1024,7 @@ A concurrent write through an aggregate that loaded the row earlier then does no
 the bulk change. For a versioned entity, `o.version = o.version + 1` therefore belongs in the `SET` as well.
 
 The usual advice is to call `clear()`. In ORM 3, however, `clear()` accepts no argument, so it detaches
-absolutely everything, including the caller's work in progress. A safer order is to run the bulk operation
+everything, including the caller's work in progress. A safer order is to run the bulk operation
 before anything is loaded into the entity manager, or to run it on a separate entity manager
 reserved for maintenance tasks. A `clear()` at the end of the handler is then a safeguard, not a fix.
 
@@ -1147,7 +1147,7 @@ and `ImportProductChunk` has to be routed to it under `routing:`. Without that, 
 synchronously and splitting into chunks brings nothing. Restarts are managed by
 supervisor or systemd, not by the application. The number of concurrent workers has a ceiling in the database.
 Each one holds its own connection, so ten workers on the primary mean ten more
-connections. The connection to pooling is covered in the [Read replicas and connection pooling](#replicy-pooling-heading) section.
+connections. How this ties into pooling is covered in the [Read replicas and connection pooling](#replicy-pooling-heading) section.
 
 ## 16.09 Operational performance patterns {#provozni-vzory}
 
@@ -1348,7 +1348,7 @@ for the entire time. A proven procedure:
 1. A new table or schema next to the existing projection, filled from the beginning of the stream (blue/green).
 2. Meanwhile, the old table serves reads until the new one catches up with the head of the stream.
 3. The switch is a table rename or a change in the read-side configuration, an operation on the order of milliseconds.
-4. The old table stays for one more operational day as a way back.
+4. The old table stays for one more operational day as a fallback.
 
 A rebuild reads and writes at full speed, so without limits it can swamp the same database that
 users read from. There are two solutions: run the rebuild against a replica and write to a separate
@@ -1522,7 +1522,7 @@ a regression of the “someone removed the fetch join” kind before production 
 
 ### Blackfire.io for production profiling
 
-For profiling in a production or staging environment, PHP commonly uses Blackfire.io.
+For profiling PHP in a production or staging environment, Blackfire.io is the common choice.
 It captures the complete call graph of the profiled request or CLI command, including the duration,
 number of calls, and memory footprint of each function. On top of the profiles you can write *performance tests*
 (Blackfire Builds) that catch performance regressions in the CI/CD pipeline.
@@ -1551,7 +1551,7 @@ cache (`realpath_cache_size`, `realpath_cache_ttl`), an autoloader generated via
 
 None of these options changes a single line of domain code. Before deciding to split an aggregate
 for performance reasons, it pays to verify that the application runs in production with preloaded OPcache at all.
-Otherwise the measurement says something about anything but the domain model.
+Otherwise the measurement reflects anything but the domain model.
 
 :::callout{type="warn"}
 ### What to measure before you start optimizing
@@ -1577,7 +1577,7 @@ measurement reveals a collection that does not belong to the invariant. The next
 - question: Does DDD slow an application down compared to CRUD?
   answer: 'DDD by itself does not reduce performance. Domain classes are plain PHP without runtime overhead. Slowdowns occur when an aggregate is poorly designed (it loads more data than necessary). Other causes are a missing read model in CQRS or incorrect use of Doctrine lazy loading, which leads to N+1 queries. Explicit boundaries actually make optimization easier: it is clear what is loaded because of an invariant and what only for display. See the <a href="#uvodem">Performance in the context of DDD section</a>.'
 - question: How do you solve the N+1 problem with aggregates in DDD?
-  answer: 'N+1 arises when the application fetches the inner elements of each loaded object with a separate query. The first choice is a fetch join in DQL (<code>SELECT o, i FROM Order o LEFT JOIN o.items i</code>) in a repository method. For reading data into the UI, a denormalized read model that skips ORM lazy loading entirely is often even more straightforward. Only the last choice is <code>fetch: ''EAGER''</code> in the mapping: for OneToMany collections it issues not a JOIN but a second, batched query (default size 100; ManyToMany has no batching), and it applies globally, even to queries that do not need the association. The solutions are analyzed in the <a href="#n-plus-1-problem">The N+1 problem and lazy loading in Doctrine section</a>.'
+  answer: 'N+1 arises when the application fetches the inner elements of each loaded object with a separate query. The first choice is a fetch join in DQL (<code>SELECT o, i FROM Order o LEFT JOIN o.items i</code>) in a repository method. For reading data into the UI, a denormalized read model that skips ORM lazy loading entirely is often even more straightforward. Only the last choice is <code>fetch: ''EAGER''</code> in the mapping: for OneToMany collections it issues not a JOIN but a second, batched query (default size 100; ManyToMany has no batching), and it applies globally, even to queries that do not need the association. The solutions are analyzed in <a href="#n-plus-1-problem">The N+1 problem and lazy loading in Doctrine</a>.'
 - question: Does aggregate size affect performance?
   answer: 'Yes. An aggregate that is too large pulls more data from the database than the operation needs. If every change bumps the root''s version, it also leads to frequent optimistic locking conflicts. Doctrine, however, does not bump the version on its own when a child changes, so without bumping it manually, the invariant is silently broken instead of a conflict being raised (see <a href="/anti-vzory#agregat-problemy-heading">Anti-Patterns and Common Mistakes</a>). A well-chosen aggregate holds only what must be consistent in one transaction. When two parts of an aggregate do not share an invariant, they are usually two separate aggregates. Splitting them increases both parallelism and the speed of operations. A detailed analysis is in the <a href="#agregat-hranice">Aggregates and performance: getting the boundaries right section</a>.'
 - question: How do you optimize a read model in CQRS?

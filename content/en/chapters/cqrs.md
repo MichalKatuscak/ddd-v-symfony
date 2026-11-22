@@ -161,7 +161,7 @@ popularize the pattern, builds on **how collaborative the domain is**: CQRS pays
 change the same data according to rules that depend on context
 [[6]](https://udidahan.com/2011/04/22/when-to-avoid-cqrs/). A shopping cart is not one of those domains,
 because nobody edits someone else's cart, so according to Dahan it is not
-a candidate for CQRS. Martin Fowler leads to the same caution:
+a candidate for CQRS. Martin Fowler urges the same caution:
 the pattern is decided per Bounded Context, not for the whole system
 [[7]](https://martinfowler.com/bliki/CQRS.html).
 
@@ -222,7 +222,7 @@ framework:
 
         # Transport configuration. Commands and events have their own queue:
         # an overloaded report does not slow down projections, and vice versa.
-        # Over doctrine:// the queue is told apart by queue_name; without it, it is one and the same.
+        # On doctrine://, queue_name tells the queues apart; without it, both would be one queue.
         transports:
             async_commands:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
@@ -594,7 +594,7 @@ final readonly class RegisterUserHandler
 Notice what it does **not** contain: a duplicate check through `findByEmail()`. That check would not
 protect against concurrent registrations, because a second request fits between the query and the write.
 Uniqueness is therefore enforced by a unique constraint; see
-[Race condition in the naive variant with `findByEmail()`](/implementace-v-symfony#register-race-heading).
+[The race condition in the naive variant with `findByEmail()`](/implementace-v-symfony#register-race-heading).
 :::
 
 :::callout{type="pattern"}
@@ -1300,7 +1300,7 @@ The condition protects only a row that already exists. When `OrderShipped` arriv
 `OrderPlacedIntegrationEvent` (for example, because processing the latter is waiting for a retry), the `UPDATE`
 hits nothing, and the later upsert creates the row in the `placed` state. The dashboard stays there.
 The defense against reordering is discussed in the callout
-[Out-of-order delivery](/event-sourcing#out-of-order-heading).
+[Out-of-order delivery: an UPDATE without a row is silently lost](/event-sourcing#out-of-order-heading).
 
 One caveat: an event that goes through the outbox is serialized by `DateTimeNormalizer`,
 which by default writes RFC 3339 **without** fractional seconds. The microseconds get lost
@@ -1336,7 +1336,7 @@ The projector runs inside the same transaction, and when the commit fails, its w
 The weak spot appears only with asynchronous routing, because sending to a queue is not atomic
 with the write. Under the `doctrine_transaction` middleware, the message leaves before the commit.
 When the commit fails, the projection receives an event that never happened. Without the middleware, with dispatch
-after the commit, the opposite threatens: a process crash between the commit and the dispatch loses the event. In both
+after the commit, the opposite risk appears: a process crash between the commit and the dispatch loses the event. In both
 cases the projection silently drifts apart from the write model. For asynchronous projections, the
 production solution therefore stores events in an outbox table in the same transaction as the aggregate,
 and a separate relay process publishes them to the queue – in detail in the chapter
@@ -1658,8 +1658,8 @@ When all attempts fail, Messenger moves the message to the **failed transport**
 of the error, and sends it again.
 
 The `failure_transport` key works globally as well as on an individual transport. Projections can therefore
-have their own dead letter queue, separate from emails and reports, which makes monitoring easier,
-as well as bulk replay after the projector is fixed.
+have their own dead letter queue, separate from emails and reports, which makes both monitoring and bulk replay
+after a projector fix easier.
 
 :::callout{type="pattern"}
 ### Failed transport configuration and diagnostic commands {#failed-transport-heading}

@@ -410,6 +410,634 @@ Věta bez přísudku.
 Návrh: „Pro Doctrine ORM 3 platí šest pravidel; po nich následuje výčet toho, co
 za vás Doctrine nevymůže:“
 
+### architectural_styles.md – `#clean-pattern-heading`
+
+> `PlaceOrderUseCase::execute()` ≈ `PlaceOrderHandler::__invoke()`
+
+`PlaceOrderHandler` z `#hexagonal-symfony-di-heading` má metodu `handle()`, ne
+`__invoke()`. Ta je Messenger podoba z kapitoly CQRS, takže čtenář dostane dvě
+signatury téže třídy.
+
+Návrh: „`PlaceOrderUseCase::execute()` ≈ `PlaceOrderHandler::__invoke()` (Messenger podoba handleru z kapitoly CQRS; hexagonální varianta výše má `handle()`)“
+
+### architectural_styles.md – `#vs-rozdil-heading`
+
+> místo `Controller/, Service/, Domain/, Infrastructure/` máte `Ordering/PlaceOrder/, …`
+
+Věta odporuje konvenci knihy v `#konvence-heading`, kde `{BC}/Domain/` zůstává
+sdílené. `Domain/` tedy nemizí.
+
+Návrh: „místo `Controller/, Service/, Domain/, Infrastructure/` na nejvyšší úrovni máte `Ordering/PlaceOrder/, Ordering/CancelOrder/, Ordering/GetOrderHistory/` vedle sdíleného `Ordering/Domain/`.“
+
+### architectural_styles.md – `#srovnani-rozhodnuti-heading`
+
+> do 50 Layered, 50–500 Hexagonal nebo Vertical Slice, nad 200 Clean nebo hybrid
+
+Pásma 200–500 se bez vysvětlení překrývají. Matice v `#srovnani` navíc uvádí
+Onion od 100, což otázka vynechává. V angličtině se to neopravovalo, protože
+každá oprava by přidala tvrzení, které v originále není.
+
+Návrh: „…50–500 Hexagonal nebo Vertical Slice, nad 200 Clean nebo hybrid (mezi 200 a 500 se pásma překrývají, rozhoduje zkušenost týmu)“, případně sladit pásma s maticí.
+
+### architectural_styles.md – `#symfony-messenger-heading`
+
+> Díky `allow_no_handlers: false` se dotaz bez handleru prozradí hned při dispatchi.
+
+`query.bus` v konfiguraci `allow_no_handlers` vůbec nenastavuje. Věta působí,
+jako by bylo nastaveno, ale jde o výchozí hodnotu.
+
+Návrh: „Díky výchozímu `allow_no_handlers: false` se dotaz bez handleru prozradí hned při dispatchi.“
+
+V angličtině opraveno.
+
+### architectural_styles.md – `#hexagonal-symfony-di-heading`
+
+> (viz [Konfigurace per-context](#symfony-config-heading))
+
+Text odkazu neodpovídá celému nadpisu „Konfigurace per-context v Symfony 8“.
+
+Návrh: „(viz [Konfigurace per-context v Symfony 8](#symfony-config-heading))“
+
+### architectural_styles.md – `#hybrid-priklad-heading` (drobnost)
+
+> Klasifikace kontextů sleduje e-shop z kapitoly [Subdomény](/subdomeny#subdomeny-na-bc)
+
+Odkaz míří na sekci, ale text jmenuje celou kapitolu a „Subdomény“ není přesný
+název kapitoly.
+
+Návrh: „…e-shop ze sekce [Mapování subdomén na Bounded Contexts](/subdomeny#subdomeny-na-bc) kapitoly Subdomény“ (použít přesný český nadpis sekce 02.05).
+
+### architectural_styles.md – `#hexagonal-kdy-heading` a `#srovnani-rozhodnuti-heading`
+
+> Aplikace s 50–500 endpointy
+
+V rozhodovací otázce se se stejnými čísly píše „Kolik bude use casů“. Endpointy
+a use casy se používají, jako by byly zaměnitelné.
+
+Návrh: ustálit jednu jednotku, např. „Aplikace s 50–500 use casy (endpointy)“.
+
+### implementation_in_symfony.md – `#specification-pattern`
+
+> Plný výklad včetně implementace v PHP, kombinátorů a napojení na Doctrine na Doctrine najdete v kapitole [Specification Pattern](/mene-zname-vzory#specification).
+
+„na Doctrine“ je dvakrát. Odkaz navíc nazývá „kapitolou“ sekci kapitoly
+Doplňující taktické vzory.
+
+Návrh: „Plný výklad včetně implementace v PHP, kombinátorů a napojení na Doctrine najdete v sekci [Specification Pattern](/mene-zname-vzory#specification) kapitoly Doplňující taktické vzory.“
+
+### implementation_in_symfony.md – FAQ „Kdy použít Doctrine Custom Type pro Value Object?“
+
+> …ukládá jako jednoduchá hodnota v jednom sloupci: peněžní částka, e-mail, URL, vlastní identifikátor.
+
+Věta odporuje `Money` z knihy, které má dvě hodnoty (`amountInCents`
+a `currency`). To je případ pro embeddable, ne pro custom type v jednom sloupci.
+
+Návrh: „…v jednom sloupci: e-mail, URL, vlastní identifikátor. … Pro hodnotové objekty složené z více sloupců, například `Money` s částkou a měnou, je vhodnější `embeddable` mapování.“
+
+### implementation_in_symfony.md – FAQ „Mají doménové operace vyhazovat výjimky…“
+
+> Kontrolery zachytávají jen doménové podtypy, nikdy obecnou Exception.
+
+Ukázka controlleru v `#controller-example-heading` ve skutečnosti zachytává
+`HandlerFailedException` a rozbaluje ji.
+
+Návrh: „Kontrolery reagují jen na doménové podtypy (u Messengeru rozbalené z `HandlerFailedException`), obecnou `Exception` nikdy nechytají.“
+
+### implementation_in_symfony.md – `#autowiring-bc-example-heading`, komentář v YAML
+
+> # Kontexty z kapitol o Outboxu a ságách
+
+Blok obsahuje také `App\Identity\` z kapitoly o autorizaci a další komentář sám
+zmiňuje kapitolu 11. Čísla kapitol v komentářích (11, 14, 15, 12.15) jsou navíc
+křehká, pokud se kapitoly přečíslují.
+
+Návrh: „# Kontexty z kapitol o autorizaci, Outboxu a ságách“
+
+### implementation_in_symfony.md – `#register-race-heading`
+
+> obě projdou kontrolou (databáze ještě neviděla zápis té druhé)
+
+Není jasné, k jaké registraci se „té druhé“ vztahuje, protože každá z nich
+nevidí tu druhou.
+
+Návrh: „obě projdou kontrolou (žádná z nich ještě nevidí zápis té druhé)“
+
+### implementation_in_symfony.md – texty odkazů neodpovídající nadpisům
+
+> sekce [Persisted Object Pattern]
+
+Týká se `#mapping-volba-heading` („sekce [Persisted Object Pattern]“),
+`#doctrine-custom-types` („v sekci [Persisted Object Pattern]“),
+`#doctrine-hydration-heading` („v sekci [Doctrine custom types]“) a FAQ („sekci
+Aplikační služby“, „sekci Strategie zpracování chyb“). Skutečné nadpisy jsou
+„Persisted Object Pattern – oddělený persistence model“, „Doctrine custom types
+pro Value Objects“, „Implementace aplikačních služeb“ a „Strategie zpracování
+chyb v DDD“.
+
+Návrh: použít přesné nadpisy, např. „v sekci [Doctrine custom types pro Value Objects](#doctrine-custom-types)“ a „v sekci [Implementace aplikačních služeb](#application-services)“.
+
+### authorization_in_ddd.md – `#tri-chyby-vse-voter-heading`
+
+> Agregát má veřejné API `setStatus()`, `setTotal()`, `setCustomerId()` a Voter „natáhne“ autorizaci přes ně
+
+„Natáhne autorizaci přes settery“ je nejasné. Voter čte gettery, settery
+nepoužívá.
+
+Návrh: „…a Voter kontroluje pravidla zvenku, nad stavem čteným přes odpovídající gettery.“
+
+V angličtině opraveno.
+
+### authorization_in_ddd.md – `#tri-chyby-controller-heading`, kód
+
+> `#[Route('/order/{id}/cancel', methods: ['POST'])]`
+
+V souboru chybí `use Symfony\Component\Routing\Attribute\Route;`. Jde o kód,
+proto se neměnil.
+
+Návrh: doplnit `use Symfony\Component\Routing\Attribute\Route;` mezi importy.
+
+### authorization_in_ddd.md – `#aggregate-trace-heading`, krok 5
+
+> *Kdyby nebyl → `AccessDeniedDomainException` → HTTP 403.*
+
+V tomto HTTP toku zastaví cizího uživatele `#[IsGranted('order.cancel', …, statusCode: 404)]`
+na controlleru odpovědí 404 ještě před handlerem. Tak to očekává i e2e test.
+
+Návrh: ve 3. kroku doplnit „Cizího uživatele už předtím zastaví `#[IsGranted(..., statusCode: 404)]` odpovědí 404.“ a v 5. kroku psát „Kdyby nebyl a příkaz přišel jiným vstupním bodem než controllerem → `AccessDeniedDomainException` → HTTP 403.“
+
+V angličtině opraveno.
+
+### authorization_in_ddd.md – `#voter-handler-heading`, `#aggregate-level`, callout 403 vs. 409 a `#summary`
+
+> Obě výjimky … jsou obyčejné doménové třídy. … a aplikační vrstva každou překládá na jiný HTTP status.
+
+Stejné tvrzení je i ve tvaru „aplikační vrstva je překládá na 409“.
+`AccessDeniedDomainException` leží v `Application\Exception`, takže to není
+doménová třída. Do HTTP ji překládá `DomainExceptionListener` v
+`Ordering\Infrastructure\Http`, ne aplikační vrstva.
+
+Návrh: „Obě výjimky … jsou obyčejné třídy bez závislosti na frameworku… a HTTP vrstva každou překládá na jiný status.“ Všude jinde nahradit „aplikační vrstva je překládá/mapuje“ za „HTTP vrstva je překládá/mapuje“. Totéž v docblocku `AccessDeniedDomainException`: „HTTP vrstva to překládá na 403.“
+
+V angličtině opraveno, včetně komentáře v docblocku.
+
+### authorization_in_ddd.md – `#field-twig-heading` vs. `#use-case-voter`
+
+> `{% if is_granted('order.audit_log', order) %}`
+
+`OrderVoter` podporuje jen `order.view`, `order.cancel` a `order.refund`. Při
+strategii `unanimous` s `allow_if_all_abstain: false` se tento atribut vždy
+zamítne. Read model ve stejné sekci rozhoduje přes `ROLE_ADMIN`, takže pravidlo
+má dvě různé definice. Jde o chování kódu, proto se neměnilo.
+
+Návrh: přidat atribut `order.audit_log` do `OrderVoter` (s kontrolou `ROLE_ADMIN` přes `decide()`) a v read modelu volat `isGrantedForUser($user, 'order.audit_log', …)`. Případně v šabloně použít `is_granted('ROLE_ADMIN')`.
+
+### authorization_in_ddd.md – `#aggregate-trace-heading`, krok 7
+
+> v jedné transakci se uloží stav agregátu a událost `OrderCancelled` do outbox tabulky
+
+Asynchronní `CancelOrderHandler` z kapitoly volá `flush()` a pak události
+odesílá na `event.bus`. Do outboxu nezapisuje.
+
+Návrh: „…uloží stav agregátu; s [Outbox Pattern](/outbox-pattern) se událost `OrderCancelled` zapíše v téže transakci do outbox tabulky, ukázka výše ji pro jednoduchost posílá rovnou na event bus.“
+
+V angličtině opraveno.
+
+### authorization_in_ddd.md – `#testing-voter-heading`, kód
+
+> `use App\Identity\Infrastructure\Security\SecurityUser;`
+
+V `OrderVoterTest` jsou nepoužité oba importy: `SecurityUser` i `use …\Voter\Vote;`.
+Jde o kód, proto se neměnil.
+
+Návrh: oba importy odstranit.
+
+### authorization_in_ddd.md – `#antivzory`
+
+> Čtyři anti-vzory mají strukturu „symptom – důsledek – náprava“.
+
+Anti-vzory 1 a 3 nemají výslovnou část „Důsledek“.
+
+Návrh: doplnit u anti-vzoru 1 „Důsledek: vstupní bod, který podmínku vynechá, autorizaci obejde.“ a u anti-vzoru 3 „Důsledek: po změně jedné kopie se Voter a agregát rozejdou.“ Nebo větu zmírnit: „mají zhruba strukturu…“.
+
+V angličtině opraveno.
+
+### cqrs.md – `#symfony-messenger`, odstavec za konfigurací
+
+> Transport `doctrine://default` dodává balíček `symfony/doctrine-messenger`
+
+Konfigurace nad tím `doctrine://default` nikde neukazuje, používá
+`%env(MESSENGER_TRANSPORT_DSN)%`. Čtenář tak neví, odkud se DSN bere.
+
+Návrh: „Transport `doctrine://` (např. `MESSENGER_TRANSPORT_DSN=doctrine://default`) dodává balíček `symfony/doctrine-messenger`…“
+
+### cqrs.md – `#idempotence-heading`, počet příkazů
+
+> Obě věty v ukázce proto nesou podmínku `updated_at < :updatedAt`
+
+Projektor má tři příkazy, upsert a dva UPDATE. Podmínka upsertu je
+`order_dashboard.updated_at < excluded.updated_at`, ne `:updatedAt`.
+
+Návrh: „Všechny tři příkazy v ukázce proto nesou podmínku na `updated_at`…“
+
+### cqrs.md – `#idempotence-heading`, název události
+
+> opakované doručení `OrderPlaced` po `OrderShipped`
+
+Podobně „Když `OrderShipped` dorazí dřív než `OrderPlaced`“. Projektor
+neobsluhuje `OrderPlaced`, ale `OrderPlacedIntegrationEvent`, takže název
+události v textu je špatně.
+
+Návrh: v obou místech nahradit `OrderPlaced` za `OrderPlacedIntegrationEvent`.
+
+### cqrs.md – `#idempotence-heading`, seznam alternativ
+
+> **Upsert/Merge** – … Jednoduchý, ale méně flexibilní.
+
+Upsert je nabídnut jako alternativa, ale callout těsně před tím tvrdí, že samotný
+upsert nestačí (last-write-wins). Ukázka ho navíc už používá.
+
+Návrh: „… Jednoduchý, ale méně flexibilní a bez podmínky jde o last-write-wins (viz výše).“
+
+### cqrs.md – `#denorm-projekce-heading`, docblock projektoru
+
+> Kanonický routing ho nechává na synchronním event.bus, takže řádek vzniká ve stejné transakci jako zápis agregátu.
+
+Po odkomentování řádku z kapitoly 15 posílá kanonický routing z 12.05
+`OrderPlacedIntegrationEvent` na `async_events`. Komentář v
+`#async-example-heading` říká, že totéž dělá konfigurace ságy. Řádek pro
+`OrderPlacedIntegrationEvent` se pak nezapisuje ve stejné transakci. Je to
+komentář v kódu o routingu, proto se přeložil věrně.
+
+Návrh: „Pro doménové události (`OrderShipped`, `OrderCancelled`) běží na synchronním event.bus ve stejné transakci; `OrderPlacedIntegrationEvent` po zapnutí routingu z kap. 15 přichází asynchronně přes outbox.“
+
+### cqrs.md – `#query-bus-example-heading`, komentář
+
+> Read model se ptá po customerId
+
+Pole dotazu i read repozitář pracují s `userId`. Kód mlčky předpokládá
+`userId == customerId` a komentář to neříká. Jde jen o komentář, přeložil se věrně.
+
+Návrh: „Read model hledá podle identity agregátu (userId, v knize totožné s customerId)…“
+
+### cqrs.md – FAQ „Co je CQRS?“
+
+> architektonický vzor, který rozděluje aplikaci na dva oddělené modely
+
+Věta odporuje 12.02 (podle Younga CQRS funguje uvnitř jednoho systému nebo
+komponenty, ne napříč celou aplikací) i doporučení po Bounded Contextech.
+
+Návrh: „…který rozděluje model systému nebo Bounded Contextu na dva oddělené modely“
+
+### cqrs.md – FAQ „Jaký je rozdíl mezi CQS a CQRS?“
+
+> každý s vlastními třídami, úložištěm i optimalizačním profilem
+
+Věta odporuje tvrzení „Oddělené úložiště je volitelné“ (12.02) i mýtu o dvou
+databázích.
+
+Návrh: „každý s vlastními třídami a optimalizačním profilem, volitelně i s vlastním úložištěm“
+
+### event_sourcing.md – `#event-store` (config/services.yaml) a `#domain-event-php-heading`
+
+> `UpcasterChain` registruje `UserRegisteredV1ToV2Upcaster`
+
+Nekonzistence v kódu, neopraveno. Zobrazená třída `UserRegistered` má
+`schemaVersion() = 1` a `fromPayload()` čte `$payload['fullName']`. Upcaster
+`fullName` maže, takže deserializace takové události padá na nedefinovaném
+klíči. Rozbije se i rebuild přes `loadAll()`, který volá `toEvent()` na každé
+události.
+
+Návrh: „Registraci upcasteru ukázat až v sekci #upcaster-impl-heading spolu s verzí 2 třídy `UserRegistered` (firstName/lastName, `schemaVersion() = 2`), nebo v services.yaml u upcasteru uvést komentář, že předpokládá v2 třídy z oddílu 13.11.“
+
+### event_sourcing.md – `#domain-event-php-heading` vs. `#gdpr-event-store-heading`
+
+> `UserRegistered` ukládá `email` a `fullName` v čitelné podobě
+
+Nekonzistence s radou kapitoly, neopraveno. GDPR callout označuje referenční
+přístup za „první volbu“ pro osobní údaje.
+
+Návrh: k ukázce přidat větu „Pro jednoduchost nese událost e-mail a jméno přímo; v produkci by tu podle sekce GDPR a immutable Event Store byl jen identifikátor subjektu.“
+
+### event_sourcing.md – SQL a PHP komentáře (`event_store`, `projection_checkpoint`, `EventSerializer`, `applyEvent()`)
+
+> napr. ordering.order
+
+Překlep: „napr.“ bez háčku, vyskytuje se pětkrát.
+
+Návrh: „např.“
+
+### event_sourcing.md – `#event-store-php-heading`, odstavec za `EventStore.php`
+
+> rebuild projekcí tak může obálky filtrovat, aniž by instancioval všechno
+
+Text odporuje kódu. `RebuildProjectionCommand` volá `toEvent()` na každé
+obálce dřív, než zkontroluje handler.
+
+Návrh: „kód, který potřebuje jen část obálek, je tak může filtrovat, aniž by instancioval všechno.“
+
+V angličtině opraveno.
+
+### event_sourcing.md – `#pozice-projekce`
+
+> Jde o odvozenou roli téhož záznamu. Primární je pozice.
+
+Nejasné. Tabulka `projection_checkpoint` uvedená dál drží jen `event_id` na
+projekci a žádnou pozici, takže nejde o „týž záznam“.
+
+Návrh: „Jde o odvozenou roli checkpointu; primární je pozice. Tabulka v ukázce pozici nedrží, slouží jen k deduplikaci.“
+
+V angličtině zmírněno.
+
+### event_sourcing.md – `#multi-version-heading`
+
+> Repozitář … rozhodne podle sloupce schema_version, který stream číst.
+
+Nelogické. `schema_version` patří ke každé události a stream nevybírá. Věta
+„teprve ta ho převede na nový tvar“ také neplatí, protože append-only store
+stávající události nepřevádí.
+
+Návrh: „Repozitář při rekonstrukci agregátu podle sloupce `schema_version` rozhodne, jak kterou událost přečíst. … Stávající streamy si ponechají události ve v1; od další doménové operace na agregátu pokračuje stream v novém tvaru (lazy migration).“
+
+V angličtině opraveno.
+
+### event_sourcing.md – `#breaking-changes-heading`
+
+> Čtyři možné cesty, podle závažnosti:
+
+Není jasné, kterým směrem řazení jde. Strategie 4 navíc míří na publikované
+události, ne na uvedené problémy interního streamu.
+
+Návrh: „Čtyři možné cesty, od nejinvazivnější po nejmírnější (poslední se týká publikovaných událostí):“
+
+### event_sourcing.md – `#archivation-heading`
+
+> Pokud agregát potřebuje plný replay, operátor jej explicitně obnoví ze snapshotu
+
+Nelogické. Obnova ze snapshotu z definice není plný replay.
+
+Návrh: „Pokud agregát potřebuje historii sahající do cold tieru, operátor jej explicitně obnoví ze snapshotu novějšího, než je hranice cold tieru.“
+
+V angličtině opraveno.
+
+### event_sourcing.md – `#es-warning-heading`
+
+> selektivně na bounded contexts
+
+Nekonzistentní pojem. Kniha jinde píše Bounded Context s velkými písmeny.
+
+Návrh: „selektivně na Bounded Contexts“
+
+V angličtině opraveno.
+
+### event_sourcing.md – `#schema-strategie-heading`
+
+> Weak schema – volné JSON a ad hoc upcastery
+
+Možná věcná nepřesnost, přeloženo věrně. V Youngově knize je „weak schema“
+hlavně tolerantní mapování: chybějící nebo nadbytečná pole dostanou výchozí
+hodnoty, takže mnoho změn upcaster nepotřebuje.
+
+Návrh: „Weak schema – deserializace toleruje chybějící a nadbytečná pole (doplní výchozí hodnoty), takže přidání pole upcaster nepotřebuje; …“ Nejdřív ověřit zdroj.
+
+### event_sourcing.md – `#es-pojmy-heading`, `#es-cqrs-tok-heading`
+
+> (oba nadpisy končí dvojtečkou)
+
+Typografie: oba nadpisy končí dvojtečkou.
+
+Návrh: „Pojmy Event Sourcingu“, „Datový tok v architektuře ES + CQRS“.
+
+V angličtině opraveno.
+
+### sagas.md – `#saga-recovery-heading`
+
+> Třetí nástroj je replay od checkpointu: u idempotentní ságy stačí smazat stav a přehrát všechny její události…
+
+Text říká „od checkpointu“, ale pak popisuje přehrání všech událostí od začátku.
+
+Návrh: „Třetí nástroj je replay od počáteční události: …“
+
+### sagas.md – `#perzistence-stavu`
+
+> Ví tedy, že proces čekal na platbu (`AwaitingPayment`), a neztratil kontext.
+
+`save()` běží před dispatchem, takže po pádu za uložením je stav už
+`AwaitingStockReservation`. Věta platí jen pro pád před uložením.
+
+Návrh: „Spadl-li worker před uložením stavu, ví tedy, že proces čekal na platbu…“
+
+### sagas.md – `#semantic-lock-heading`
+
+> PHP: Semantic lock přes stav *_PENDING
+
+Kód sám říká „Příznak vedle stavu, ne nový stav“.
+
+Návrh: „PHP: Semantic lock jako příznak místo stavu *_PENDING“
+
+### sagas.md – `#saga-unit-test-heading`, komentář v testu
+
+> integrační událost má pět polí, testy z nich mění dvě
+
+`OrderPlacedIntegrationEvent` má šest polí a pomocná metoda mění tři.
+
+Návrh: „integrační událost má šest polí, testy z nich mění tři“
+
+### sagas.md – `#distributed-deadlock-heading`
+
+> Když kompenzace vyvolá storno objednávky a zároveň zrušení refundu, čekají ságy jedna na druhou
+
+Příklad cyklu je nejasný. Neříká, která sága čeká na kterou událost, kterou ta
+druhá nikdy nevydá. Přeloženo doslova.
+
+Návrh: přepsat s výslovným cyklem, např. „`OrderProcess` čeká na `RefundSucceeded`, který `RefundProcess` vydá až po `OrderCancelled`; storno přitom čeká na dokončení `OrderProcess`.“
+
+### sagas.md – `#idempotent-saga-transitions-heading`
+
+> Krokové události z [14.05](#process-manager-heading) proto nesou `eventId`
+
+Události jsou definované pod `#step-events-heading`, ne ve výpisu Process
+Manageru.
+
+Návrh: odkaz na `(#step-events-heading)`.
+
+### sagas.md – FAQ, otázka 4
+
+> v sekci Idempotentní state transitions
+
+Text odkazu neodpovídá nadpisu „Vzor: idempotentní state transitions + UNIQUE
+constraint“. Stejná odpověď má „při selhání workera“, zatímco zbytek kapitoly
+píše „workeru“.
+
+Návrh: „v sekci Vzor: idempotentní state transitions + UNIQUE constraint“ a „workeru“.
+
+### sagas.md – `#selhani-kompenzace`
+
+> zrušení odeslané objednávky už je reklamace, ne kompenzace
+
+Zrušení odeslané objednávky je vrácení zboží nebo odstoupení od smlouvy, ne
+reklamace.
+
+Návrh: „…už je vrácení zboží, ne kompenzace“
+
+### sagas.md – `#parallel-steps-heading`, kód
+
+> `onPaymentSucceeded()`
+
+Jde o kód, neopraveno v žádném jazyce, jen nahlášeno. Paralelní
+`onPaymentSucceeded()` nezapisuje `payment_charged` ani `transactionId`, takže
+pozdější kompenzace platbu nevrátí. Žádná z metod také nemá guard `isTerminal()`.
+
+Návrh: přidat do ukázky komentář, např. „výřez vynechává zápis `payment_charged`/`transactionId` a guard terminálního stavu z 14.05“, nebo obojí doplnit do kódu v obou jazycích a v repozitáři ukázek.
+
+### sagas.md – `#saga-unit-test-heading`, kód
+
+> `testPaymentFailedCancelsOrder`
+
+Kód, neopraveno. Test kontroluje jen stav `Failed` a nikdy neověřuje, že byl
+odeslán `CancelOrder`, takže název slibuje víc, než test ověřuje.
+
+Návrh: přidat `assertInstanceOf(CancelOrder::class, …)`, nebo test přejmenovat na `testPaymentFailedFailsSaga`.
+
+### sagas.md – `#step-handlers-heading`, kód
+
+> `InMemoryStockService`
+
+Kód, neopraveno. Třída importuje `Symfony\Component\Uid\Uuid` a nepoužívá ho.
+
+Návrh: odstranit nepoužité `use` v ukázce i v repozitáři.
+
+### outbox_pattern.md – `#inbox-retention-heading`
+
+> Horní hranici retence určuje doba, po kterou může broker zprávu ještě doručit: maximální TTL zprávy plus nejdelší retry okno relay procesu.
+
+Stejný odstavec říká, že kratší retence „otevře díru“. Ta doba je tedy minimum,
+ne horní hranice.
+
+Návrh: „Minimální retenci určuje doba, po kterou může broker zprávu ještě doručit: …“
+
+### outbox_pattern.md – `#place-order-handler-heading`, komentář v `PlaceOrder`
+
+> musí odchytit kontroler (viz 12.12) a přeložit na 422
+
+V kapitole 15 „12.12“ neukazuje jasně kam, míní se sekce kapitoly CQRS. Počet
+řádků se změnou nemění.
+
+Návrh: „(viz CQRS, sekce 12.12)“
+
+### outbox_pattern.md – frontmatter `meta_description`
+
+> … konec dual-write problému. Podle Pata Hellanda.
+
+Text kapitoly připisuje katalogovou definici vzoru Richardsonovi a Helland slovo
+outbox nepoužívá.
+
+Návrh: „Podle Pata Hellanda a Chrise Richardsona.“
+
+### outbox_pattern.md – `#relay-cdc-heading`
+
+> SMT automaticky odfiltruje `DELETE` operace…
+
+Zkratka SMT se nikde nevysvětluje.
+
+Návrh: „SMT (Single Message Transform) automaticky odfiltruje …“
+
+### outbox_pattern.md – FAQ „Musím použít UUID/ULID…“
+
+> Klient ho může vygenerovat předem a poslat jako event_id v Idempotency-Key headeru.
+
+Věta slévá `event_id` (integrační událost v outboxu) s hlavičkou
+`Idempotency-Key` (HTTP API). Podle kapitoly navíc ID outbox řádku deduplikaci
+nenese.
+
+Návrh: „Klient ho může vygenerovat předem a poslat například jako hodnotu hlavičky Idempotency-Key.“
+
+### outbox_pattern.md – `#anti-no-unique-heading`
+
+> Outbox bez UNIQUE constraintu na `id` / inbox bez UNIQUE na `(event_id, consumer)`
+
+Text hned říká, že unikátnost `id` v outboxu drží primární klíč, takže první
+polovina nadpisu popisuje chybu, která nastat nemůže. Kotvu měnit nelze, jde jen
+o text nadpisu.
+
+Návrh: „Inbox bez UNIQUE na `(event_id, consumer)`“, případně „Spoléhání na unikátní `id` v outboxu / inbox bez UNIQUE na `(event_id, consumer)`“.
+
+### outbox_pattern.md – `#order-aggregate-heading` a `#serializer-heading`, kód
+
+> `use Symfony\Component\Uid\Uuid;`
+
+Mrtvé importy v ukázce. Výřez `Order` importuje `Symfony\Component\Uid\Uuid`
+a nepoužívá ho, `IntegrationEventSerializer` stejně tak importuje nepoužitý
+`SerializerInterface`. Je to změna kódu, proto zůstala i v angličtině.
+
+Návrh: oba importy odstranit v obou jazycích a v repozitáři ukázek. Pozor: v `Order` i `IntegrationEventSerializer` se tím posune číslování řádků, `highlights` ale tyto bloky nemají.
+
+### performance_aspects.md – `#bulk-operace`
+
+> U verzované entity proto patří do `SET` i `o.version = o.version + 1`.
+
+Kód se liší od textu, v angličtině neopraveno, protože by se změnilo chování
+kódu. `BulkUpdateOrderStatusHandler` hned pod tím to nedělá, ačkoli kanonický
+`Order` má `#[ORM\Version]`. Ukázka tak odporuje vlastnímu varování.
+
+Návrh: do DQL doplnit `, o.version = o.version + 1` za `SET o.status = :newStatus`, nebo komentářem v kódu výslovně uvést, že ukázka verzi vědomě vynechává a proč.
+
+### performance_aspects.md – `#cachovani` („Cache invalidace při doménových událostech“)
+
+> Když agregát změní stav a nahraje doménovou událost…
+
+Nekonzistentní pojem. Také „jeho `changeEmail()` žádnou událost nenahrává“.
+Kniha používá „zaznamenat událost“ (`record()`), „nahrát“ se čte jako upload.
+
+Návrh: „…a zaznamená doménovou událost…“, „…žádnou událost nezaznamenává“.
+
+### performance_aspects.md – `#replicy-pooling-heading`
+
+> [CQRS – eventual consistency v UI](/cqrs#eventual-consistency)
+
+Text odkazu neodpovídá cílovému nadpisu „Eventual Consistency v praxi“.
+
+Návrh: „[CQRS – Eventual Consistency v praxi](/cqrs#eventual-consistency)“
+
+### performance_aspects.md – `#profiling`
+
+> …čtyři vrstvy nástrojů: vývojový profiler, produkční profiling, programatický logger SQL dotazů a komponenta Stopwatch.
+
+Slíbený nástroj nemá sekci: Stopwatch nedostal žádnou sekci ani ukázku.
+„Logger SQL dotazů“ je ve skutečnosti middleware pro počítání dotazů.
+
+Návrh: doplnit krátkou podsekci se Stopwatch (např. měření běhu projektoru), nebo ho z výčtu vypustit. „Programatický logger SQL dotazů“ nahradit „middleware pro počítání SQL dotazů“.
+
+### performance_aspects.md – `#agregat-hranice`, `getWithItems()`
+
+> find() dostává OrderId, ne řetězec: vlastní typ order_id převádí na SQL jen hodnotový objekt, řetězec odmítne.
+
+Komentář a kód si v ukázce odporují, v angličtině neopraveno, protože by se
+změnil kód. Další metoda volá `setParameter('id', $id->value)` s řetězcem. V DQL
+to funguje, protože se typ odvodí jako řetězec, ale čtenář dostane protichůdné
+signály.
+
+Návrh: `->setParameter('id', $id, 'order_id')`, nebo komentář vysvětlující, proč DQL s řetězcem projde.
+
+### performance_aspects.md – `#uuid-vs-integer`
+
+> UUID lze bezpečně přenášet do API bez rizika enumeration útoků
+
+Věcný odstín: výchozí UUID v7 z knihy prozrazuje čas vzniku.
+
+Návrh: doplnit „UUID v7 ovšem prozrazuje čas vzniku.“
+
+V angličtině opraveno v textu.
+
+### performance_aspects.md – `#uvodem` (drobnost)
+
+> Sekce 16.02, 16.03, 16.06 a 16.08 mluví o write straně…
+
+Mapa sekcí je nepřesná. 16.02 obsahuje keyset paging nad tabulkou read modelu,
+což je read strana. 16.05 a 16.10 nejsou přiřazeny ani jedné straně. V angličtině
+neopraveno.
+
+Návrh: „Sekce 16.02 (kromě keyset pagingu), 16.03, 16.06 a 16.08…“ a zmínit, že 16.05 a 16.10 se týkají obou stran.
+
 ## Vyřešené
 
 (zatím nic)

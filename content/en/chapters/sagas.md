@@ -138,7 +138,7 @@ to the audit log, and may update internal metrics. Every compensation is a separ
 command with its own logic, validation, and side effects.
 
 :::callout{type="pattern"}
-### PHP: The CompensatableCommand interface {#compensatable-command-heading}
+### PHP: the CompensatableCommand interface {#compensatable-command-heading}
 
 :::code{language="php" filename="src/SharedKernel/Application/Command/CompensatableCommand.php"}
 <?php
@@ -294,7 +294,7 @@ from the reactions of the individual contexts to the events of the others – wi
 control.
 
 :::callout{type="pattern"}
-### PHP: Choreography – three independent handlers {#choreografie-handlers-heading}
+### PHP: choreography – three independent handlers {#choreografie-handlers-heading}
 
 **Handler 1 – InitiatePaymentOnOrderPlaced:**
 
@@ -492,7 +492,7 @@ transitions, red ones mark failures, and the orange path leads through compensat
 :::
 
 :::callout{type="pattern"}
-### PHP: The OrderSagaStatus enum {#saga-status-heading}
+### PHP: the OrderSagaStatus enum {#saga-status-heading}
 
 :::code{language="php" filename="src/Ordering/Application/Saga/OrderSagaStatus.php"}
 <?php
@@ -1432,7 +1432,7 @@ is stored in the database as a Doctrine entity.
 
 The entity lives in the Application layer: process state is an application concern, not part of
 the domain model. It carries Doctrine attributes directly, just like the domain entities throughout
-the book (see the [mapping choice](/implementace-v-symfony#mapping-volba-heading)). Those who insist
+the book (see [Mapping choice: attributes as the default approach](/implementace-v-symfony#mapping-volba-heading)). Those who insist
 on strict layering ([Hexagonal Architecture](/architektonicke-styly#hexagonal))
 move the mapping to Infrastructure.
 
@@ -1572,7 +1572,7 @@ class OrderSaga
 :::
 
 :::callout{type="pattern"}
-### PHP: The OrderSagaRepository interface {#saga-state-repo-interface-heading}
+### PHP: the OrderSagaRepository interface {#saga-state-repo-interface-heading}
 
 :::code{language="php" filename="src/Ordering/Application/Saga/OrderSagaRepository.php"}
 <?php
@@ -1603,7 +1603,7 @@ interface OrderSagaRepository
 :::
 
 :::callout{type="pattern"}
-### PHP: Doctrine implementation of OrderSagaRepository {#saga-state-repository-heading}
+### PHP: a Doctrine implementation of OrderSagaRepository {#saga-state-repository-heading}
 
 :::code{language="php" filename="src/Ordering/Infrastructure/Saga/DoctrineOrderSagaRepository.php"}
 <?php
@@ -1653,7 +1653,7 @@ final readonly class DoctrineOrderSagaRepository implements OrderSagaRepository
 Persisting the state is a precondition for recovery after a failure. When a worker crashes in the middle of
 processing a `PaymentSucceeded` message and does not manage to acknowledge it, Messenger delivers
 the same message again after the restart, and the Process Manager loads the saga's state from the database.
-If the crash came before the state was saved, the manager therefore knows the process was waiting for payment (`AwaitingPayment`) and has not lost its context.
+If the crash came before the state was saved, the Process Manager therefore knows that the process was waiting for payment (`AwaitingPayment`), and it has not lost its context.
 
 That alone is not enough, though. The `onPaymentSucceeded()` method shown above has no guard against
 repeated delivery, so after a redelivery it performs the transition and the `ReserveStock` command a second time. Recovery without
@@ -1862,7 +1862,7 @@ column. Detection relies on three mechanisms:
 
 - **Timeout management.** Every waiting state of a saga has a time limit. A saga that
   waits longer is escalated for manual intervention or compensated automatically. The implementation
-  is in the section [Timeouts and deadlines](#timeouty).
+  is in the [Timeouts and deadlines](#timeouty) section.
 - **Topological audit.** When designing compensations, a dependency graph of the sagas
   helps. If it contains a cycle, a deadlock is possible, and in production a specific
   sequence of events will trigger it.
@@ -1913,7 +1913,7 @@ and *by value* are not covered here.
 The semantic lock is the most common of them:
 
 :::callout{type="pattern"}
-### PHP: Semantic lock as a flag instead of a *_PENDING state {#semantic-lock-heading}
+### PHP: semantic lock as a flag instead of a *_PENDING state {#semantic-lock-heading}
 
 :::code{language="php" filename="src/Ordering/Domain/Model/Order.php (excerpt)"}
 // A flag next to the state, not a new state. Otherwise the order's state graph
@@ -2059,7 +2059,7 @@ for most domains, though, rejection with an exception and a retry on the client 
 
 The Process Manager and its state are connected by **Symfony Messenger**, an asynchronous message bus
 that delivers events and commands between contexts. The basic bus configuration is described in
-the Symfony Messenger section of the [CQRS](/cqrs#symfony-messenger) chapter. Specific to sagas are
+the [Symfony Messenger as the foundation of CQRS](/cqrs#symfony-messenger) section of the CQRS chapter. Specific to sagas are
 **separate transports** for events and commands and **retry strategies**, without which
 long-running processes lose messages during ordinary outages.
 
@@ -2181,9 +2181,9 @@ reaches the message broker. That is not guaranteed. Under the canonical
 `doctrine_transaction` middleware, `flush()` only writes the SQL, and the commit comes only after
 the handler returns. A handler that sends the event to the broker directly therefore sends it before
 the commit. If the commit then fails, say on an optimistic lock, the saga starts
-on an order that does not exist: a phantom event is born. Without the middleware, the opposite
-threatens. The commit goes through, the process crashes before sending, and the saga never starts.
-Both scenarios are analyzed in the [dual-write problem](/outbox-pattern#dual-write).
+on an order that does not exist: the result is a phantom event. Without the middleware, the opposite
+can happen. The commit goes through, the process crashes before sending, and the saga never starts.
+Both scenarios are analyzed in the [Dual-write problem](/outbox-pattern#dual-write) section.
 
 The solution is the **Outbox Pattern**: the integration event is written to the
 `outbox` table in the same database transaction as the domain change. A separate
@@ -2195,7 +2195,7 @@ inbox, and the connection to Symfony Messenger.
 :::
 
 More on asynchronous message processing, transport configuration, and retry
-strategies is in the asynchronous processing section of the [CQRS](/cqrs#async) chapter.
+strategies is in the [Asynchronous processing](/cqrs#async) section of the CQRS chapter.
 
 ## 14.08 Timeouts and deadlines {#timeouty}
 
@@ -2207,7 +2207,7 @@ the set time has elapsed, checks whether the saga has moved on. If not, it ends 
 or triggers compensation – depending on whether a step that needs reversing has already happened.
 
 :::callout{type="pattern"}
-### PHP: The CheckSagaTimeout command {#check-saga-timeout-heading}
+### PHP: the CheckSagaTimeout command {#check-saga-timeout-heading}
 
 :::code{language="php" filename="src/Ordering/Application/Command/CheckSagaTimeout.php"}
 <?php
@@ -2316,7 +2316,7 @@ For this, Messenger offers `DelayStamp`, which holds a message in the transport 
 time and only then delivers it to a worker:
 
 :::callout{type="pattern"}
-### PHP: Scheduling the timeout check in OrderProcessManager {#delay-stamp-heading}
+### PHP: scheduling the timeout check in OrderProcessManager {#delay-stamp-heading}
 
 :::code{language="php" filename="snippet.php"}
 use Symfony\Component\Messenger\Stamp\DelayStamp;
@@ -2425,7 +2425,7 @@ action is a full-fledged domain operation with its own rules and events.
 :::
 
 :::callout{type="pattern"}
-### PHP: Compensation logic in reverse step order {#compensate-method-heading}
+### PHP: compensation logic in reverse step order {#compensate-method-heading}
 
 :::code{language="php" filename="snippet.php"}
 /**
@@ -2485,7 +2485,7 @@ the customer's money. The state “compensation sent, waiting for confirmation�
 is referred to as *compensation pending*.
 
 :::callout{type="pattern"}
-### PHP: Confirming compensation in OrderProcessManager {#refund-confirmation-heading}
+### PHP: confirming compensation in OrderProcessManager {#refund-confirmation-heading}
 
 :::code{language="php" filename="src/Ordering/Application/Saga/OrderProcessManager.php (reminder – both methods are part of the full listing in 14.05)"}
 // A reminder, not an add-on: the full OrderProcessManager listing in section 14.05
@@ -2556,7 +2556,7 @@ queue. A saga hanging in `Compensating` is also caught by the stuck saga detecti
 [section 14.11](#monitoring).
 
 More on the Dead Letter Queue, retry strategies, and error handling in Messenger
-is in the error handling section of the [CQRS](/cqrs#error-handling) chapter.
+is in the [Error handling and the dead letter queue](/cqrs#error-handling) section of the CQRS chapter.
 
 ## 14.10 Parallel steps {#paralelni-kroky}
 
@@ -2573,7 +2573,7 @@ is not yet in the `OrderSagaStatus` enum from [section 14.05](#orchestrace); the
 adds it to the enum.
 
 :::callout{type="pattern"}
-### PHP: Parallel step processing with a synchronization barrier {#parallel-steps-heading}
+### PHP: parallel step processing with a synchronization barrier {#parallel-steps-heading}
 
 :::code{language="php" filename="snippet.php"}
 private function onPaymentSucceeded(PaymentSucceeded $event): void
@@ -2789,14 +2789,14 @@ dashboards, and **PagerDuty** or a similar tool escalates critical situations. T
 a Kubernetes CronJob or a Symfony Scheduler task.
 :::
 
-Details on implementing middleware in Symfony Messenger are in the middleware section of the
-[CQRS](/cqrs#middleware) chapter.
+Details on implementing middleware in Symfony Messenger are in the
+[Middleware in CQRS](/cqrs#middleware) section of the CQRS chapter.
 
 ## 14.12 Testing sagas {#testovani}
 
 A bug in the transition logic or in the compensations shows up only in production:
-a captured payment without delivered goods, duplicated shipments, and the like. The center of gravity of saga
-tests lies in unit tests of the state machine; integration tests with Doctrine and testing
+a captured payment without delivered goods, duplicated shipments, and the like. Saga tests
+center on unit tests of the state machine; integration tests with Doctrine and testing
 asynchronous flows through Messenger are covered in the
 [Testing DDD](/testovani-ddd) chapter.
 

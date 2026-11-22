@@ -239,7 +239,7 @@ One boundary holds in both readings. In a 2020 interview, Cockburn names as the 
 
 The mechanism beneath ports was named **Configurable Dependency** by Gerard Meszaros in a 2011 conversation with Cockburn. The concrete implementation of such a dependency is decided only when the application is assembled from the outside [[4]](https://jmgarridopaz.github.io/content/interviewalistair.html). In Symfony, the Service Container plays this role.
 
-### Symfony structure according to Hexagonal {#hexagonal-symfony-heading}
+### A Symfony structure following Hexagonal {#hexagonal-symfony-heading}
 
 :::code{language="bash" filename="src/ (Symfony Hexagonal structure)"}
 src/
@@ -282,7 +282,7 @@ The structure implies the following:
 - The domain entity (`Order`) **is not a Doctrine entity**. Mapping is handled by a separate `OrderOrmEntity` + mapper (the [Persisted Object Pattern](/implementace-v-symfony#persisted-object-pattern)), so the domain stays clean. *Note: Hexagonal Architecture insists on this separation. The more pragmatic approach, which the rest of the guide uses as the default, allows attributes directly on the aggregate (see the [mapping decision](/implementace-v-symfony#mapping-volba-heading)).*
 - Input into the application passes through an *inbound port* (`ForPlacingOrders`). The HTTP controller and the CLI command do not depend on the domain directly, but on this port.
 
-You will not find the split of the core into `Domain/` and `Application/` in the original. Cockburn describes only the inside and the outside of the hexagon; according to Garrido de Paz, the division into an application layer and a domain layer is a DDD topic, not a hexagonal architecture one [[4]](https://jmgarridopaz.github.io/content/interviewalistair.html). The structure above is therefore a composition of two patterns, not one.
+You will not find the split of the core into `Domain/` and `Application/` in the original. Cockburn describes only the inside and the outside of the hexagon; according to Garrido de Paz, the division into an application layer and a domain layer is a DDD topic, not a topic of hexagonal architecture [[4]](https://jmgarridopaz.github.io/content/interviewalistair.html). The structure above is therefore a composition of two patterns, not one.
 
 ### Example: an outbound port and its adapter {#hexagonal-priklad-heading}
 
@@ -663,7 +663,7 @@ final class InMemoryEventPublisher implements EventPublisher
 
 ### When Hexagonal makes no sense {#hexagonal-kdy-ne-heading}
 
-For CRUD over a few tables, a port, an adapter, and a mapper for every entity are overhead with no return. Nor does it help a team that has not mastered Dependency Injection; without dependency inversion, the structure is only cosmetic. And it does not pay off for a product with a short horizon either.
+For CRUD over a few tables, a port, an adapter, and a mapper for every entity are overhead with no return. Hexagonal does not help a team that has not mastered Dependency Injection either; without dependency inversion, the structure is only cosmetic. And it does not pay off for a product with a short horizon either.
 
 :::callout{type="warn"}
 ### Anti-pattern: Anemic Hexagonal {#hexagonal-anti-heading}
@@ -813,7 +813,7 @@ src/
         └── Money.php
 :::
 
-Symfony autowiring works for Onion the same way as for Hexagonal. The Application Service depends on the Domain Service and the ports, the outer HTTP adapter on the Application Service. No class in `Domain/` uses `use Doctrine\…`, and of Symfony only the `Symfony\Component\Uid` component, which generates identifiers. The other `use` statements in the core point to classes from `Domain/`, from the shared kernel (`SharedKernel/Domain/`), and to identifiers of other contexts (`App\*\Domain\ValueObject\*Id`).
+Symfony autowiring works for Onion the same way as for Hexagonal. The Application Service depends on the Domain Service and the ports, the outer HTTP adapter on the Application Service. No class in `Domain/` contains `use Doctrine\…`; from Symfony, the core imports only the `Symfony\Component\Uid` component, which generates identifiers. The other `use` statements in the core point to classes from `Domain/`, from the shared kernel (`SharedKernel/Domain/`), and to identifiers of other contexts (`App\*\Domain\ValueObject\*Id`).
 
 ### When Onion fits {#onion-kdy-heading}
 
@@ -1006,7 +1006,7 @@ final class PlaceOrderController
 }
 :::
 
-The controller does exactly three things: it decodes the HTTP input into a `PlaceOrderRequest`, calls the use case, and formats the output back into JSON. No domain logic, no decision-making. The same use case serves a CLI command in a few lines and a Messenger handler, or a PHPUnit test calls it directly without the framework.
+The controller does exactly three things: it decodes the HTTP input into a `PlaceOrderRequest`, calls the use case, and formats the output back into JSON. No domain logic, no decision-making. The same use case serves a CLI command of a few lines and a Messenger handler, and a PHPUnit test can call it directly without the framework.
 
 :::callout{type="note"}
 ### Mapping between DTOs and the model in Symfony 8 {#clean-objectmapper-heading}
@@ -1177,7 +1177,7 @@ The choice of style depends on the size of the application, the team's experienc
 
 ### Recommended default for Symfony 8 {#srovnani-vyber-heading}
 
-For a mid-sized project, the default choice comes out as:
+For a mid-sized project, the default choice is:
 
 **Hexagonal + Vertical Slice with CQRS through Symfony Messenger.**
 
@@ -1186,7 +1186,7 @@ Concretely: the Bounded Context has its own directory (`src/Ordering/`). Inside 
 - **Domain tests without a database** – the aggregates are plain PHP, only the ports are mocked.
 - **Straightforward code review** – the diff of one feature is usually in one directory.
 - **CLI/HTTP/Messenger parity** – the Symfony Messenger bus dispatches the same command from any adapter.
-- **Symfony idioms** – Messenger is a first-class component, so you do not have to write your own bus.
+- **Idiomatic Symfony** – Messenger is a first-class component, so you do not have to write your own bus.
 
 This is not a universal truth. An internal administrative application with 20 endpoints is served well enough by the plain Layered structure from the Symfony skeleton, even with a ten-year horizon. The team will most likely iterate faster with it. For an enterprise CRM with 500+ use cases and 15 developers, on the other hand, Clean Architecture with an explicit catalog of use cases pays off.
 

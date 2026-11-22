@@ -121,7 +121,7 @@ does not appear in the paper either. The table and the relay process were descri
 *Microservices Patterns* (2018, chapter 3) and in the microservices.io catalog.
 His formulation of the solution: the sender first stores the message in the database in the same
 transaction that changes the domain entities, and only then does a separate process send it
-to the broker. The catalog lists event sourcing as an alternative.
+to the broker. The catalog lists Event Sourcing as an alternative.
 
 :::callout{type="note"}
 ### Why not Two-Phase Commit (2PC / XA)? {#2pc-heading}
@@ -343,11 +343,11 @@ Real implementations often forget it. Without the composite
 `(status, occurred_at)` index, the relay does a **full table scan**
 on every polling cycle. With an outbox of a million historical `sent`
 rows and 100 `pending` ones, a million rows are scanned every 100 ms.
-Database CPU jumps toward 100 % and polling lag grows steeply.
+Database CPU jumps toward 100% and polling lag grows steeply.
 
 The index is **composite** in exactly this order: first
 `status` (high selectivity: `pending` rows are typically
-less than 0.1 % of the table), then `occurred_at` (allows `ORDER BY`
+less than 0.1% of the table), then `occurred_at` (allows `ORDER BY`
 without a sort). The Postgres query planner then serves the relay query as an
 *Index Scan using idx_outbox_status_time*, on the order of single-digit milliseconds.
 :::
@@ -1019,7 +1019,7 @@ final readonly class OutboxMessageFactory
 {
     /**
      * Whitelist of types the relay may instantiate. A new integration event
-     * means a new row here – otherwise it ends up in the dead letter, not in the application.
+     * means a new row here – otherwise it ends up in the dead-letter queue, not in the application.
      *
      * @var array<string, class-string>
      */
@@ -1552,7 +1552,7 @@ final readonly class OrderPlacedReadModelUpdater
 :::
 :::
 
-The `consumer` column has its reason in the inbox table. The same `event_id`
+The `consumer` column is in the inbox table for a reason. The same `event_id`
 is processed by several subscribers (Reporting, Notifications, Search index), and each
 needs to keep *its own* “already processed” state. Without the
 `consumer` column, the second subscriber would hit the first one's UNIQUE constraint and would
@@ -1760,7 +1760,7 @@ and after a few days of operation, index bloat appears:
   and the new version also gets new entries in the indexes.
 - DELETE during compaction adds more dead tuples.
 - The default autovacuum threshold (`autovacuum_vacuum_scale_factor = 0.2`)
-  waits until 20 % dead tuples accumulate. At thousands of writes per second,
+  waits until 20% dead tuples accumulate. At thousands of writes per second,
   that takes minutes.
 - Meanwhile, the `(status, occurred_at)` index swells to multiples of its original size,
   selects slow down, and lag rises.
@@ -1772,7 +1772,7 @@ The standard measure: **per-table vacuum tuning**.
 
 :::code{language="sql" filename="snippet.sql"}
 ALTER TABLE outbox SET (
-    autovacuum_vacuum_scale_factor = 0.05,    -- vacuum already at 5 % dead tuples
+    autovacuum_vacuum_scale_factor = 0.05,    -- vacuum already at 5% dead tuples
     autovacuum_vacuum_threshold = 1000,       -- minimum of 1000 dead tuples
     autovacuum_analyze_scale_factor = 0.02,
     autovacuum_vacuum_cost_limit = 2000       -- higher budget → finishes faster
@@ -2053,7 +2053,7 @@ to the DB is a textbook dual write. Without the `doctrine_transaction` middlewar
 no transaction is created around the handler: the regular autocommit mode
 of the DBAL connection applies, in which each `flush()` wraps only its own writes. So
 wrap the handler explicitly in `wrapInTransaction` wherever you do not have the middleware
-active in `messenger.yaml`. Both at once is not done: two layers of transactions
+active in `messenger.yaml`. The two are not combined: two layers of transactions
 stacked on each other hold a savepoint and obscure where the commit really happens.
 
 The rule applies only to writes that leave the process. A domain event sent
@@ -2201,7 +2201,7 @@ chapter 11 (Stream Processing);
 - question: 'How large should a relay batch be?'
   answer: 'By default, 100 rows per polling cycle. The 100 ms interval applies only to an empty outbox: as long as there are pending rows, the relay runs without pausing, and throughput is set by the latency of the broker and the database. If lag rises above 5 seconds and the broker CPU has headroom, raise the limit to 500. Above a batch of 1,000, you run into DB serialization of the updates – instead of one large batch, split the work across several workers with SELECT ... FOR UPDATE SKIP LOCKED. The main rule: measure first, then tune, not “by feel.”'
 - question: 'Is an outbox worth it in a monolith?'
-  answer: 'Yes. The dual-write problem does not arise only between microservices, but between <em>any two transactional systems</em>. A monolith publishing events to RabbitMQ or Redis Streams has exactly the same problem as a microservice: the database transaction is separate from the broker acknowledgment. If the monolith has event-driven contexts (Symfony Messenger with an async transport, Spatie Laravel events, and the like), an outbox pays off in it just as in microservices. Only a <em>strictly synchronous</em> monolith does not need one, where publishing does not exist and everything flows in one HTTP transaction.'
+  answer: 'Yes. The dual-write problem does not arise only between microservices, but between <em>any two transactional systems</em>. A monolith publishing events to RabbitMQ or Redis Streams has exactly the same problem as a microservice: the database transaction is separate from the broker acknowledgment. If the monolith has event-driven contexts (Symfony Messenger with an async transport, Spatie Laravel events, and the like), an outbox pays off in it just as in microservices. Only a <em>strictly synchronous</em> monolith, where publishing does not exist and everything flows in one HTTP transaction, does not need one.'
 - question: 'What to do during a prolonged broker outage?'
   answer: 'The outbox as a whole is <strong>self-healing</strong>: when the broker is down for 30 minutes, the relay worker gets timeouts or connection refused errors, the rows stay pending, and their number and the lag grow – but the application handlers keep writing events (only to the DB). Once the broker recovers, the relay sends the backlog within a few minutes, the lag returns to normal, and the subscribers catch up. What you need: (a) an alert on lag &gt; 30 s, so the team knows about the outage; (b) enough space in the DB for the accumulated pending rows (typically not a problem, the rows are small); (c) compaction that never deletes <code>pending</code> rows, only <code>sent</code> rows older than N days; (d) a relay that does not count a broker connection error toward the row attempts – otherwise the outage would move healthy messages to <code>failed</code> (see <a href="#backpressure-heading">Backpressure – what if the broker cannot keep up</a>).'
 - question: 'Do I have to use UUID/ULID, or is AUTO_INCREMENT enough?'
