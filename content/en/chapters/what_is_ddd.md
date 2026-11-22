@@ -8,7 +8,7 @@ meta_keywords: "Domain-Driven Design, DDD, Eric Evans, Ubiquitous Language, Boun
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: What Is DDD
 schema_type: TechArticle
 schema_headline: "What Is Domain-Driven Design? A Detailed Explanation of DDD"

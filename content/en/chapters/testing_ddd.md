@@ -8,7 +8,7 @@ meta_keywords: "DDD testing, PHPUnit, unit tests, integration tests, functional 
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Testing DDD
 schema_type: TechArticle
 schema_headline: "Testing DDD Code in Symfony"

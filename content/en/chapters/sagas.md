@@ -8,7 +8,7 @@ meta_keywords: "saga, process manager, compensating transaction, choreography, o
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Sagas and Process Managers
 schema_type: TechArticle
 schema_headline: "Sagas and Process Managers"

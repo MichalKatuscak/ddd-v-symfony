@@ -8,7 +8,7 @@ meta_keywords: "DDD concepts, entities, value objects, aggregates, aggregate roo
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: DDD Building Blocks
 schema_type: TechArticle
 schema_headline: "DDD Building Blocks: The Core Concepts of Domain-Driven Design"

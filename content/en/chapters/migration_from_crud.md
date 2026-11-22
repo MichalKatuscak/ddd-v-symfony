@@ -8,7 +8,7 @@ meta_keywords: "CRUD to DDD migration, Strangler Fig Pattern, refactoring to DDD
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Migrating from CRUD
 schema_type: TechArticle
 schema_headline: "Migrating from a CRUD Architecture to DDD in Symfony"

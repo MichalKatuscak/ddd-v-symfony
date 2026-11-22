@@ -8,7 +8,7 @@ meta_keywords: "DDD problems, Doctrine transactions aggregates, Outbox Pattern S
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: DDD in Practice – Where It Hurts
 schema_type: TechArticle
 schema_headline: "DDD in Practice – Where It Hurts"

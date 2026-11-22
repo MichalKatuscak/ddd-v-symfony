@@ -8,7 +8,7 @@ meta_keywords: "aggregate design, aggregate boundary, transactional consistency,
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Aggregate Design
 schema_type: TechArticle
 schema_headline: "Aggregate Design in DDD: Boundaries, Invariants, and Transactions"

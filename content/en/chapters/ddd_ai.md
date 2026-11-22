@@ -8,7 +8,7 @@ meta_keywords: "DDD AI, domain-driven design artificial intelligence, DDD LLM, E
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: DDD and AI
 schema_type: TechArticle
 schema_headline: "DDD and Artificial Intelligence – What the Authorities Say"

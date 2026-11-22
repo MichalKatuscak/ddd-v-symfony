@@ -8,7 +8,7 @@ meta_keywords: "Conway's Law, Team Topologies, Inverse Conway Maneuver, Skelton,
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Team Topologies
 schema_type: TechArticle
 schema_headline: "Conway's Law and Team Topologies – Team Structure in DDD"

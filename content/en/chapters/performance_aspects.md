@@ -8,7 +8,7 @@ meta_keywords: "DDD performance, Doctrine ORM optimization, N+1 problem, lazy lo
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Read Models and Performance
 schema_type: TechArticle
 schema_headline: "Read Models, Projections, and Performance"

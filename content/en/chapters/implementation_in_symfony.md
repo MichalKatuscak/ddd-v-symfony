@@ -8,7 +8,7 @@ meta_keywords: "DDD in Symfony, DDD implementation, Symfony 8, bounded contexts,
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Implementation in Symfony
 schema_type: TechArticle
 schema_headline: "Implementing Domain-Driven Design in Symfony 8"

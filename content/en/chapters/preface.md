@@ -8,7 +8,7 @@ meta_keywords: "preface, DDD, Symfony, how to read, recommended reading path"
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-09-30
 breadcrumb_name: Preface
 schema_type: TechArticle
 schema_headline: "Preface: Domain-Driven Design in Symfony 8"

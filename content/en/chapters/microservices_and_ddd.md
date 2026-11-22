@@ -8,7 +8,7 @@ meta_keywords: "DDD, microservices, Bounded Context, modular monolith, distribut
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: DDD and Microservices
 schema_type: TechArticle
 schema_headline: "DDD and Microservices – Bounded Context as a Service Boundary"

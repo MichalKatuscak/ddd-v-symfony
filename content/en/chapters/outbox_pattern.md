@@ -8,7 +8,7 @@ meta_keywords: "Outbox Pattern, Transactional Outbox, Inbox Pattern, idempotency
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Outbox Pattern
 schema_type: TechArticle
 schema_headline: "Outbox Pattern: Reliable Event Publishing"

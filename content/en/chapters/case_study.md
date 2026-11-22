@@ -8,7 +8,7 @@ meta_keywords: "DDD case study, Symfony project, bounded contexts, strategic des
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Case Study
 schema_type: TechArticle
 schema_headline: "Case Study: Implementing DDD in Symfony"

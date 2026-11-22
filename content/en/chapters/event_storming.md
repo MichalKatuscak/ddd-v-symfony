@@ -8,7 +8,7 @@ meta_keywords: "Event Storming, Domain Storytelling, Alberto Brandolini, Stefan 
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Event Storming
 schema_type: TechArticle
 schema_headline: "Event Storming and Domain Storytelling – Workshops for Discovering the Domain"

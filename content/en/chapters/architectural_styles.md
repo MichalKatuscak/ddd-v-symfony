@@ -8,7 +8,7 @@ meta_keywords: "Hexagonal Architecture, Ports and Adapters, Onion Architecture, 
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Architectural Styles
 schema_type: TechArticle
 schema_headline: "Architectural Styles: Hexagonal, Onion, and Clean – Which One to Choose"

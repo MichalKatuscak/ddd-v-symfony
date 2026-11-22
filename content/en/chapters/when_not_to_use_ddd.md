@@ -8,7 +8,7 @@ meta_keywords: "when not to use DDD, projects unsuitable for DDD, DDD alternativ
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: When Not to Use DDD
 schema_type: TechArticle
 schema_headline: "When Not to Use DDD – an Honest Take"

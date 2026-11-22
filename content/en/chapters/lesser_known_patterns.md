@@ -8,7 +8,7 @@ meta_keywords: "specification pattern, domain service, factory, module, DDD, tac
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Supporting Tactical Patterns
 schema_type: TechArticle
 schema_headline: "Supporting Tactical Patterns: Specifications, Domain Services, Factories, and Modules"

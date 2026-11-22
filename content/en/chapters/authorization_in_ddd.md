@@ -8,7 +8,7 @@ meta_keywords: "Authorization, Symfony Voter, RBAC, ABAC, Policy-based, ACL, Agg
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Authorization in DDD
 schema_type: TechArticle
 schema_headline: "Authorization in DDD with Symfony – 4 Layers, Voters, and a Policy-Based Approach"

@@ -8,7 +8,7 @@ meta_keywords: "Core Domain, Supporting Subdomain, Generic Subdomain, strategic 
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Subdomains
 schema_type: TechArticle
 schema_headline: "Subdomains: Core, Supporting, Generic – Where to Invest Modeling Effort"

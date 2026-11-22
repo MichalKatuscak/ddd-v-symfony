@@ -8,7 +8,7 @@ meta_keywords: "Context Map, Context Mapping, Bounded Context, Anti-Corruption L
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-28
+source_modified: 2026-11-22
 breadcrumb_name: Context Mapping
 schema_type: TechArticle
 schema_headline: "Bounded Context and Context Mapping – 8 Relationships Between Bounded Contexts"

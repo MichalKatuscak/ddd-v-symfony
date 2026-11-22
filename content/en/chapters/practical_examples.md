@@ -8,7 +8,7 @@ meta_keywords: "DDD examples, Symfony examples, bounded contexts, domain models,
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: Practical Examples
 schema_type: TechArticle
 schema_headline: "Practical Examples of Domain-Driven Design in Symfony"

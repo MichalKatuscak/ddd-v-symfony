@@ -8,7 +8,7 @@ meta_keywords: "CQRS, Command Query Responsibility Segregation, Symfony Messenge
 og_type: article
 published: "2026-11-22"
 modified: 2026-11-22
-source_modified: 2026-09-29
+source_modified: 2026-11-22
 breadcrumb_name: CQRS
 schema_type: TechArticle
 schema_headline: "CQRS in Symfony 8"
