@@ -95,6 +95,41 @@ Hlas je stejný jako v češtině: zkušený praktik, přímý, věcný, bez pro
   | doménový expert | domain expert |
   | ohraničený kontext | Bounded Context |
   | Ilustrativní scénář | Illustrative scenario |
+  | e-shop | online store |
+  | hodnotový objekt | value object |
+  | kořen agregátu | aggregate root |
+  | vnitřní entita | inner entity |
+  | souběh (zápisů) | concurrency |
+  | rekonstituce | reconstitution |
+  | pojmenovaný konstruktor / factory | named constructor / named factory |
+  | zaznamenat / publikovat událost | record / publish an event |
+  | tenká / tlustá událost | thin / fat event |
+  | integrační událost | integration event |
+  | přirozený identifikátor | natural identifier |
+  | náhradní identita | surrogate identity |
+  | kompenzace | compensation |
+  | vodítko (Vernon) | rule of thumb |
+  | anémický model | anemic model |
+  | kontraktní test | contract test |
+  | architektonické testy | architecture tests |
+  | kognitivní zátěž | cognitive load |
+  | interakční mód | interaction mode |
+  | držet pohotovost | be on call |
+  | předávky | handoffs |
+  | facilitátor | facilitator |
+  | pivotní událost | pivotal event |
+  | hot spot | hot spot (název prvku: Hot Spot) |
+  | rozbíjející změna | breaking change |
+  | politika zastarávání | deprecation policy |
+  | vědomá duplicita | deliberate duplication |
+  | medior | mid-level |
+  | přiznaná zkratka | acknowledged shortcut |
+  | doprava zdarma | free shipping |
+
+  Názvy týmů z Team Topologies v běžném textu malými písmeny (stream-aligned team,
+  platform team, complicated-subsystem team). Názvy formátů Event Stormingu podle
+  Brandoliniho (Big Picture, Process Modelling, Software Design). Částky v Kč jako
+  „CZK 1,000“.
 
   Nový ustálený pojem doplnit do této tabulky.
 - Ukázky, které záměrně pracují s češtinou (glosář jako překladová tabulka,
@@ -138,6 +173,13 @@ Hlas je stejný jako v češtině: zkušený praktik, přímý, věcný, bez pro
 | practical_examples | /en/practical-examples |
 | case_study | /en/case-study |
 | ddd_ai | /en/ddd-and-ai |
+
+## Chyby v českém originále
+
+Česká kapitola se při překladu nemění. Nelogická nebo nejasná věta, věcná chyba,
+nekonzistentní pojem, rozbitý odkaz nebo překlep v originále se v překladu opraví
+jen v angličtině. Nález se zapíše do `docs/cestina-nalezy-z-prekladu.md`: kapitola,
+kotva, citace, problém a návrh opravy.
 
 ## Kontrola po překladu
 

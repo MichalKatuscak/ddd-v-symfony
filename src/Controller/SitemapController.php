@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\I18n\LocalizedRoutes;
 use App\Sitemap\SitemapBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,12 +18,14 @@ final class SitemapController extends AbstractController
     public function __construct(
         private readonly SitemapBuilder $builder,
         private readonly CacheInterface $cache,
+        private readonly LocalizedRoutes $routes,
     ) {}
 
     #[Route('/sitemap.xml', name: 'sitemap', methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
-        $urls = $this->cache->get('sitemap_v2', function (ItemInterface $item): array {
+        // Otisk jazykových verzí: nový překlad se v sitemapě objeví bez čekání na expiraci.
+        $urls = $this->cache->get('sitemap_v2_' . $this->routes->fingerprint(), function (ItemInterface $item): array {
             $item->expiresAfter(86400);
 
             return $this->builder->build();

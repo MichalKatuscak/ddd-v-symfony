@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\I18n\Locale;
+use App\I18n\LocalizedRoutes;
 use App\Search\SearchIndexBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,13 +19,14 @@ final class SearchController extends AbstractController
     public function __construct(
         private readonly SearchIndexBuilder $builder,
         private readonly CacheInterface $cache,
+        private readonly LocalizedRoutes $routes,
     ) {}
 
     #[Route(['cs' => '/search-index.json', 'en' => '/en/search-index.json'], name: 'search_index', methods: ['GET'])]
     public function index(Request $request): JsonResponse
     {
         $locale = Locale::normalize($request->getLocale());
-        $data = $this->cache->get('search_index_v2_' . $locale, function (ItemInterface $item) use ($locale): array {
+        $data = $this->cache->get('search_index_v2_' . $locale . '_' . $this->routes->fingerprint(), function (ItemInterface $item) use ($locale): array {
             $item->expiresAfter(86400);
 
             return $this->builder->build($locale);
