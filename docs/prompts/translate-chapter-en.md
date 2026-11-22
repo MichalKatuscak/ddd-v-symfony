@@ -181,6 +181,10 @@ nekonzistentní pojem, rozbitý odkaz nebo překlep v originále se v překladu 
 jen v angličtině. Nález se zapíše do `docs/cestina-nalezy-z-prekladu.md`: kapitola,
 kotva, citace, problém a návrh opravy.
 
+Výjimka: chyby, jejichž oprava by změnila **chování kódu** ukázky (jiná výjimka,
+jiný guard, jiná signatura), se neopravují ani v angličtině – kód musí zůstat
+v obou jazycích stejný a odpovídat repozitáři s ukázkami. Jen se zapíšou.
+
 ## Kontrola po překladu
 
 ```bash
