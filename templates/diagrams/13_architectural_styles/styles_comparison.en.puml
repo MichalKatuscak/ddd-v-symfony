@@ -1,0 +1,75 @@
+@startuml styles_comparison-en
+!include ../theme.iuml
+
+title Layered vs. Hexagonal vs. Onion vs. Clean Architecture
+
+skinparam package {
+  BackgroundColor $BG
+  BorderColor $ACCENT
+  FontColor $ACCENT
+}
+
+package "LAYERED (3-tier)" as l #1B202A {
+  rectangle "Presentation\n(Controllers, Forms)" as l1
+  rectangle "Application\n(Services, Workflows)" as l2
+  rectangle "Domain Model\n(with Doctrine attributes)" as l3
+  rectangle "Infrastructure\n(DB, MessageBus)" as l4
+
+  l1 -[#F0A456]down-> l2
+  l2 -[#F0A456]down-> l3
+  l3 -[#F0A456]down-> l4
+  note bottom of l4 #161A22
+    The domain depends on infrastructure.
+    The pragmatic Symfony default.
+  end note
+}
+
+package "HEXAGONAL (Ports & Adapters)" as h #1B202A {
+  rectangle "Application Core\n(Domain + UseCases)" as hc
+  rectangle "Inbound Port\n(PlaceOrder)" as hi
+  rectangle "Outbound Port\n(OrderRepository)" as ho
+  rectangle "HTTP Adapter\n(Controller)" as ha1
+  rectangle "DB Adapter\n(Doctrine impl)" as ha2
+
+  ha1 -[#F0A456]-> hi
+  hi -[#F0A456]-> hc
+  hc -[#F0A456]-> ho
+  ho <-[#F0A456]- ha2
+  note bottom of ha2 #161A22
+    The domain does not know adapters.
+    Everything goes through ports (interfaces).
+  end note
+}
+
+package "ONION (layers like an onion)" as o #1B202A {
+  rectangle "Domain Model\n(core)" as od
+  rectangle "Domain Services" as ods
+  rectangle "Application Services" as oas
+  rectangle "Infrastructure\n(DB, UI, external)" as oi
+
+  od -[#F0A456]-> ods : "higher layer\nknows lower"
+  ods -[#F0A456]-> oas
+  oas -[#F0A456]-> oi
+  note bottom of oi #161A22
+    Dependencies point ONLY inward.
+    The domain core knows nothing above it.
+  end note
+}
+
+package "CLEAN (Uncle Bob)" as c #1B202A {
+  rectangle "Entities\n(Enterprise rules)" as ce
+  rectangle "Use Cases" as cu
+  rectangle "Interface Adapters\n(Presenters, Gateways)" as cia
+  rectangle "Frameworks & Drivers\n(Web, DB, UI)" as cfd
+
+  ce -[#F0A456]-> cu : "result of the\ndependency rule"
+  cu -[#F0A456]-> cia
+  cia -[#F0A456]-> cfd
+  note bottom of cfd #161A22
+    Same principle as Onion,
+    more explicit layers + boundary
+    interfaces at every level.
+  end note
+}
+
+@enduml

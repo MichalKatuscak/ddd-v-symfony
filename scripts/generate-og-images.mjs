@@ -11,7 +11,7 @@
 // ──────────────────────────────────────────────────────────────────────────
 
 import { chromium } from 'playwright';
-import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -36,10 +36,23 @@ function parseFrontmatter(raw) {
   return data;
 }
 
-const chapters = readdirSync(join(root, 'content', 'chapters'))
+// České kapitoly (content/chapters) a překlady (content/<jazyk>/chapters).
+// Cesta překladu začíná prefixem jazyka, takže PNG padá do og/<jazyk>/.
+const readChapters = (dir, lang) => readdirSync(dir)
   .filter((f) => f.endsWith('.md'))
-  .map((f) => parseFrontmatter(readFileSync(join(root, 'content', 'chapters', f), 'utf8')))
+  .map((f) => ({ ...parseFrontmatter(readFileSync(join(dir, f), 'utf8')), lang }))
   .filter((fm) => fm && fm.path && fm.title);
+
+const enDir = join(root, 'content', 'en', 'chapters');
+const chapters = [
+  ...readChapters(join(root, 'content', 'chapters'), 'cs'),
+  ...(existsSync(enDir) ? readChapters(enDir, 'en') : []),
+];
+
+const LABELS = {
+  cs: { chapter: 'KAPITOLA', tag: 'Kapitola' },
+  en: { chapter: 'CHAPTER', tag: 'Chapter' },
+};
 
 const fontsUrl = pathToFileURL(join(root, 'assets', 'fonts')).href;
 
@@ -48,7 +61,8 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 function cardHtml(fm) {
   const num = fm.chapter_number ?? '';
   const isNumeric = /^\d+$/.test(num);
-  const kicker = isNumeric ? `KAPITOLA ${num}` : (fm.category ?? 'REFERENCE').toUpperCase();
+  const L = LABELS[fm.lang] ?? LABELS.cs;
+  const kicker = isNumeric ? `${L.chapter} ${num}` : (fm.category ?? 'REFERENCE').toUpperCase();
   const watermark = isNumeric ? num : num.toUpperCase();
   // Pomlčka nesmí začínat řádek (česká typografie) – nezlomitelná mezera
   // ji sváže s předchozím slovem, zlom pak nastane až za ní.
@@ -56,7 +70,7 @@ function cardHtml(fm) {
   const titleSize = title.length > 45 ? 58 : 68;
 
   return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
+<html lang="${fm.lang}"><head><meta charset="utf-8"><style>
   @font-face { font-family: 'Inter'; font-weight: 400 700; src: url('${fontsUrl}/inter-latin.woff2') format('woff2');
     unicode-range: U+0000-00FF, U+2000-206F; }
   @font-face { font-family: 'Inter'; font-weight: 400 700; src: url('${fontsUrl}/inter-latin-ext.woff2') format('woff2');
@@ -133,7 +147,7 @@ function cardHtml(fm) {
   </div>
   <h1 class="title">${esc(title)}</h1>
   <div class="bottom">
-    <div class="tag">${esc(fm.category ?? 'Kapitola')}</div>
+    <div class="tag">${esc(fm.category ?? L.tag)}</div>
     <div class="domain">ddd-v-symfony.katuscak.cz</div>
   </div>
 </body></html>`;
@@ -147,6 +161,7 @@ for (const fm of chapters) {
   await page.setContent(cardHtml(fm), { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   const file = join(outDir, `${slug}.png`);
+  mkdirSync(dirname(file), { recursive: true });
   await page.screenshot({ path: file, type: 'png' });
   console.log(`✓ ${slug}.png  (${fm.title})`);
 }

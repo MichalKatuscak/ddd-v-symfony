@@ -1,0 +1,58 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+title Decision tree: how much DDD for this subdomain?
+
+start
+:Pick **one subdomain**\n(not the whole project);
+
+if (Can it be bought off the shelf?\nAccounting, email, payments…) then (yes)
+  #1B202A:**Generic**\nBuy it or use a library.\nDDD handles only integration – ACL at the boundary;
+  stop
+else (no)
+endif
+
+if (Does it set you apart from competitors?\nIt is why customers come to you) then (no)
+  ' ── Supporting ────────────────────────────────────────────
+  #1B202A:**Supporting**;
+  if (The team can handle tactical design,\nthe model is innovative\nand must last for years?) then (no)
+    #1B202A:**Lightweight model or CRUD**\nTransaction Script, Doctrine entities,\nEasyAdmin. Say so out loud;
+    stop
+  else (yes)
+    #1B202A:**Full tactical DDD**\nAll three conditions hold –\nthe investment pays off;
+    stop
+  endif
+else (yes)
+endif
+
+' ── Core ──────────────────────────────────────────────────
+:**Core Domain**;
+
+if (Do you have access\nto domain experts?) then (no)
+  #1B202A:**Get the experts first**\nWithout them DDD is guesswork.\nLayered architecture for now;
+  stop
+else (yes)
+endif
+
+if (Is the domain stable?\nNo pivot every sprint) then (no)
+  #1B202A:**Wait until it stabilizes**\nThe strategic part yes –\nUbiquitous Language, context boundaries.\nTactical patterns later;
+  stop
+else (yes)
+endif
+
+#F0A456:**Full tactical DDD**\nAggregates, domain events,\nrepositories, strategic and tactical design;
+stop
+
+note right
+  The tree asks about a subdomain, not the project.
+  A single system commonly holds all three
+  answers at once – so you walk through it
+  once for each subdomain.
+
+  “Not using DDD” almost always means
+  “not reaching for the tactical patterns”. Ubiquitous
+  Language and context boundaries pay off
+  even where a full domain model does not.
+end note
+
+@enduml

@@ -1,0 +1,25 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+rectangle "Domain Expert" {
+  rectangle "Business vision and requirements" as DE
+  rectangle "Domain terminology" as DET
+}
+
+rectangle "Development Team" {
+  rectangle "Code implementation" as DEV
+  rectangle "Technical terminology" as DEVT
+}
+
+rectangle "Ubiquitous Language" {
+  rectangle "Shared language" as UL
+  rectangle "Glossary of terms" as ULDICT
+  rectangle "Context Map" as CC
+}
+
+DE --> UL
+DET --> ULDICT
+UL --> DEV
+ULDICT --> DEVT
+CC --> DEV
+@enduml

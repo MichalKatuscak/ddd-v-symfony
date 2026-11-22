@@ -1,0 +1,1445 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DDD Glossary of Terms | DDD Symfony{% endblock %}
+
+{% block meta_description %}An academic glossary of Domain-Driven Design terms aligned with Evans (2003) and Vernon (2013). Strategic patterns, tactical building blocks, and architectural patterns.{% endblock %}
+
+{% block meta_keywords %}DDD glossary, Domain-Driven Design terminology, Bounded Context definition, Ubiquitous Language, Aggregate Root, Value Object, Domain Event, Integration Event, CQRS, Event Sourcing, Hexagonal Architecture, Anti-Corruption Layer, Context Map, Repository pattern, Domain Service, Application Service, Saga, Eventual Consistency, Specification pattern, Invariant, Partnership, Shared Kernel, Customer/Supplier, Conformist, Open Host Service, Published Language, Big Ball of Mud, Vertical Slice Architecture, Anemic Domain Model, Primitive Obsession, Test Double, Fake Repository, Characterization Test, Architecture Test, Eric Evans, Vaughn Vernon, DDD dictionary{% endblock %}
+
+{% block og_type %}article{% endblock %}
+
+{% block article_published_time %}2026-11-22{% endblock %}
+{% block article_modified_time %}2026-11-22{% endblock %}
+
+{% block breadcrumb_name %}Glossary{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            "headline": "DDD Glossary of Terms",
+            "description": "{{ block('meta_description')|escape('js') }}",
+            "keywords": "{{ block('meta_keywords')|escape('js') }}",
+            "inLanguage": "en",
+            "url": "{{ url('glossary') }}",
+            "author": {
+                "@type": "Person",
+                "name": "Michal Katuščák",
+                "url": "https://www.katuscak.cz/",
+                "sameAs": [
+                    "https://blog.katuscak.cz/",
+                    "https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/"
+                ]
+            },
+            "publisher": {
+                "@type": "Person",
+                "name": "Michal Katuščák"
+            },
+            "datePublished": "{{ block('article_published_time')|trim }}",
+            "dateModified": "{{ block('article_modified_time')|trim }}",
+            "image": "{{ app.request.schemeAndHttpHost }}{{ asset('images/social.png') }}",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "{{ url('glossary') }}"
+            }
+        }
+    </script>
+{% endblock %}
+
+{% block body %}
+<article class="article" itemscope itemtype="https://schema.org/TechArticle">
+    {% include '_partials/article_head.html.twig' with {
+        category: 'Reference',
+        title: 'DDD glossary of terms',
+        deck: 'An academic dictionary of the main Domain-Driven Design terms, from strategic patterns and tactical building blocks to architectural and integration patterns. The definitions draw on the primary literature (Evans 2003, Vernon 2013).',
+        published: block('article_published_time'),
+        last_updated: block('article_modified_time'),
+        author: 'M. Katuščák'
+    } %}
+
+    {% include '_partials/article_toc.html.twig' %}
+
+    <div class="art-body" data-glossary>
+        <div class="glossary-filter" data-glossary-filter>
+            <svg class="glossary-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"/>
+                <line x1="20" y1="20" x2="15.5" y2="15.5"/>
+            </svg>
+            <input type="search" class="glossary-filter-input" data-glossary-input placeholder="Filter terms…" aria-label="Filter glossary terms" autocomplete="off" spellcheck="false">
+            <span class="glossary-filter-count" data-glossary-count aria-live="polite"></span>
+        </div>
+        <p class="glossary-filter-empty" data-glossary-empty hidden>No term matches. Try a different word.</p>
+
+        {# ==================== SECTION 1 ==================== #}
+        <section id="strategicke-vzory" aria-labelledby="strategicke-vzory-heading">
+            <h2 id="strategicke-vzory-heading" class="h-section"><span class="h-num">01</span> Strategic DDD patterns</h2>
+
+            <div class="note" role="note" aria-labelledby="strategicke-intro-heading">
+                <h3 id="strategicke-intro-heading">What are strategic patterns?</h3>
+                <p>
+                    Strategic patterns divide a system into cohesive parts and name the relationships between them.
+                    They answer the question <em>“what and where”</em>: where the model boundaries lie, who is
+                    responsible for which part of the domain, and how the parts communicate. The tactical building
+                    blocks stand on this foundation. Without it, they are a random collection of patterns.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+
+                <div class="glossary-entry" id="term-domena">
+                    <dt>
+                        <strong>Domain</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The sphere of knowledge and activity that the application’s logic revolves around. The
+                            domain is the <em>“why”</em> of the software: the problem space it models and helps
+                            solve. Eric Evans defines the domain as <em>“A sphere of knowledge, influence, or activity.
+                            The subject area to which the user applies a program.”</em> The domain is not the
+                            application itself. It exists without software, and software is only one of the means of
+                            working in it. Without understanding the domain, nobody designs a meaningful model for it.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003)</p>
+                        <p class="term-related">See also: <a href="{{ path('what_is_ddd') }}">What Is Domain-Driven Design</a> (chapter), <a href="#term-subdomena">Subdomain</a>, <a href="#term-ohraniceny-kontext">Bounded Context</a>, <a href="#term-vsudypritomny-jazyk">Ubiquitous Language</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-subdomena">
+                    <dt>
+                        <strong>Subdomain</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A part of the overall domain, delimited in the problem space. Subdomains come out of domain
+                            analysis, which splits the problem space into cohesive areas. The book distinguishes three
+                            types: the <strong>Core Domain</strong> brings a competitive advantage, a
+                            <strong>Supporting Subdomain</strong> is needed to operate but brings no advantage,
+                            and a <strong>Generic Subdomain</strong> is covered by an off-the-shelf product. Subdomains
+                            belong to the <em>problem space</em>; Bounded Contexts are their counterpart in the
+                            <em>solution space</em>. One Bounded Context usually implements one subdomain, but a 1:1
+                            ratio is not a rule.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 15; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('subdomains') }}">Subdomains: Core, Supporting, Generic</a> (chapter), <a href="#term-klicova-domena">Core Domain</a>, <a href="#term-podporna-subdomena">Supporting Subdomain</a>, <a href="#term-genericka-subdomena">Generic Subdomain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-klicova-domena">
+                    <dt>
+                        <strong>Core Domain</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The subdomain that brings the greatest competitive advantage. This is where the organization
+                            sets itself apart from competitors and where the main reason for building the software lies.
+                            It gets the largest investment, the most experienced developers, and the full set of tactical
+                            DDD patterns. The other subdomains support it; they are not goals in themselves. Identifying
+                            the Core Domain is one of the main outputs of strategic analysis.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 15; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('subdomains') }}#rozpoznat-core">Subdomains: Core, Supporting, Generic</a> (chapter), <a href="#term-subdomena">Subdomain</a>, <a href="#term-podporna-subdomena">Supporting Subdomain</a>, <a href="#term-genericka-subdomena">Generic Subdomain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-podporna-subdomena">
+                    <dt>
+                        <strong>Supporting Subdomain</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A subdomain without which the Core Domain does not work, but which brings no competitive
+                            advantage of its own. Example: order tracking in an online store that differentiates itself
+                            through its recommendation system. Supporting subdomains are usually built in-house, though
+                            without the full set of tactical patterns, because their complexity does not call for it.
+                            They are necessary, not strategic. Where an off-the-shelf solution can replace them, that
+                            tends to be the cheaper route.
+                        </p>
+                        <p class="term-source">Source: Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('subdomains') }}">Subdomains: Core, Supporting, Generic</a> (chapter), <a href="#term-klicova-domena">Core Domain</a>, <a href="#term-genericka-subdomena">Generic Subdomain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-genericka-subdomena">
+                    <dt>
+                        <strong>Generic Subdomain</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A subdomain whose needs an off-the-shelf solution covers. Examples: authentication and
+                            identity management (Keycloak, Auth0), payments (Stripe), and sending email (Mailgun,
+                            SendGrid). None of this is specific to a particular business; thousands of organizations
+                            solve the same problem. Building it in-house therefore usually wastes capacity. A sensible
+                            strategy is to buy, rent, or adopt an existing product. Authorization rules over your own
+                            entities, however, stay in the context that uses them.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 15; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('subdomains') }}">Subdomains: Core, Supporting, Generic</a> (chapter), <a href="{{ path('authorization_in_ddd') }}">Authorization in DDD</a> (chapter), <a href="#term-klicova-domena">Core Domain</a>, <a href="#term-podporna-subdomena">Supporting Subdomain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-vsudypritomny-jazyk">
+                    <dt>
+                        <strong>Ubiquitous Language</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A shared, precise language of developers and domain experts. The team uses it consistently
+                            in code, in conversations, in documentation, in tests, and in diagrams. Its words are terms
+                            from the domain, not technical terms or database slang. The language stops being valid at
+                            the boundary of the Bounded Context: the same word can mean something else in another
+                            context (for example, “customer” in sales and in support). Evans puts it at the foundation
+                            of the whole approach. Without a shared language, DDD shrinks to a set of technical patterns.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('what_is_ddd') }}#ubiquitous-language-v-praxi">What Is Domain-Driven Design</a> (chapter), <a href="#term-ohraniceny-kontext">Bounded Context</a>, <a href="#term-domena">Domain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-ohraniceny-kontext">
+                    <dt>
+                        <strong>Bounded Context</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An explicit boundary inside which one domain model and its Ubiquitous Language apply. Every
+                            term inside it has one precise meaning. Another Bounded Context can use the same word for a
+                            different concept without the models contradicting each other. It is a logical boundary of
+                            the model and the language. In code, one module usually reflects it (in Symfony, a namespace
+                            such as <code>App\Ordering</code>). Operationally, a context can run in a modular monolith
+                            or as a separate service. Mapping to teams, database schemas, and deployment is a separate
+                            decision; the equation “Bounded Context = microservice” is a shortcut, not a definition.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 2</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#bc-modul-deployment">Bounded Context and Context Mapping</a> (chapter), <a href="{{ path('microservices_and_ddd') }}#mytus">DDD and Microservices</a> (chapter), <a href="#term-vsudypritomny-jazyk">Ubiquitous Language</a>, <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-subdomena">Subdomain</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-mapa-kontextu">
+                    <dt>
+                        <strong>Context Map</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A document or diagram that shows all Bounded Contexts in a system and the relationships
+                            between them. It is not primarily a technical artifact. A Context Map captures team
+                            relationships, the direction of dependencies (who depends on whom), integration contracts,
+                            and the patterns in use (Shared Kernel, Customer/Supplier, Anti-Corruption Layer, and
+                            others). It tends to be the first tangible output of strategic analysis. It shows the
+                            actual state, not the one the team wishes for.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#co-je-context-map">Bounded Context and Context Mapping</a> (chapter), <a href="#term-ohraniceny-kontext">Bounded Context</a>, <a href="#term-partnership">Partnership</a>, <a href="#term-sdilene-jadro">Shared Kernel</a>, <a href="#term-zakaznik-dodavatel">Customer/Supplier</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-partnership">
+                    <dt>
+                        <strong>Partnership</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A symmetric relationship between two Bounded Contexts whose teams succeed or fail together.
+                            The models stay separate, but planning does not: the teams coordinate development, align
+                            releases, and manage the integration jointly. Such a relationship usually emerges on its
+                            own, and the Context Map only gives it a name and a process. Evans adds a test suite that
+                            verifies in continuous integration that the interface matches the other side’s expectations.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design Reference</em> (2015)</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#partnership">Bounded Context and Context Mapping</a> (chapter), <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-sdilene-jadro">Shared Kernel</a>, <a href="#term-zakaznik-dodavatel">Customer/Supplier</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-sdilene-jadro">
+                    <dt>
+                        <strong>Shared Kernel</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A symmetric relationship in which two or more Bounded Contexts share an explicitly delimited
+                            subset of the domain model, including its code. Evans does not restrict what the kernel
+                            contains. In practice, though, it is kept small, typically just elementary value objects
+                            (<code>Money</code>, <code>Currency</code>). Every change must be approved by all owners
+                            and pass the tests of all contexts. Tight coupling has its price, so a kernel pays off only
+                            where the benefit of sharing outweighs the cost of coordination. A shared technical library
+                            (a logger, an HTTP client) is not a Shared Kernel. The <code>App\SharedKernel</code>
+                            namespace in the book’s examples also holds technical base types (bus interfaces, abstract
+                            classes). Only its domain part forms a Shared Kernel in Evans’s sense.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#shared-kernel">Bounded Context and Context Mapping</a> (chapter), <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-partnership">Partnership</a>, <a href="#term-zakaznik-dodavatel">Customer/Supplier</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-zakaznik-dodavatel">
+                    <dt>
+                        <strong>Customer/Supplier</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An asymmetric relationship in which a downstream context (the customer) depends on an
+                            upstream context (the supplier). Unlike a Conformist, the downstream has a voice: its
+                            requirements are negotiated, budgeted, and placed in the supplier’s backlog. The supplier,
+                            however, decides when and how to deliver them. The pattern assumes the teams plan together
+                            regularly. When the supplier stops taking the customer’s needs into account, the
+                            relationship slides toward Conformist, or the downstream builds an Anti-Corruption Layer.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#customer-supplier">Bounded Context and Context Mapping</a> (chapter), <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-konformista">Conformist</a>, <a href="#term-anti-korupcni-vrstva">Anti-Corruption Layer</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-konformista">
+                    <dt>
+                        <strong>Conformist</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A downstream role in an asymmetric relationship: the downstream deliberately gives up its
+                            own model and adopts the upstream model 1:1, without translation. It is chosen where the
+                            upstream team has no reason to accommodate the downstream and its model is good enough for
+                            the downstream. A Conformist saves a translation layer and pays for it with dependency on a
+                            foreign model. The opposite downstream choice is an Anti-Corruption Layer. Conformist suits
+                            a reporting or pass-through context that only displays or forwards data, as well as
+                            industry or regulatory formats. Once domain rules of its own rest on the adopted data, the
+                            boundary needs an ACL. That is why the book connects both payments (Stripe) and identity
+                            (Auth0) through an ACL.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#conformist">Bounded Context and Context Mapping</a> (chapter), <a href="#term-anti-korupcni-vrstva">Anti-Corruption Layer</a>, <a href="#term-zakaznik-dodavatel">Customer/Supplier</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-anti-korupcni-vrstva">
+                    <dt>
+                        <strong>Anti-Corruption Layer (ACL)</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The role of a downstream that protects itself from a foreign model with an isolating layer.
+                            An ACL separates a Bounded Context from the models of other contexts, legacy systems, or
+                            external APIs. It translates the terms of the foreign model into its own Ubiquitous
+                            Language, validates inputs, and filters out invalid states before they reach the domain.
+                            This keeps foreign concepts from “corrupting” the domain model. It is implemented as a set
+                            of adapters, facades, and translators at the context boundary. Of all the roles, it is the
+                            most frequently used.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#acl">Bounded Context and Context Mapping</a> (chapter), <a href="#term-konformista">Conformist</a>, <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-adapter">Adapter</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-otevreny-hostitelsky-servis">
+                    <dt>
+                        <strong>Open Host Service (OHS)</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The role of an upstream that openly publishes a stable, documented protocol for many
+                            downstream consumers. Instead of a separate integration agreement with each consumer, it
+                            maintains one public protocol, and the downstreams adapt to it. They do not need access to
+                            the upstream’s internal model. It pays off from roughly three consumers onward and in a
+                            stable domain. The needs of a single team are handled by a one-off translator, so the shared
+                            protocol stays small and cohesive.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#ohs">Bounded Context and Context Mapping</a> (chapter), <a href="#term-zverejneny-jazyk">Published Language</a>, <a href="#term-mapa-kontextu">Context Map</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-zverejneny-jazyk">
+                    <dt>
+                        <strong>Published Language (PL)</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A well-documented, formally specified message format between Bounded Contexts, independent
+                            of language, framework, and database. It is often an industry standard (HL7 in healthcare,
+                            FIX in finance, ISO 20022 in banking) or a custom JSON Schema or OpenAPI specification. The
+                            exchange format should not be the domain model of one of the contexts directly. Every model
+                            change would then alter the public contract. Published Language is usually combined with
+                            Open Host Service: OHS is the channel, PL the format.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#published-language">Bounded Context and Context Mapping</a> (chapter), <a href="#term-otevreny-hostitelsky-servis">Open Host Service</a>, <a href="#term-integracni-udalost">Integration Event</a>, <a href="#term-mapa-kontextu">Context Map</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-separate-ways">
+                    <dt>
+                        <strong>Separate Ways</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A strategic decision that two Bounded Contexts will not be integrated at all. Each team
+                            solves the problem on its own and accepts duplicated data or parallel processes. It fits
+                            where integration would cost more than it brings: the shared function is not critical for
+                            either context, or communication between the teams is stuck. Separate Ways is a deliberate
+                            choice, not a design failure. Duplication comes out cheaper than coordination here.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#separate-ways">Bounded Context and Context Mapping</a> (chapter), <a href="#term-mapa-kontextu">Context Map</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-big-ball-of-mud">
+                    <dt>
+                        <strong>Big Ball of Mud</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An anti-pattern: a state of decay in which every context talks to every other one “somehow”
+                            and shares database tables, entities, and ad hoc service layers with it. Nobody can point to
+                            the model boundaries, the relationships have no names, and so no Context Map can be drawn.
+                            Brian Foote and Joseph Yoder introduced the term (1997). In the <em>DDD Reference</em>,
+                            Evans lists it as a ninth item next to the eight Context Mapping patterns. Unlike them,
+                            nobody chooses it deliberately: it emerges when a team makes no choice at all.
+                        </p>
+                        <p class="term-source">Source: Brian Foote &amp; Joseph Yoder, <em>Big Ball of Mud</em> (1997); Eric Evans, <em>Domain-Driven Design Reference</em> (2015)</p>
+                        <p class="term-related">See also: <a href="{{ path('context_mapping') }}#big-ball-of-mud">Bounded Context and Context Mapping</a> (chapter), <a href="#term-mapa-kontextu">Context Map</a>, <a href="#term-anti-korupcni-vrstva">Anti-Corruption Layer</a></p>
+                    </dd>
+                </div>
+
+            </dl>
+        </section>
+
+        {# ==================== SECTION 2 ==================== #}
+        <section id="takticke-vzory" aria-labelledby="takticke-vzory-heading">
+            <h2 id="takticke-vzory-heading" class="h-section"><span class="h-num">02</span> Tactical patterns (DDD building blocks)</h2>
+
+            <div class="note" role="note" aria-labelledby="takticke-intro-heading">
+                <h3 id="takticke-intro-heading">What are tactical patterns?</h3>
+                <p>
+                    Tactical patterns are the object-oriented building blocks used to implement a domain model
+                    inside a single Bounded Context. They answer the question <em>“how”</em>: how to model an
+                    entity, enforce invariants, keep state, and express domain operations. They make sense only
+                    inside a strategic frame that determines where the model applies.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+
+                <div class="glossary-entry" id="term-entita">
+                    <dt>
+                        <strong>Entity</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A domain object with a unique, persistent identity that sets it apart even when all its
+                            attributes change. Example: a user identified by a <code>UserId</code> value remains the
+                            same entity even after changing their name, email, and address. Two entities with the same
+                            data but different identifiers are different entities. Identity determines entity equality,
+                            not state. Unlike a value object, an entity needs its own identifier. The book models it as
+                            a strongly typed value object generated via <code>Uuid::v7()</code>.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 5</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}">DDD Building Blocks</a> (chapter), <a href="#term-hodnotovy-objekt">Value Object</a>, <a href="#term-agregat">Aggregate</a>, <a href="#term-koren-agregatu">Aggregate Root</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-hodnotovy-objekt">
+                    <dt>
+                        <strong>Value Object</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A domain object without identity: two value objects with the same attributes are equal and
+                            interchangeable. They are immutable, so every “change” returns a new instance. Examples:
+                            <code>Money</code>, <code>Email</code>, <code>Address</code>, <code>DateRange</code>,
+                            <code>ProductId</code>. The book writes them with public <code>readonly</code> properties
+                            (<code>$email-&gt;value</code>). They take precedence over primitive types: they express
+                            domain intent, keep validation in one place, and prevent swapped arguments. Many concepts
+                            that developers store as a string or a number are in fact value objects.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 5</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}">DDD Building Blocks</a> (chapter), <a href="#term-entita">Entity</a>, <a href="#term-primitive-obsession">Primitive Obsession</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-agregat">
+                    <dt>
+                        <strong>Aggregate</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A cluster of domain objects (entities and value objects) treated as a single unit when data
+                            changes. It has exactly one aggregate root and enforces invariants inside its boundary: no
+                            operation may put it into an invalid state. Other aggregates refer to it only by the root’s
+                            identifier, never by a direct reference to inner entities. The aggregate boundary is also
+                            the transaction boundary. The default rule of thumb is that one transaction changes one
+                            aggregate; the Aggregate Design chapter covers the exceptions. Getting the aggregate size
+                            right is one of the hardest tasks in DDD. An aggregate that is too large loads dozens of
+                            inner entities on every operation, while one that is too small leaves invariants unprotected.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 6; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 10</p>
+                        <p class="term-related">See also: <a href="{{ path('aggregate_design') }}#transactional-consistency">Aggregate Design</a> (chapter), <a href="#term-koren-agregatu">Aggregate Root</a>, <a href="#term-invariant">Invariant</a>, <a href="#term-repozitar">Repository</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-koren-agregatu">
+                    <dt>
+                        <strong>Aggregate Root</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The single entity of an aggregate through which all outside access goes. It enforces all
+                            the aggregate’s invariants, which is why outside code changes inner objects only through its
+                            methods. Other aggregates keep only the root’s identifier, never a reference to inner
+                            entities. The root is also the only object that a repository stores and loads directly. In
+                            the book, it extends <code>AggregateRoot</code>, which records domain events with the
+                            <code>record()</code> method and releases them with <code>releaseEvents()</code>.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 6</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}#aggregate-root-lifecycle">DDD Building Blocks</a> (chapter), <a href="#term-agregat">Aggregate</a>, <a href="#term-repozitar">Repository</a>, <a href="#term-invariant">Invariant</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-repozitar">
+                    <dt>
+                        <strong>Repository</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An abstraction for storing and loading aggregates that behaves like a collection. It hides
+                            persistence details from the domain: from the domain’s point of view, it is a collection of
+                            objects in memory. The repository interface belongs to the domain layer; the implementation
+                            (Doctrine, in-memory) belongs to infrastructure. There is one repository per aggregate
+                            type. It returns whole aggregates and offers no queries for inner entities. Reads for
+                            screens and reports go through other mechanisms (projections, read models).
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 6</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}#repositories">DDD Building Blocks</a> (chapter), <a href="#term-agregat">Aggregate</a>, <a href="#term-fake">Fake</a>, <a href="#term-cqrs">CQRS</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-tovarna">
+                    <dt>
+                        <strong>Factory</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Encapsulates complex creation logic for an aggregate or a value object where a constructor
+                            is not enough. When the creation of an object is itself a domain act, a named constructor
+                            gives it a name (<code>Order::place()</code>). A factory can be a static method on the
+                            aggregate, a separate class, or a domain service. It separates responsibility for creating
+                            an object from using it. It is responsible for the new object satisfying its invariants,
+                            but it does not carry the logic of the object’s later behavior.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 6</p>
+                        <p class="term-related">See also: <a href="{{ path('lesser_known_patterns') }}#factories">Supporting Tactical Patterns</a> (chapter), <a href="#term-agregat">Aggregate</a>, <a href="#term-domenova-sluzba">Domain Service</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-domenova-sluzba">
+                    <dt>
+                        <strong>Domain Service</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A stateless service with a domain operation that belongs to no particular entity or value
+                            object. Examples: currency conversion, calculating a price with discounts from two different
+                            aggregates, and transferring money between accounts. It belongs to the domain layer and
+                            speaks the Ubiquitous Language. It is often confused with an application service; the
+                            difference lies in the content. An application service orchestrates a use case, while a
+                            domain service expresses a domain rule.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 5</p>
+                        <p class="term-related">See also: <a href="{{ path('lesser_known_patterns') }}#domain-services">Supporting Tactical Patterns</a> (chapter), <a href="#term-aplikacni-sluzba">Application Service</a>, <a href="#term-entita">Entity</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-aplikacni-sluzba">
+                    <dt>
+                        <strong>Application Service</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Orchestrates a use case: loads aggregates from repositories, calls domain methods, stores
+                            the result, and publishes domain events. It contains no domain logic; that belongs in
+                            entities, value objects, and domain services. It forms a thin layer between presentation
+                            and the domain. In CQRS, command handlers and query handlers correspond to it; in Symfony,
+                            classes with <code>#[AsMessageHandler]</code>. In hexagonal architecture, a driving adapter
+                            calls it through a driving port.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 4; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 14</p>
+                        <p class="term-related">See also: <a href="{{ path('implementation_in_symfony') }}#application-services">Implementation in Symfony 8</a> (chapter), <a href="#term-domenova-sluzba">Domain Service</a>, <a href="#term-cqrs">CQRS</a>, <a href="#term-vrstvena-architektura">Layered Architecture</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-domenova-udalost">
+                    <dt>
+                        <strong>Domain Event</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An immutable record of something significant that happened in the domain, named in the past
+                            tense and without an “Event” suffix: <code>UserRegistered</code>, <code>OrderPlaced</code>,
+                            <code>PaymentFailed</code>. The name is part of the Ubiquitous Language. Domain events
+                            connect aggregates inside one Bounded Context. Only an
+                            <a href="#term-integracni-udalost">integration event</a>, a separate public contract with
+                            primitive data, crosses the context boundary. How much data an event carries is a decision.
+                            Inside a context, identifiers are usually enough, and the recipient loads the rest itself.
+                            The aggregate records events in domain methods and named constructors, never in
+                            <code>__construct</code>. In Event Sourcing, domain events are the primary way of persisting
+                            state.
+                        </p>
+                        <p class="term-source">Source: Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 8; Eric Evans, <em>Domain-Driven Design Reference</em> (2015)</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}#domain-events">DDD Building Blocks</a> (chapter), <a href="#term-integracni-udalost">Integration Event</a>, <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-saga">Saga / Process Manager</a>, <a href="#term-korelacni-id">Correlation ID</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-integracni-udalost">
+                    <dt>
+                        <strong>Integration Event</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An event intended for other Bounded Contexts. Unlike a domain event, it is a public
+                            contract, so it changes only as fast as its recipients can tolerate. It carries only
+                            primitive values, so that it survives serialization, and its own <code>eventId</code> for
+                            deduplication at the recipient. In the book, it is a separate class in the application
+                            layer, for example <code>OrderPlacedIntegrationEvent</code> next to the domain event
+                            <code>OrderPlaced</code>. The handler builds it and stores it in the outbox in the same
+                            transaction as the aggregate change. Sending a domain event out directly means publishing
+                            the internal model.
+                        </p>
+                        <p class="term-source">Source: Cesar de la Torre, <em>Domain events vs. Integration events in Domain-Driven Design and microservices architectures</em> (Microsoft DevBlogs)</p>
+                        <p class="term-related">See also: <a href="{{ path('basic_concepts') }}#domain-events">DDD Building Blocks</a> (chapter), <a href="{{ path('outbox_pattern') }}#domain-event-heading">Outbox Pattern</a> (chapter), <a href="#term-domenova-udalost">Domain Event</a>, <a href="#term-zverejneny-jazyk">Published Language</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-specifikace">
+                    <dt>
+                        <strong>Specification</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Encapsulates a business rule in a reusable, composable object: a predicate that determines
+                            whether a domain object meets a given criterion. Specifications combine with the logical
+                            operators AND, OR, and NOT, so a complex condition can be built from simpler ones. The rule
+                            thereby gets a name in the Ubiquitous Language (<em>“the customer is premium”</em>). Evans
+                            and Fowler formally described the pattern in the paper <em>Specifications</em> (1997), and
+                            Evans then included it in <em>Domain-Driven Design</em> (2003).
+                        </p>
+                        <p>
+                            The original paper lists three uses. <strong>Validation</strong> checks that an object
+                            satisfies the rule (does the order qualify for free shipping?). <strong>Selection</strong>
+                            picks objects from a collection by a criterion, for example customers for a loyalty program.
+                            <strong>Building to order</strong> describes what a new object should look like without
+                            dealing with how to produce it. Specifications keep in one place the rules that would
+                            otherwise scatter across the domain, and they can be tested in isolation.
+                        </p>
+                        <p class="term-source">Source: Evans &amp; Fowler, <em>Specifications</em> (1997); Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 9</p>
+                        <p class="term-related">See also: <a href="{{ path('lesser_known_patterns') }}#specification">Supporting Tactical Patterns</a> (chapter), <a href="#term-repozitar">Repository</a>, <a href="#term-agregat">Aggregate</a>, <a href="#term-invariant">Invariant</a>, <a href="#term-domenova-sluzba">Domain Service</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-invariant">
+                    <dt>
+                        <strong>Invariant</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A business rule that must always hold inside the aggregate boundary, however the aggregate
+                            changes. The aggregate root enforces it. Examples:
+                            <em>“An order must have at least one item before it can be confirmed.”</em>
+                            and <em>“The total price of an order must not be negative.”</em> Invariants define what a
+                            valid state is, and so they form the core of the domain model. An attempt to violate them
+                            ends with an exception, never by silently passing through.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 6</p>
+                        <p class="term-related">See also: <a href="{{ path('aggregate_design') }}#invariants">Aggregate Design</a> (chapter), <a href="#term-agregat">Aggregate</a>, <a href="#term-koren-agregatu">Aggregate Root</a>, <a href="#term-specifikace">Specification</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-domenova-vyjimka">
+                    <dt>
+                        <strong>Domain Exception</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A custom exception class that names the violated domain rule in the words of the Ubiquitous
+                            Language. Instead of generic exceptions (<code>InvalidArgumentException</code>,
+                            <code>RuntimeException</code>), the domain model throws exceptions named after the rule:
+                            <code>InvalidOrderStateTransitionException</code>, <code>DuplicateEmailException</code>,
+                            <code>EmptyOrderException</code>. They make code easier to read and errors easier to
+                            diagnose. The caller can also react to a specific failure separately, for instance with a
+                            different HTTP status. When an operation would violate an invariant, the aggregate rejects
+                            it with exactly such a domain exception. The exception to this is a format violation in a
+                            value object constructor (an invalid email, a negative amount): the book reports that as
+                            <code>\InvalidArgumentException</code>. A bare <code>\DomainException</code> is only an
+                            acknowledged shortcut in the book.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013)</p>
+                        <p class="term-related">See also: <a href="#term-agregat">Aggregate</a>, <a href="#term-invariant">Invariant</a>, <a href="#term-vsudypritomny-jazyk">Ubiquitous Language</a></p>
+                    </dd>
+                </div>
+
+            </dl>
+        </section>
+
+        {# ==================== SECTION 3 ==================== #}
+        <section id="architektonicke-vzory" aria-labelledby="architektonicke-vzory-heading">
+            <h2 id="architektonicke-vzory-heading" class="h-section"><span class="h-num">03</span> Architectural patterns</h2>
+
+            <div class="note" role="note" aria-labelledby="architektonicke-intro-heading">
+                <h3 id="architektonicke-intro-heading">What are architectural patterns in the context of DDD?</h3>
+                <p>
+                    Architectural patterns determine how a system’s layers and components are organized, how they
+                    communicate, and where responsibilities lie. DDD prescribes no architecture. It combines with
+                    layered and hexagonal architecture as well as with vertical slices. The choice affects
+                    testability, maintainability, and whether the domain model stays free of infrastructure
+                    dependencies.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+
+                <div class="glossary-entry" id="term-vrstvena-architektura">
+                    <dt>
+                        <strong>Layered Architecture</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The classic four-layer architecture as described by Evans (2003): presentation layer →
+                            application layer → domain layer → infrastructure layer. Dependencies point in one direction;
+                            a layer may depend only on the layers below it. In Evans’s original model, the domain
+                            depends on infrastructure. Later variants (hexagonal and Onion architecture) invert this
+                            dependency through interfaces, so the domain depends on no technical layer. For DDD, layered
+                            architecture is a natural starting point. It sorts code by technical role rather than by
+                            business function, however, so the directories do not show what the system does.
+                        </p>
+                        <p class="term-source">Source: Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('architectural_styles') }}">Architectural Styles</a> (chapter), <a href="#term-hexagonalni-architektura">Hexagonal Architecture</a>, <a href="#term-vertikalni-slice">Vertical Slice Architecture</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-hexagonalni-architektura">
+                    <dt>
+                        <strong>Hexagonal Architecture (Ports and Adapters)</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An architecture proposed by Alistair Cockburn. The application core (the domain and the
+                            application layer) communicates with the outside world only through ports (interfaces) and
+                            adapters (implementations). Driving adapters (an HTTP controller, a console command) call the
+                            application; driven adapters (database, messaging, email) are called by the application. The
+                            main benefit: the domain model is isolated from infrastructure and can be tested without a
+                            database, an HTTP framework, or external systems. The dependency inversion principle (DIP)
+                            is applied systematically here.
+                        </p>
+                        <p class="term-source">Source: Alistair Cockburn, <em>Hexagonal Architecture</em> (2005), alistair.cockburn.us; Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('architectural_styles') }}#hexagonal">Architectural Styles</a> (chapter), <a href="#term-port">Port</a>, <a href="#term-adapter">Adapter</a>, <a href="#term-vrstvena-architektura">Layered Architecture</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-port">
+                    <dt>
+                        <strong>Port</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            In hexagonal architecture, an interface through which the application communicates with the
+                            outside world. Driving ports define how outside actors call the application (for example,
+                            <code>MessageBusInterface</code> or a custom use case interface). Driven ports describe what
+                            the application needs from infrastructure (for example, <code>UserRepository</code>,
+                            <code>EmailSender</code>). Ports belong to the application core, that is, the domain or
+                            application layer, never to infrastructure.
+                        </p>
+                        <p class="term-source">Source: Alistair Cockburn, <em>Hexagonal Architecture</em> (2005)</p>
+                        <p class="term-related">See also: <a href="#term-hexagonalni-architektura">Hexagonal Architecture</a>, <a href="#term-adapter">Adapter</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-adapter">
+                    <dt>
+                        <strong>Adapter</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            In hexagonal architecture, a concrete implementation of a port. An adapter translates between
+                            the protocol of the outside world and the interface of the application core. Examples:
+                            <code>DoctrineUserRepository</code> implements the <code>UserRepository</code> port;
+                            <code>SymfonyMailerEmailSender</code> implements the <code>EmailSender</code> port; an HTTP
+                            controller is a driving adapter that calls the application through a driving port (for
+                            example, <code>MessageBusInterface</code>). Adapters belong to the infrastructure layer and
+                            can be replaced without changing the domain model.
+                        </p>
+                        <p class="term-source">Source: Alistair Cockburn, <em>Hexagonal Architecture</em> (2005)</p>
+                        <p class="term-related">See also: <a href="#term-port">Port</a>, <a href="#term-hexagonalni-architektura">Hexagonal Architecture</a>, <a href="#term-anti-korupcni-vrstva">Anti-Corruption Layer</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-vertikalni-slice">
+                    <dt>
+                        <strong>Vertical Slice Architecture</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Organizes code by feature and use case, not by technical layer. Each slice (for example,
+                            <code>Registration</code>) is a vertical cut through the whole stack: the controller,
+                            command, handler, domain logic, and repository sit together. Features depend on each other
+                            less, so changing one does not touch the others. Classic horizontal layering, by contrast,
+                            keeps all controllers in one place and all repositories in another. A slice corresponds to
+                            one use case, and slices are further grouped by Bounded Context.
+                        </p>
+                        <p class="term-source">Source: Jimmy Bogard, <em>Vertical Slice Architecture</em> (2018), jimmybogard.com</p>
+                        <p class="term-related">See also: <a href="{{ path('architectural_styles') }}#vertical-slice">Architectural Styles</a> (chapter), <a href="#term-vrstvena-architektura">Layered Architecture</a>, <a href="#term-cqrs">CQRS</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-cqrs">
+                    <dt>
+                        <strong>CQRS</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Command Query Responsibility Segregation: an architectural pattern that separates reads
+                            (queries) from writes (commands). Each side has its own model. The write model rests on rich
+                            aggregates and enforces invariants; the read model returns optimized DTOs or projections. A
+                            separate store is optional and not part of the definition. Greg Young described the pattern.
+                            Its roots go back to Bertrand Meyer’s CQS, but Young himself calls the phrase “CQRS is an
+                            extension of CQS” inaccurate and treats CQRS as a pattern in its own right. In DDD, it
+                            complements a domain model that is too rich to be displayed directly in the UI. Each side
+                            can then be optimized separately.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('cqrs') }}#what-is-cqrs">CQRS</a> (chapter), <a href="#term-cqs">CQS</a>, <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-projekce">Projection</a>, <a href="#term-aplikacni-sluzba">Application Service</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-cqs">
+                    <dt>
+                        <strong>CQS</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Command-Query Separation, Bertrand Meyer’s principle: a method is either a command (changes
+                            state and returns <code>void</code>) or a query (returns data without side effects), never
+                            both. Code that violates CQS is harder to test and behaves unpredictably when called
+                            repeatedly. CQRS builds on this principle but does not apply it mechanically: it separates
+                            whole models, not individual methods. CQS is not a prerequisite, though; CQRS can be
+                            introduced without strictly following it at the method level.
+                        </p>
+                        <p class="term-source">Source: Bertrand Meyer, <em>Object-Oriented Software Construction</em>, 2nd edition (1997), ch. 23; the principle first appeared in the 1st edition (1988)</p>
+                        <p class="term-related">See also: <a href="{{ path('cqrs') }}#cqs-vs-cqrs">CQRS</a> (chapter), <a href="#term-cqrs">CQRS</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-event-sourcing">
+                    <dt>
+                        <strong>Event Sourcing</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A persistence pattern that stores an append-only sequence of domain events instead of the
+                            current state. The aggregate’s state comes from replaying the event stream from the
+                            beginning or from the latest snapshot. The stream also serves as an audit log: every change
+                            stays recorded. State can be reconstructed for any point in the past. Event Sourcing and
+                            CQRS complement each other: the write model generates events, and projectors build read
+                            models from them.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('event_sourcing') }}">Event Sourcing</a> (chapter), <a href="#term-event-store">Event Store</a>, <a href="#term-projekce">Projection</a>, <a href="#term-snapshot">Snapshot</a>, <a href="#term-domenova-udalost">Domain Event</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-event-store">
+                    <dt>
+                        <strong>Event Store</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The append-only store of domain events in Event Sourcing. It saves events into each
+                            aggregate’s stream with guaranteed ordering. Records are never changed or deleted, which is
+                            the fundamental invariant of Event Sourcing. An event store usually offers appending new
+                            events to a stream with a version check (optimistic locking), reading a stream from any
+                            position, and subscribing to new events. Examples: EventStoreDB, Marten (PostgreSQL), or a
+                            custom implementation on top of a relational database.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010)</p>
+                        <p class="term-related">See also: <a href="{{ path('event_sourcing') }}#event-store">Event Sourcing</a> (chapter), <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-projekce">Projection</a>, <a href="#term-optimisticke-zamykani">Optimistic Locking</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-projekce">
+                    <dt>
+                        <strong>Projection</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A read model built from an event stream. A projector listens to domain events and updates a
+                            denormalized structure optimized for reading (a table, a document, a cache). A projection
+                            can be thrown away at any time and rebuilt by replaying events from the event store,
+                            because it is derived data, not the source of truth. One set of events can feed several
+                            projections with different structures for different screens.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('event_sourcing') }}#projekce">Event Sourcing</a> (chapter), <a href="{{ path('performance_aspects') }}">Read Models, Projections, and Performance</a> (chapter), <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-cqrs">CQRS</a>, <a href="#term-event-store">Event Store</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-snapshot">
+                    <dt>
+                        <strong>Snapshot</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            In Event Sourcing, a periodically saved state of an aggregate that shortens stream replay.
+                            Instead of all events from the beginning (there can be thousands), the latest snapshot is
+                            loaded and only the events after it are replayed. It is a performance optimization and does
+                            not affect the correctness of the model. It is introduced only once replay slows down
+                            measurably. Snapshots are optional and are not the source of truth.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010)</p>
+                        <p class="term-related">See also: <a href="{{ path('event_sourcing') }}#snapshotting">Event Sourcing</a> (chapter), <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-event-store">Event Store</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-saga">
+                    <dt>
+                        <strong>Saga / Process Manager</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A saga breaks a long-running business process spanning several aggregates or Bounded
+                            Contexts into a series of local transactions. When a step fails permanently, compensating
+                            transactions undo the completed steps in reverse order and bring the system to a consistent
+                            state. It is the semantic counterpart of a rollback in a distributed environment. Example:
+                            completing an order with payment, a stock reservation, and a notification. The term “saga”
+                            comes from database research (Garcia-Molina and Salem, 1987). A Process Manager is not a
+                            synonym but an orchestrating component with persistent state that drives the saga.
+                            <em>Enterprise Integration Patterns</em> (Hohpe &amp; Woolf, 2003) describes it.
+                        </p>
+                        <p>
+                            A saga can be coordinated in two ways. In <strong>choreography</strong>, there is no central
+                            coordinator: each participant reacts to the events of the others and publishes its own. In
+                            <strong>orchestration</strong>, a Process Manager drives the flow; it receives events,
+                            decides on the next step, and issues commands. The choice between them depends not on the
+                            number of steps but on the shape of the process. Choreography handles a linear sequence
+                            known in advance, while a Process Manager pays off where the next step is decided only at
+                            runtime or the steps do not run one after another. Terminology varies between authors; the
+                            Sagas and Process Managers chapter discusses which convention the book follows.
+                        </p>
+                        <p class="term-source">Source: Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4; Hohpe &amp; Woolf, <em>Enterprise Integration Patterns</em> (2003); Garcia-Molina &amp; Salem, <em>Sagas</em> (1987)</p>
+                        <p class="term-related">See also: <a href="{{ path('sagas') }}#terminologicka-konvence">Sagas and Process Managers</a> (chapter), <a href="#term-kompenzace">Compensation</a>, <a href="#term-domenova-udalost">Domain Event</a>, <a href="#term-eventual-consistency">Eventual Consistency</a>, <a href="#term-ohraniceny-kontext">Bounded Context</a></p>
+                    </dd>
+                </div>
+
+            </dl>
+        </section>
+
+        {# ==================== SECTION 4 ==================== #}
+        <section id="integracni-vzory" aria-labelledby="integracni-vzory-heading">
+            <h2 id="integracni-vzory-heading" class="h-section"><span class="h-num">04</span> Integration patterns and communication</h2>
+
+            <div class="note" role="note" aria-labelledby="integracni-intro-heading">
+                <h3 id="integracni-intro-heading">What are integration patterns?</h3>
+                <p>
+                    The terms in this section describe how parts of a system communicate, how consistency is
+                    maintained in a distributed environment, and how conflicts under concurrent access are
+                    prevented. Two anti-patterns belong here as well: common mistakes in domain modeling. Without
+                    these terms, it is hard to design a system that withstands concurrency and component outages.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+
+                <div class="glossary-entry" id="term-eventual-consistency">
+                    <dt>
+                        <strong>Eventual Consistency</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A consistency model in which data replicas converge on the same value once no further
+                            changes arrive. That need not happen immediately. In DDD with CQRS, the read model can lag
+                            behind the write model for a while after a command is processed and an event published.
+                            Such a delay tends to be acceptable, but the business must know about it and accept that
+                            data freshness has limits. Between aggregates and in distributed systems (the CAP theorem),
+                            it is a necessary trade-off.
+                        </p>
+                        <p class="term-source">Source: Werner Vogels, <em>Eventually Consistent</em> (ACM Queue, 2008); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('aggregate_design') }}#eventual-consistency">Aggregate Design</a> (chapter), <a href="#term-optimisticke-zamykani">Optimistic Locking</a>, <a href="#term-saga">Saga / Process Manager</a>, <a href="#term-cqrs">CQRS</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-optimisticke-zamykani">
+                    <dt>
+                        <strong>Optimistic Locking</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Lock-free concurrency control based on a version number. On write, the system checks whether
+                            the version in the database matches the version loaded at read time. If another process has
+                            changed the aggregate in the meantime, a conflict arises and the operation fails. The client
+                            then loads the new state and retries the operation. In Event Sourcing, the version derives
+                            from the position in the stream. It fits where conflicts are rare. Watch out for Doctrine:
+                            <code>#[ORM\Version]</code> on the root is incremented only when the root’s own properties
+                            change, not when a child changes.
+                        </p>
+                        <p class="term-source">Source: Martin Fowler, <em>Patterns of Enterprise Application Architecture</em> (2002)</p>
+                        <p class="term-related">See also: <a href="{{ path('anti_patterns') }}#agregat-problemy-heading">Anti-Patterns and Common Mistakes</a> (chapter), <a href="#term-pesimisticke-zamykani">Pessimistic Locking</a>, <a href="#term-agregat">Aggregate</a>, <a href="#term-event-sourcing">Event Sourcing</a>, <a href="#term-eventual-consistency">Eventual Consistency</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-pesimisticke-zamykani">
+                    <dt>
+                        <strong>Pessimistic Locking</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Concurrency control that actually locks the resource in the database (typically with
+                            <code>SELECT … FOR UPDATE</code> or <code>LOCK TABLES</code>) for the whole transaction.
+                            Concurrent operations on the same record block and wait in a queue. It fits frequent
+                            conflicts, short transactions, and cases where retrying an operation costs more than
+                            waiting. The price is lower throughput and a risk of deadlock, which a consistent locking
+                            order and holding locks briefly both reduce. Event Sourcing usually does without it, because
+                            the events in a stream are ordered and a version check is enough.
+                        </p>
+                        <p class="term-source">Source: Martin Fowler, <em>Patterns of Enterprise Application Architecture</em> (2002); Bernstein &amp; Newcomer, <em>Principles of Transaction Processing</em> (2009), ch. 6</p>
+                        <p class="term-related">See also: <a href="#term-optimisticke-zamykani">Optimistic Locking</a>, <a href="#term-agregat">Aggregate</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-read-model">
+                    <dt>
+                        <strong>Read Model</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A data structure optimized for reading and separated from the write model (the domain
+                            model). The term comes from CQRS. The write side holds invariants in aggregates and works
+                            through repositories; the read side feeds screens and reports with precomputed, denormalized
+                            data. A read model can be kept up to date synchronously in the same transaction as the
+                            write, or asynchronously with a short delay. In both cases, it is usually populated by
+                            <a href="#term-projekce">projections</a> that listen to domain events. It often combines
+                            data from several aggregates whose joint query would break their isolation on the write
+                            side. Each use case can have its own read model, so one aggregate contributes to several
+                            of them.
+                        </p>
+                        <p class="term-source">Source: Greg Young, <em>CQRS Documents</em> (2010); Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 4 and 8</p>
+                        <p class="term-related">See also: <a href="{{ path('performance_aspects') }}">Read Models, Projections, and Performance</a> (chapter), <a href="#term-cqrs">CQRS</a>, <a href="#term-projekce">Projection</a>, <a href="#term-eventual-consistency">Eventual Consistency</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-kompenzace">
+                    <dt>
+                        <strong>Compensation</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            Also called a compensating action: an operation that semantically undoes the effect of an
+                            earlier saga step without an ACID rollback. Example: <code>RefundCustomer</code>
+                            compensates <code>ChargeCustomer</code>, and <code>ReleaseStock</code> compensates
+                            <code>ReserveStock</code>. A compensating step must be <strong>idempotent</strong> (calling
+                            it repeatedly has the same effect as calling it once) and <strong>tolerant of the
+                            compensated step being absent</strong> (for example, when the process failed before the
+                            reservation). Compensations run in the <strong>reverse order</strong> of the completed
+                            steps. Commutative operations are a different tool: Richardson lists them as a
+                            countermeasure against isolation anomalies between concurrent sagas. Some effects cannot be
+                            undone (a sent email, physically dispatched goods). Compensation then looks different: an
+                            apology email, a refund, a credit note.
+                        </p>
+                        <p class="term-source">Source: Hector Garcia-Molina &amp; Kenneth Salem, <em>Sagas</em> (ACM SIGMOD, 1987); Chris Richardson, <em>Microservices Patterns</em> (2018), ch. 4</p>
+                        <p class="term-related">See also: <a href="{{ path('sagas') }}#kompenzacni-transakce">Sagas and Process Managers</a> (chapter), <a href="{{ path('sagas') }}#izolace-sag">Saga isolation: ACD without the I</a>, <a href="#term-saga">Saga / Process Manager</a>, <a href="#term-eventual-consistency">Eventual Consistency</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-anemicky-model">
+                    <dt>
+                        <strong>Anemic Domain Model</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An anti-pattern in which domain classes carry only data (getters and setters) and the domain
+                            logic lives in service classes. It breaks encapsulation and runs against the rich domain
+                            model that DDD stands on. The domain objects are reduced to data structures, and the logic
+                            scatters so widely that nobody can find it. Martin Fowler named it as an anti-pattern in
+                            2003. It often appears even in projects that claim to follow DDD.
+                        </p>
+                        <p class="term-source">Source: Martin Fowler, <em>AnemicDomainModel</em> (2003); Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 5</p>
+                        <p class="term-related">See also: <a href="{{ path('anti_patterns') }}">Anti-Patterns and Common Mistakes</a> (chapter), <a href="#term-entita">Entity</a>, <a href="#term-domenova-sluzba">Domain Service</a>, <a href="#term-primitive-obsession">Primitive Obsession</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-primitive-obsession">
+                    <dt>
+                        <strong>Primitive Obsession</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An anti-pattern in which domain concepts are carried by primitive types (<code>string</code>,
+                            <code>int</code>, <code>float</code>) instead of value objects. Validation scatters, because
+                            everyone who accepts a <code>string</code> holding an email has to check it themselves.
+                            Meaning gets lost, and arguments can be swapped: a function with the parameters
+                            <code>int $orderId</code> and <code>int $userId</code> accepts the values in the wrong order
+                            without a type error. The fix is the value objects <code>OrderId</code>, <code>UserId</code>,
+                            <code>Email</code>, and <code>Money</code>, which carry both validation and meaning.
+                        </p>
+                        <p class="term-source">Source: Martin Fowler et al., <em>Refactoring</em> (1999), ch. 3 (code smell); Eric Evans, <em>Domain-Driven Design</em> (2003), ch. 5</p>
+                        <p class="term-related">See also: <a href="{{ path('anti_patterns') }}#primitive-obsession">Anti-Patterns and Common Mistakes</a> (chapter), <a href="#term-hodnotovy-objekt">Value Object</a>, <a href="#term-anemicky-model">Anemic Domain Model</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-korelacni-id">
+                    <dt>
+                        <strong>Correlation ID</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A unique identifier created once for an HTTP request or for the message that started a
+                            process. Derived commands and events inherit it and do not generate correlation IDs of their
+                            own. It enables distributed tracing, that is, linking all the operations triggered by one
+                            user action. In a system with asynchronous communication or with microservices, diagnostics
+                            cannot do without it. Between services, it travels in an HTTP header (for example,
+                            <code>X-Correlation-ID</code>); in Messenger, in a stamp on the envelope. It differs from a
+                            saga’s business correlation key (typically <code>orderId</code>), which tells the saga which
+                            instance a message belongs to.
+                        </p>
+                        <p class="term-source">Source: Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 8; Gregor Hohpe &amp; Bobby Woolf, <em>Enterprise Integration Patterns</em> (2003)</p>
+                        <p class="term-related">See also: <a href="{{ path('sagas') }}">Sagas and Process Managers</a> (chapter), <a href="#term-causation-id">Causation ID</a>, <a href="#term-domenova-udalost">Domain Event</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-causation-id">
+                    <dt>
+                        <strong>Causation ID</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            The counterpart of the correlation ID. It identifies the specific event or command that
+                            directly caused the current event to be issued. The correlation ID links the whole chain
+                            back to the original cause; the causation ID points only to the immediate predecessor.
+                            Together, they let you reconstruct the whole chain: which command caused what, which events
+                            came out of it, and which further commands those events triggered.
+                        </p>
+                        <p class="term-source">Source: Vaughn Vernon, <em>Implementing Domain-Driven Design</em> (2013), ch. 8</p>
+                        <p class="term-related">See also: <a href="#term-korelacni-id">Correlation ID</a>, <a href="#term-domenova-udalost">Domain Event</a></p>
+                    </dd>
+                </div>
+
+
+            </dl>
+        </section>
+
+        {# ==================== SECTION 5 ==================== #}
+        <section id="testovaci-pojmy" aria-labelledby="testovaci-pojmy-heading">
+            <h2 id="testovaci-pojmy-heading" class="h-section"><span class="h-num">05</span> DDD testing terms</h2>
+
+            <div class="note" role="note" aria-labelledby="testovaci-intro-heading">
+                <h3 id="testovaci-intro-heading">Testing in the context of DDD</h3>
+                <p>
+                    A well-separated domain model is easy to test. Domain logic does not depend on infrastructure,
+                    so unit tests run fast and deterministically without a database, HTTP, or external systems. The
+                    terms in this section cover tools for verifying domain rules, the architecture, and system
+                    behavior during migration from legacy code.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+
+                <div class="glossary-entry" id="term-testovaci-dvojnik">
+                    <dt>
+                        <strong>Test Double</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A general term for any object that replaces a real dependency in a test. The name comes from
+                            film, where a “stunt double” stands in for an actor in dangerous scenes. Gerard Meszaros
+                            (<em>xUnit Test Patterns</em>, 2007) distinguishes five types: Dummy, Stub, Fake, Mock, and
+                            Spy. Each serves a different purpose, and the wrong choice makes tests brittle.
+                        </p>
+                        <p class="term-source">Source: Gerard Meszaros, <em>xUnit Test Patterns</em> (2007), ch. 11</p>
+                        <p class="term-related">See also: <a href="{{ path('testing_ddd') }}#test-doubles">Testing DDD</a> (chapter), <a href="#term-stub">Stub</a>, <a href="#term-mock">Mock</a>, <a href="#term-fake">Fake</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-stub">
+                    <dt>
+                        <strong>Stub</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A test double that returns preset answers without any logic. It does not verify calls. It
+                            only supplies a value to the code under test where the real dependency would reach into a
+                            database, the network, or another external resource. Example:
+                            <code>StubExchangeRateProvider</code> always returns an exchange rate of CZK 25 per EUR. The
+                            test does not care whether the stub was called, only what it returned.
+                        </p>
+                        <p class="term-source">Source: Gerard Meszaros, <em>xUnit Test Patterns</em> (2007), ch. 11; Martin Fowler, <em>Mocks Aren't Stubs</em> (martinfowler.com, 2004)</p>
+                        <p class="term-related">See also: <a href="#term-testovaci-dvojnik">Test Double</a>, <a href="#term-mock">Mock</a>, <a href="#term-fake">Fake</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-mock">
+                    <dt>
+                        <strong>Mock</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A test double that verifies calls: it expects specific methods to have been called with
+                            specific arguments. When a call is missing or happens differently, the test fails. The risk
+                            is overspecification, where the test checks implementation details instead of behavior and
+                            breaks with every refactoring. In DDD, a mock fits calls to external ports, not calls inside
+                            an aggregate.
+                        </p>
+                        <p class="term-source">Source: Gerard Meszaros, <em>xUnit Test Patterns</em> (2007), ch. 11; Martin Fowler, <em>Mocks Aren't Stubs</em> (2004)</p>
+                        <p class="term-related">See also: <a href="#term-testovaci-dvojnik">Test Double</a>, <a href="#term-stub">Stub</a>, <a href="#term-fake">Fake</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-fake">
+                    <dt>
+                        <strong>Fake</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A working but simplified implementation of an interface. Example:
+                            <code>InMemoryUserRepository</code> stores data in an in-memory array and needs no
+                            database. For repositories, it is the default test double in DDD. Unlike a mock, it does not
+                            tie tests to implementation details. Unlike a stub, it actually works, so it uncovers bugs in
+                            logic that depends on query results. It takes more work to write, but the tests gain value.
+                        </p>
+                        <p class="term-source">Source: Gerard Meszaros, <em>xUnit Test Patterns</em> (2007), ch. 11</p>
+                        <p class="term-related">See also: <a href="#term-testovaci-dvojnik">Test Double</a>, <a href="#term-repozitar">Repository</a>, <a href="#term-stub">Stub</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-charakterizacni-test">
+                    <dt>
+                        <strong>Characterization Test</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            A test that captures the current behavior of legacy code before refactoring. It describes
+                            what the code <em>does</em>, not what it <em>should do</em>. During migration from CRUD to
+                            DDD, it serves as a safety net: it makes sure the refactoring does not change the system’s
+                            observable behavior. Michael Feathers introduced the term in <em>Working Effectively with
+                            Legacy Code</em> (2004). Characterization tests are temporary. After the migration, tests
+                            that describe the intended behavior gradually replace them.
+                        </p>
+                        <p class="term-source">Source: Michael Feathers, <em>Working Effectively with Legacy Code</em> (2004), ch. 13</p>
+                        <p class="term-related">See also: <a href="{{ path('migration_from_crud') }}#testovani-pri-migraci">Migrating from CRUD to DDD</a> (chapter), <a href="#term-architektonicky-test">Architecture Test</a></p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="term-architektonicky-test">
+                    <dt>
+                        <strong>Architecture Test</strong>
+                    </dt>
+                    <dd>
+                        <p>
+                            An automated test that guards the dependency rules between layers or modules. For example:
+                            “The domain layer must not depend on infrastructure” or “No class in the
+                            <code>Domain\</code> namespace may import a class from <code>Infrastructure\</code>.”
+                            Architecture tests are executable documentation of architectural decisions. They prevent
+                            architectural erosion, the gradual breaking of rules that sets in by itself without
+                            automated checks. Tools for PHP: Deptrac and PHPArkitect.
+                        </p>
+                        <p class="term-source">Source: <a href="https://github.com/deptrac/deptrac" target="_blank" rel="noopener noreferrer">Deptrac (github.com/deptrac/deptrac)</a>, <a href="https://github.com/phparkitect/arkitect" target="_blank" rel="noopener noreferrer">PHPArkitect (github.com/phparkitect/arkitect)</a>; broader context: Mark Richards &amp; Neal Ford, <em>Fundamentals of Software Architecture</em> (2020), ch. 6, “Measuring and Governing Architecture Characteristics” (fitness functions).</p>
+                        <p class="term-related">See also: <a href="{{ path('testing_ddd') }}#architektonicke-testy">Testing DDD</a> (chapter), <a href="#term-vrstvena-architektura">Layered Architecture</a>, <a href="#term-hexagonalni-architektura">Hexagonal Architecture</a>, <a href="#term-charakterizacni-test">Characterization Test</a></p>
+                    </dd>
+                </div>
+
+            </dl>
+        </section>
+
+        {# ==================== FALSE FRIENDS ==================== #}
+        <section id="false-friends" aria-labelledby="false-friends-heading">
+            <h2 id="false-friends-heading" class="h-section"><span class="h-num">06</span> Overloaded terms – false friends</h2>
+
+            <div class="note" role="note" aria-labelledby="false-friends-intro-heading">
+                <h3 id="false-friends-intro-heading">Why the confusion arises</h3>
+                <p>
+                    DDD terms overlap with concepts from Symfony, its security component, Doctrine, and the Spring and Java world. The same word therefore means different things in different contexts, and an ordinary code review often misses the mismatch. The entries below untangle the mix-ups that keep recurring in DDD projects regardless of team or framework.
+                </p>
+            </div>
+
+            <dl class="glossary-list">
+                <div class="glossary-entry" id="ff-acl">
+                    <dt><dfn>ACL</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> Anti-Corruption Layer, the translation layer between a Bounded Context and a foreign model. <strong>Outside DDD:</strong> Access Control List, an authorization list (who may do what). In DDD literature, “ACL” always means the former. <a href="{{ path('context_mapping') }}#acl">Details</a>.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-repository">
+                    <dt><dfn>Repository</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> a domain abstraction, an interface in <code>App\&lt;BC&gt;\Domain</code> with <code>get()</code> and <code>save()</code> methods that treats the aggregate as if it lived in memory. <strong>In Symfony and Doctrine:</strong> <code>Doctrine\ORM\EntityRepository</code>, a class with <code>findBy</code> and <code>findAll</code>. A DDD repository is always an interface; a Doctrine <code>EntityRepository</code> is always an implementation in <code>App\&lt;BC&gt;\Infrastructure</code>.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-service">
+                    <dt><dfn>Service</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> a domain service (a domain rule without an owner), an application service (use case coordination), or an infrastructure service (a port adapter). <strong>In Symfony:</strong> any class in the DI container. A name like <code>FooService</code> without the type therefore says nothing.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-event">
+                    <dt><dfn>Event</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> a domain event (<code>OrderPlaced</code>, a fact that happened in the domain). <strong>In Symfony:</strong> an object passed to the <code>EventDispatcher</code>, typically a framework or kernel event (<code>KernelEvents::REQUEST</code>). A domain event therefore does not extend <code>Symfony\Contracts\EventDispatcher\Event</code>; otherwise the domain would depend on the framework.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-entity">
+                    <dt><dfn>Entity</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> an object with identity (Customer, Order), either an aggregate root or an inner part of an aggregate. <strong>In Doctrine:</strong> a class with the <code>#[ORM\Entity]</code> attribute mapped to a database row. A DDD entity may or may not also be a Doctrine entity.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-domain">
+                    <dt><dfn>Domain</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> the business area that the software models (Ordering, Billing, Catalog). <strong>In Twig and translations:</strong> a translation domain (<code>messages</code>, <code>validators</code>). Elsewhere in PHP, the word appears rarely, so the risk of confusion lies mainly in translations.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-controller">
+                    <dt><dfn>Controller</dfn></dt>
+                    <dd>
+                        <p><strong>In Symfony:</strong> a class that handles an HTTP request. <strong>In DDD:</strong> a driving adapter that belongs in <code>App\&lt;BC&gt;\Infrastructure\Http\</code>, not in Application, let alone in Domain.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-handler">
+                    <dt><dfn>Handler</dfn></dt>
+                    <dd>
+                        <p><strong>In Symfony Messenger:</strong> a class with <code>#[AsMessageHandler]</code> that the message bus calls for a given message. It orchestrates the use case and delegates domain logic to the aggregate. <strong>In DDD:</strong> an application service if it processes a command, or a domain event handler if it reacts to an event. Both belong in the application layer.</p>
+                    </dd>
+                </div>
+
+                <div class="glossary-entry" id="ff-aggregate">
+                    <dt><dfn>Aggregate</dfn></dt>
+                    <dd>
+                        <p><strong>In DDD:</strong> a cluster of objects that change atomically. <strong>In SQL and reporting:</strong> an aggregate function (<code>SUM</code>, <code>COUNT</code>). The meanings do not overlap, but the shared word confuses beginners.</p>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        {# ==================== SYMFONY ↔ DDD MAPPING ==================== #}
+        <section id="symfony-ddd-mapping" aria-labelledby="symfony-ddd-mapping-heading">
+            <h2 id="symfony-ddd-mapping-heading" class="h-section"><span class="h-num">07</span> Symfony ↔ DDD mapping (extended table)</h2>
+
+            <div class="note" role="note">
+                <p>A short version of the table is in the <a href="{{ path('cheat_sheet') }}#symfony-mapping">Cheat Sheet</a>. This extended version adds links to chapters and anti-patterns.</p>
+            </div>
+
+            <div class="table-responsive">
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Symfony construct</th>
+                        <th>DDD term</th>
+                        <th>Location in the project</th>
+                        <th>Details / anti-pattern</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Controller</code> (HTTP)</td>
+                        <td>Driving adapter (infrastructure)</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Http\</code></td>
+                        <td><a href="{{ path('architectural_styles') }}#hexagonal">Hexagonal architecture – adapter</a> · <a href="{{ path('anti_patterns') }}">Anti-pattern: domain logic in the controller</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>#[AsMessageHandler]</code> handler</td>
+                        <td>Application service (use case)</td>
+                        <td><code>App\&lt;BC&gt;\Application\Handler\</code></td>
+                        <td><a href="{{ path('cqrs') }}">CQRS</a> · delegates domain logic to the aggregate</td>
+                    </tr>
+                    <tr>
+                        <td><code>EntityRepository</code> (Doctrine)</td>
+                        <td>Repository – implementation</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Doctrine\Doctrine&lt;X&gt;Repository.php</code></td>
+                        <td>The interface lives in the domain</td>
+                    </tr>
+                    <tr>
+                        <td><code>Voter</code></td>
+                        <td>Use case authorization</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Security\</code></td>
+                        <td><a href="{{ path('authorization_in_ddd') }}#use-case-voter">Authorization – Voter</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>Form</code></td>
+                        <td>Input mapping (DTO)</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Http\Form\</code></td>
+                        <td>Form <code>getData()</code> → command DTO, not the aggregate directly</td>
+                    </tr>
+                    <tr>
+                        <td>Twig template</td>
+                        <td>View over a read model</td>
+                        <td><code>templates/&lt;bc&gt;/</code></td>
+                        <td>Displays the read model, not the write model</td>
+                    </tr>
+                    <tr>
+                        <td>Messenger transport (sync)</td>
+                        <td>Command and event bus inside a single process</td>
+                        <td>monolith</td>
+                        <td>–</td>
+                    </tr>
+                    <tr>
+                        <td>Messenger transport (async, AMQP)</td>
+                        <td>Asynchronous processing; only integration events cross the context boundary</td>
+                        <td>between Bounded Contexts or services</td>
+                        <td><a href="{{ path('outbox_pattern') }}">Outbox Pattern</a> · <a href="{{ path('microservices_and_ddd') }}">DDD and Microservices</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>Console Command</code></td>
+                        <td>Driving adapter (alternative to HTTP)</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Cli\</code></td>
+                        <td>Calls the same application services as the HTTP controller</td>
+                    </tr>
+                    <tr>
+                        <td>Doctrine Migration</td>
+                        <td>Database schema evolution</td>
+                        <td><code>migrations/</code></td>
+                        <td>No DDD equivalent, pure infrastructure</td>
+                    </tr>
+                    <tr>
+                        <td><code>EventSubscriber</code> (Doctrine <code>postPersist</code>)</td>
+                        <td>Infrastructure (not a domain event handler)</td>
+                        <td><code>App\&lt;BC&gt;\Infrastructure\Doctrine\EventListener\</code></td>
+                        <td>Anti-pattern: domain rules in a Doctrine listener</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        {# ==================== LITERATURE ==================== #}
+        <section id="literatura" aria-labelledby="literatura-heading">
+            <h2 id="literatura-heading" class="h-section"><span class="h-num">★</span> Primary literature</h2>
+            <p>The definitions in this glossary draw on the following primary sources:</p>
+            <ul>
+                <li>
+                    Evans, Eric. <em>Domain-Driven Design: Tackling Complexity in the Heart of Software</em>.
+                    Addison-Wesley, 2003. ISBN&nbsp;978-0-321-12521-7
+                </li>
+                <li>
+                    Vernon, Vaughn. <em>Implementing Domain-Driven Design</em>.
+                    Addison-Wesley, 2013. ISBN&nbsp;978-0-321-83457-7
+                </li>
+                <li>
+                    Vernon, Vaughn. <em>Domain-Driven Design Distilled</em>.
+                    Addison-Wesley, 2016. ISBN&nbsp;978-0-13-443442-1
+                </li>
+                <li>
+                    Fowler, Martin. <em>Patterns of Enterprise Application Architecture</em>.
+                    Addison-Wesley, 2002. ISBN&nbsp;978-0-321-12742-6
+                </li>
+                <li>
+                    Young, Greg. <em>CQRS Documents</em>. 2010.
+                    Available at: <a href="https://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf" target="_blank" rel="noopener noreferrer">cqrs.files.wordpress.com</a>
+                </li>
+            </ul>
+        </section>
+    </div>
+</article>
+{% endblock %}
+
+{% block toc %}<p class="toc-title">On this page</p>{% endblock %}

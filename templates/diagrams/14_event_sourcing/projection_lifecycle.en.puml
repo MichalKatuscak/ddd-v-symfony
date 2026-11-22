@@ -1,0 +1,40 @@
+@startuml projection_lifecycle-en
+!include ../theme.iuml
+
+title Projection: flow from the event stream to the read model
+
+participant "Aggregate" as agg
+database "Event Store" as es
+queue "Event Bus\n(Messenger)" as bus
+participant "Projector\n(OrderSummaryProjector)" as proj
+database "Read Model\n(order_summary)" as rm
+participant "Query Handler" as qh
+actor "User" as user
+
+== Write side: an event is created ==
+agg -> es : append(OrderPlaced)
+es -> bus : publish event\n(relay over event_store)
+
+== Projection: updating the read model ==
+bus -> proj : OrderPlaced
+group one DB transaction (idempotence guard)
+  proj -> rm : INSERT IGNORE INTO projection_checkpoint\n(event_id, projection_name, processed_at)
+  alt 1 affected row – new event
+    proj -> rm : INSERT INTO order_summary\n(order_id, customer_id, status, ...)
+  else 0 affected rows – duplicate delivery
+    proj -> proj : skip\n(already processed)
+  end
+end
+
+== Read side: user query ==
+user -> qh : GET /orders
+qh -> rm : SELECT * FROM order_summary\nWHERE customer_id = ?
+rm --> qh : denormalized data
+qh --> user : view model
+
+note over rm
+  The read model is a precomputed projection.
+  Queries are simple SELECTs without JOINs.
+end note
+
+@enduml

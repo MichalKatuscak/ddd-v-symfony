@@ -1,0 +1,57 @@
+@startuml staleness_window-en
+!include ../theme.iuml
+
+title Staleness window: when the user sees a stale read model
+
+actor User as u
+participant "Controller" as ctrl
+participant "Command Bus" as cb
+participant "Order Aggregate" as agg
+database "Write DB" as wdb
+queue "Event Bus" as eb
+participant "Projector" as p
+database "Read Model" as rm
+
+== T0: User sends a command ==
+
+u -> ctrl : POST /orders\n{items, address}
+ctrl -> cb : PlaceOrder cmd
+cb -> agg : place(items, address)
+agg -> wdb : INSERT order, INSERT outbox
+agg -> eb : OrderPlaced event
+ctrl --> u : 201 Created\n{ orderId: 42 }
+note right of u : T+0 ms: command confirmed
+
+== T0–T100ms: STALENESS WINDOW ==
+
+note over u, rm
+  Here the read model is stale:
+  GET /orders/42 returns 404 because the projector
+  has not processed the event yet.
+end note
+
+u -> ctrl : GET /orders/42
+ctrl -> rm : SELECT * WHERE id=42
+rm --> ctrl : NULL ⚠️
+ctrl --> u : 404 Not Found 😕
+
+== T+100ms: projector caught up ==
+
+eb -> p : OrderPlaced event
+p -> rm : INSERT INTO orders_view\n(id=42, ...)
+
+== T+150ms: read model consistent ==
+
+u -> ctrl : GET /orders/42 (retry)
+ctrl -> rm : SELECT * WHERE id=42
+rm --> ctrl : data
+ctrl --> u : 200 OK ✓
+
+note over u
+  UI patterns for handling staleness:
+  1. Optimistic update (UI shows it at once, mark "pending")
+  2. Wait-and-poll (client waits 100–500 ms, then GET)
+  3. Read your writes (sync GET from primary, not read model)
+end note
+
+@enduml

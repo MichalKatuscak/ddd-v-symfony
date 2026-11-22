@@ -1,0 +1,38 @@
+@startuml policy_layers-en
+!include ../theme.iuml
+
+title 4 layers of authorization in a DDD application
+
+rectangle "1. Edge\n(API gateway / firewall)" as edge
+rectangle "2. Use Case\n(Application Service / Voter)" as uc
+rectangle "3. Aggregate\n(invariants + permissions)" as agg $ACCENT
+rectangle "4. Field\n(read-time projection)" as field
+
+edge -down-> uc : "who? logged in?"
+uc -down-> agg : "may they execute the use case?"
+agg -down-> field : "may they see the specific data in the use case?"
+
+note right of edge
+  Coarse: anonymous vs. authenticated.
+  HTTP, not domain code.
+  Symfony: <i>access_control</i>, <i>JWT firewall</i>.
+end note
+
+note right of uc
+  Symfony Voter / VoterInterface.
+  “May customer X cancel order Y?”
+  Domain rules, but outside the aggregate.
+end note
+
+note right of agg
+  The aggregate decides itself.
+  “Only the owner may cancel an Order.”
+  Throw ForbiddenDomainException.
+end note
+
+note right of field
+  Read model filtering.
+  Only an admin sees the audit_log column.
+  Twig if + Voter, OR a query filter.
+end note
+@enduml

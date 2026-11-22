@@ -1,0 +1,52 @@
+@startuml diagram-en
+!include ../../theme.iuml
+
+title User management: the User aggregate and feature slices
+
+package "UserManagement Bounded Context" as UM {
+
+  package "Domain" as Domain {
+    rectangle "**User**\n<size:12>aggregate root</size>" as User
+    note right of User
+      register(UserId, name, Email, HashedPassword): self
+      changeEmail(Email): void
+      changeName(string): void
+      --
+      implements UserInterface,
+      PasswordAuthenticatedUserInterface
+    end note
+
+    rectangle "UserId\nEmail\nHashedPassword\n<size:12>value objects</size>" as VOs
+    rectangle "UserRegistered\n<size:12>domain event</size>" as Event #1B202A
+    rectangle "DuplicateEmailException" as Ex
+    rectangle "UserRepository\n<size:12>interface</size>" as Repo
+  }
+
+  package "Infrastructure" as Infra {
+    rectangle "DoctrineUserRepository" as DoctrineRepo
+  }
+
+  package "Feature slices" as Slices {
+    rectangle "Registration\n<size:11>Command + Controller</size>" as S1
+    rectangle "Authentication\n<size:11>Controller</size>" as S2
+    rectangle "Profile\n<size:11>Query + Controller</size>" as S3
+  }
+}
+
+User ..> VOs : composed of
+User ..> Event : register() records
+User ..> Ex : on email collision
+
+Repo <|.. DoctrineRepo
+
+S1 ..> Repo
+S2 ..> Repo
+S3 ..> Repo
+
+note bottom of User
+  Here the aggregate implements the Symfony Security interfaces.
+  It is a small-example compromise – in a full architecture
+  this belongs on a security adapter in infrastructure.
+end note
+
+@enduml

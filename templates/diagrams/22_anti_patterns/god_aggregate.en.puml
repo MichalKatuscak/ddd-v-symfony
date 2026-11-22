@@ -1,0 +1,77 @@
+@startuml god_aggregate-en
+!include ../theme.iuml
+
+title Anti-pattern: God Aggregate vs. properly split aggregates
+
+skinparam package {
+  BackgroundColor $BG
+  BorderColor $ACCENT
+  FontColor $ACCENT
+}
+
+package "ANTI-PATTERN: Customer as a God Aggregate" as bad #260000 {
+  class "Customer (Aggregate Root)" as god {
+    + id : CustomerId
+    + name, email
+    --
+    + orders : Order[]              ' entire history
+    + addresses : Address[]         ' all addresses
+    + creditCards : CreditCard[]    ' payment cards
+    + reviews : ProductReview[]     ' all reviews
+    + wishlistItems : WishlistItem[]
+    + auditLog : AuditEntry[]       ' action log
+    --
+    + place(order)
+    + addReview(...)
+    + addToWishlist(...)
+    + updateAddress(...)
+  }
+  note bottom of god #161A22
+    Hydrate: SELECT 6 tables, JOIN.
+    1 review change → lock on the whole Customer.
+    50+ parallel requests → deadlock hell.
+  end note
+}
+
+package "CORRECT: separate aggregates linked by ID" as good #102B00 {
+  class "Customer" as c {
+    + id : CustomerId
+    + name, email
+    --
+    + register(), changeName(), …
+  }
+  class "Order" as o {
+    + id : OrderId
+    + customerId : CustomerId   ' ID only, no reference
+    + items : OrderItem[]
+    --
+    + place(), pay(), ship(), …
+  }
+  class "ProductReview" as r {
+    + id : ReviewId
+    + customerId : CustomerId
+    + productId : ProductId
+    + rating, text
+    --
+    + submit(), edit(), …
+  }
+  class "Wishlist" as w {
+    + id : WishlistId
+    + customerId : CustomerId
+    + items : WishlistItem[]
+    --
+    + add(), remove()
+  }
+
+  c ..> o : refers\nsemantically\n(not as object)
+  c ..> r
+  c ..> w
+}
+
+note bottom of good #161A22
+  Each aggregate = own transaction, own lock.
+  A review change touches neither Order nor Customer.
+  Reference only via the CustomerId VO.
+end note
+
+@enduml

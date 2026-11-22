@@ -1,0 +1,50 @@
+@startuml compensation_flow-en
+!include ../theme.iuml
+
+title Compensation flow: rolling back a saga in reverse step order
+
+participant "OrderPM" as pm
+participant "Order BC" as ord
+participant "Inventory BC" as inv
+participant "Payment BC" as pay
+participant "Shipping BC" as ship
+
+== Happy path (1–4 OK) ==
+
+pm -> ord : place(items) ✓
+pm -> inv : reserve(items) ✓
+pm -> pay : charge(amount) ✓
+pm -> ship : ship() ✗  shipment provider down
+ship --> pm : ShipmentFailed
+
+note over pm
+  Step 4 failed after 3 retries.
+  The saga starts compensation in reverse order.
+end note
+
+== Compensation in reverse order ==
+
+pm -> pay : refund(amount)
+pay --> pm : PaymentRefunded
+note right : Compensation #3:\nmoney refunded
+
+pm -> inv : releaseReservation(items)
+inv --> pm : InventoryReleased
+note right : Compensation #2:\nfree items back\nin stock
+
+pm -> ord : cancel(reason='shipping_failed')
+ord --> pm : OrderCancelled
+note right : Compensation #1:\ncancel the order
+
+pm -> pm : status = Cancelled
+pm -> pm : record SagaCompensated event
+
+note over pm
+  Core rules of compensation:
+  1. Reverse order (LIFO)
+  2. Every compensation must be IDEMPOTENT
+  3. A compensation that fails itself goes to the DLQ
+     – manual intervention required
+end note
+
+@enduml

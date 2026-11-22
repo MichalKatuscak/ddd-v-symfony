@@ -1,0 +1,38 @@
+@startuml outbox_flow-en
+!include ../theme.iuml
+
+title Transactional Outbox: 4 phases of publishing a domain event
+
+participant "PlaceOrderHandler" as h
+database "DB\n(orders + outbox)" as db
+participant "Outbox Relay\n(messenger:consume)" as relay
+queue "RabbitMQ" as mq
+participant "Subscriber BC" as sub
+
+== Phase 1: domain transaction ==
+h -> db : BEGIN
+h -> db : INSERT INTO orders (...)
+h -> db : INSERT INTO outbox\n(event_id, payload, status='pending')
+h -> db : COMMIT
+note right of db
+  Atomic: the row in orders and in outbox.
+  One cannot be lost without the other.
+end note
+
+== Phase 2: relay polls the outbox ==
+relay -> db : SELECT * FROM outbox\nWHERE status='pending'\nORDER BY occurred_at LIMIT 100
+db -> relay : 100 rows
+
+== Phase 3: publish to the broker ==
+loop for each row
+  relay -> mq : publish(event_id, payload)
+  mq --> relay : ack
+  relay -> db : UPDATE outbox SET status='sent',\nsent_at=NOW() WHERE id=...
+end
+
+== Phase 4: subscriber consumes ==
+mq -> sub : delivery
+sub -> sub : process (idempotent inbox check)
+sub --> mq : ack
+
+@enduml

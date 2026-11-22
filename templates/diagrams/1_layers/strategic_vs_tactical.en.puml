@@ -1,0 +1,57 @@
+@startuml strategic_vs_tactical-en
+!include ../theme.iuml
+
+title Strategic vs. tactical design in DDD
+
+skinparam package {
+  BackgroundColor $BG
+  BorderColor $ACCENT
+  FontColor $ACCENT
+}
+
+package "STRATEGIC DESIGN: boundaries and relationships" as strategic #1B202A {
+  rectangle "Domain\n(the whole domain)" as s_dom
+  rectangle "Subdomains:\nCore · Supporting · Generic" as s_sub
+  rectangle "Bounded Contexts\n(BC1, BC2, BC3)" as s_bc
+  rectangle "Context Map\n(Partnership, ACL, OHS, …)" as s_cm
+  rectangle "Ubiquitous Language\nper BC" as s_ul
+
+  s_dom -[#F0A456]-> s_sub : split by\nbusiness value
+  s_sub -[#F0A456]-> s_bc : model boundary
+  s_bc -[#F0A456]-> s_cm : relationships between BCs
+  s_bc -[#F0A456]-> s_ul : each BC has\nits own language
+
+  note bottom of s_cm #161A22
+    Strategic: WHERE to split the domain,
+    HOW BCs interact,
+    HOW to manage the vocabulary.
+    Architect + Team.
+  end note
+}
+
+package "TACTICAL DESIGN: building blocks inside a BC" as tactical #1B202A {
+  rectangle "Aggregate\n(transactional boundary)" as t_agg
+  rectangle "Entity\n(identity)" as t_ent
+  rectangle "Value Object\n(immutable attribute)" as t_vo
+  rectangle "Domain Event\n(what happened)" as t_de
+  rectangle "Domain Service\n(operation on aggregates)" as t_ds
+  rectangle "Repository\n(persistence abstraction)" as t_repo
+  rectangle "Factory\n(complex construction)" as t_f
+
+  t_agg -[#F0A456]-> t_ent : root + inner entities
+  t_agg -[#F0A456]-> t_vo : has no identity
+  t_agg -[#F0A456]-> t_de : recorded on state change
+  t_repo -[#F0A456]-> t_agg : saves / loads
+  t_ds -[#F0A456]-> t_agg : operation across boundaries
+  t_f -[#F0A456]-> t_agg : creates in a valid state
+
+  note bottom of t_repo #161A22
+    Tactical: HOW to model
+    domain rules in code.
+    Developer + Domain expert.
+  end note
+}
+
+strategic -[#7A5530,dashed]-> tactical : strategic\ndecides\nTHE BOUNDARIES,\ntactical FILLS\nEACH BC
+
+@enduml

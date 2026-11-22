@@ -1,0 +1,61 @@
+@startuml context_map-en
+!include ../theme.iuml
+
+title Context Map: Project Management System
+
+package "Shared Kernel" as SK <<frame>> {
+  rectangle "UserId\nProjectId\nTaskId" as IDS
+}
+
+package "UserManagement" as UM {
+  [User]
+  [Authentication]
+}
+
+package "ProjectManagement" as PM {
+  [Project]
+  [ProjectMember]
+}
+
+package "TaskManagement" as TM {
+  [Task]
+  [TaskAssignmentService]
+  [ProjectChecker port] as PC
+}
+
+package "CommentManagement" as CM {
+  [Comment]
+}
+
+package "ActivityTracking" as AT {
+  [Activity]
+}
+
+' Relationships between contexts
+UM -[thickness=2]- PM : "Partnership"
+PM -[thickness=2]-> TM : "Customer / Supplier"
+TM -[thickness=2]-> CM : "Customer / Supplier"
+
+' ACL via a port: TM calls PM without knowing its internal model
+PM .[thickness=2,#F0A456].> PC : "ACL\n(via port)"
+
+' Open Host Service / Published Language: the others publish events,
+' ActivityTracking is a downstream consumer (no influence back).
+UM .[#A6ADBB].> AT : "OHS / PL"
+PM .[#A6ADBB].> AT : "OHS / PL"
+TM .[#A6ADBB].> AT : "OHS / PL"
+CM .[#A6ADBB].> AT : "OHS / PL"
+
+' Shared identifiers
+SK -[#A6ADBB,dashed]- UM
+SK -[#A6ADBB,dashed]- PM
+SK -[#A6ADBB,dashed]- TM
+
+legend right
+  |= Relationship |= Meaning |
+  | Partnership | Both contexts shape the shared membership model |
+  | Customer / Supplier | Upstream sets the contract, downstream adapts |
+  | OHS / PL | Open Host Service + Published Language (publishes events for any downstream) |
+  | ACL | Anti-Corruption Layer (a port shields the local model from foreign concepts) |
+endlegend
+@enduml

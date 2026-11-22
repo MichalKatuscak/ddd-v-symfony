@@ -20,7 +20,7 @@ const MESSAGES = {
     'resume.started': 'Rozečteno',
   },
   en: {
-    'search.hint': 'Start typing – searches chapters and sections.',
+    'search.hint': 'Start typing – searches chapters, sections, and the glossary.',
     'search.none': 'Nothing found. Try another word.',
     'theme.toLight': 'Switch to light theme',
     'theme.toDark': 'Switch to dark theme',
@@ -46,4 +46,11 @@ export function t(key) {
 export function sectionCount(n) {
   if (lang === 'en') return n + (n === 1 ? ' section' : ' sections');
   return n + ' ' + (n >= 1 && n <= 4 ? 'sekce' : 'sekcí');
+}
+
+/** Počet pojmů v glosáři: „3 pojmy z 120“ / „3 terms of 120“. */
+export function termCount(n, total) {
+  const of = n < total ? (lang === 'en' ? ' of ' : ' z ') + total : '';
+  if (lang === 'en') return n + (n === 1 ? ' term' : ' terms') + of;
+  return n + ' ' + (n === 1 ? 'pojem' : (n >= 2 && n <= 4 ? 'pojmy' : 'pojmů')) + of;
 }

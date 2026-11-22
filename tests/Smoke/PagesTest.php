@@ -24,6 +24,7 @@ final class PagesTest extends WebTestCase
             '/videokurz', '/videokurz/00', '/videokurz/01', '/videokurz/02a',
             '/en', '/en/foundations', '/en/tactical-design', '/en/architecture', '/en/patterns',
             '/en/practice', '/en/synthesis', '/en/reference', '/en/about',
+            '/en/glossary', '/en/cheat-sheet', '/en/resources', '/en/security-policy',
         ];
         foreach ($paths as $path) {
             yield $path => [$path];
@@ -91,6 +92,18 @@ final class PagesTest extends WebTestCase
         self::assertSame('noindex, follow', $crawler->filter('meta[name="robots"]')->attr('content'));
     }
 
+    public function testEnglishChapterUsesEnglishDiagrams(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/en/what-is-ddd');
+
+        $srcs = $crawler->filter('.art-body figure.diagram img')->each(static fn($img): string => (string) $img->attr('src'));
+        self::assertNotEmpty($srcs);
+        foreach ($srcs as $src) {
+            self::assertMatchesRegularExpression('#-en\.svg(\?|$)#', $src, "diagram {$src} není anglická varianta");
+        }
+    }
+
     public function testEnglishChapterLinksHreflangAndRewritesLinks(): void
     {
         $client = self::createClient();
@@ -104,13 +117,30 @@ final class PagesTest extends WebTestCase
         // Český videokurz se do anglické kapitoly nevkládá.
         self::assertCount(0, $crawler->filter('[data-vchap]'));
 
-        // Odkazy na nepřeložené kapitoly vedou na češtinu a nesou značku,
-        // odkazy na přeložené míří na anglickou verzi.
-        $body = $crawler->filter('.art-body');
-        self::assertGreaterThan(0, $body->filter('a.xl-cs[hreflang="cs"]')->count());
-        foreach ($body->filter('a[href^="/"]') as $a) {
+        // Interní odkazy míří na anglické verze; česky vedou jen stránky bez
+        // překladu (videokurz) a ty nesou značku .xl-cs.
+        foreach ($crawler->filter('.art-body a[href^="/"]') as $a) {
             $href = (string) $a->getAttribute('href');
-            self::assertFalse(str_starts_with($href, '/predmluva'), "odkaz {$href} měl být přepsán na /en/preface");
+            if (str_starts_with($href, '/en/') || str_starts_with($href, '/images/')) {
+                continue;
+            }
+            self::assertStringContainsString('xl-cs', (string) $a->getAttribute('class'), "odkaz {$href} měl být přepsán na anglickou verzi");
+        }
+    }
+
+    public function testEnglishPagesHaveNoUnmarkedCzechLinks(): void
+    {
+        $client = self::createClient();
+        foreach (['/en', '/en/glossary', '/en/cheat-sheet', '/en/case-study'] as $path) {
+            $crawler = $client->request('GET', $path);
+            self::assertResponseIsSuccessful($path);
+            foreach ($crawler->filter('main a[href^="/"]') as $a) {
+                $href = (string) $a->getAttribute('href');
+                if (str_starts_with($href, '/en') || str_starts_with($href, '/images/') || str_starts_with($href, '/videokurz')) {
+                    continue;
+                }
+                self::fail("{$path}: odkaz {$href} vede na českou stránku");
+            }
         }
     }
 
@@ -127,7 +157,7 @@ final class PagesTest extends WebTestCase
     public function testCzechOnlyPageSwitchesToEnglishHome(): void
     {
         $client = self::createClient();
-        $crawler = $client->request('GET', '/glosar');
+        $crawler = $client->request('GET', '/videokurz');
 
         self::assertCount(0, $crawler->filter('link[rel="alternate"][hreflang]'));
         self::assertSame('/en', $crawler->filter('a.nav-lang')->attr('href'));

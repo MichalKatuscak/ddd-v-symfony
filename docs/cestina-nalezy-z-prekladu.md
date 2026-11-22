@@ -1745,6 +1745,77 @@ Neshoda rodu: „logging“ je mužského rodu a v jednotném čísle. V `#kdy-m
 
 Návrh: „centralizovaný logging“; v druhém místě „žádný centralizovaný logging ani tracing“.
 
+### templates/ddd/glossary.html.twig – `term-big-ball-of-mud`, `term-anemicky-model`, `term-primitive-obsession`
+
+> `<span class="term-en">(… – anti-vzor)</span>`
+
+Span `term-en` drží „anti-vzor“. Parser vyhledávacího indexu ho čte jako anglický
+název, takže se „anti-vzor“ indexuje jako anglický termín.
+
+Návrh: ze spanů „anti-vzor“ vypustit (např. `<span class="term-en">(Anemic Domain Model)</span>`)
+a to, že jde o anti-vzor, říct v definici.
+
+### templates/ddd/glossary.html.twig – `term-klicova-domena`, `term-podporna-subdomena`, `term-genericka-subdomena`, `term-vsudypritomny-jazyk` a další
+
+Heslo je anglicky a span `term-en` drží český název („(jádrová doména)“) – opak
+toho, co název třídy říká.
+
+Návrh: v komentáři parseru uvést, že span znamená „druhý jazyk“, nebo pořadí prohodit.
+
+### templates/ddd/glossary.html.twig – `term-port`, `term-stub`, `term-mock`, `term-fake`, `term-event-store`, `term-causation-id`, `term-invariant`
+
+Span jen opakuje heslo („Port (Port)“).
+
+Návrh: tyto spany odstranit.
+
+### templates/ddd/glossary.html.twig – JSON-LD
+
+Chybí `"inLanguage": "cs"` a `mainEntityOfPage.@id` se skládá z `pathInfo`.
+
+Návrh: doplnit `"inLanguage": "cs"` a použít `{{ url('glossary') }}`.
+
+### templates/ddd/cheat_sheet.html.twig – `#must-read`
+
+> Zdroje a další četba
+
+Text odkazu nesedí s katalogovým názvem „Zdroje“ (`resources`).
+
+Návrh: „na samostatné stránce <a>Zdroje</a>“, nebo ponechat, pokud H1 stránky
+skutečně zní „Zdroje a další četba“.
+
+### templates/ddd/resources.html.twig – B05
+
+> Implementing DDD, CQRS and Hexagonal Architecture in Symfony
+
+Název článku Jakuba Skowrona vypadá zkráceně; slug URL zní „Elevate your Symfony
+projects: implementing DDD, CQRS and hexagonal architecture“.
+
+Návrh: ověřit a použít plný název v obou jazycích. Neověřeno.
+
+### templates/ddd/security_policy.html.twig – meta_description, deck, `#disclosure`
+
+Střídá se „já“ a „my“: meta „jak s nimi nakládáme“, deck „jakým s hlášeními
+nakládám“, `#disclosure` „který společně dohodneme“.
+
+Návrh: meta „…a jak se s nimi nakládá.“, v `#disclosure` „…v rozumném časovém
+horizontu, na kterém se strany dohodnou.“ (nebo všude „já“).
+
+### templates/ddd/security_policy.html.twig – úvodní odstavec
+
+> chyby v kódu šablon, problematickou závislost, či konfiguraci serveru
+
+Zbytečná čárka před „či“; „konfiguraci serveru“ neříká, co je s ní špatně.
+
+Návrh: „…chyby v kódu šablon, problematickou závislost nebo chybnou konfiguraci serveru.“
+
+### templates/ddd/security_policy.html.twig – callout Kontakt
+
+> hlaste prosím … prosím odložte
+
+„Prosím“ ve dvou sousedních větách.
+
+Návrh: „Veřejné zveřejnění (issue, blogpost) odložte do doby, než bude problém opraven.“
+
 ## Vyřešené
 
 (zatím nic)

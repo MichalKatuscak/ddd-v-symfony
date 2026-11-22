@@ -83,11 +83,11 @@ final class SearchIndexBuilder
         }
 
         if ($locale !== Locale::DEFAULT) {
-            return [...$entries, ...$this->untranslatedChapters($locale, $covered)];
+            $entries = [...$entries, ...$this->untranslatedChapters($locale, $covered)];
         }
 
         // Glosářové termíny ze statického markupu glossary.html.twig.
-        foreach ($this->glossaryTerms() as $term) {
+        foreach ($this->glossaryTerms($locale) as $term) {
             $entries[] = $term;
         }
 
@@ -131,9 +131,12 @@ final class SearchIndexBuilder
     /**
      * @return list<array{t:string, x:string, u:string, g:string}>
      */
-    private function glossaryTerms(): array
+    private function glossaryTerms(string $locale): array
     {
-        $file = $this->projectDir . '/templates/ddd/glossary.html.twig';
+        $isDefault = $locale === Locale::DEFAULT;
+        $file = $this->projectDir . '/templates/' . ($isDefault ? '' : $locale . '/') . 'ddd/glossary.html.twig';
+        $label = $isDefault ? 'Glosář' : 'Glossary';
+        $base  = $isDefault ? '/glosar' : '/' . $locale . '/glossary';
         if (!is_file($file)) {
             return [];
         }
@@ -150,9 +153,9 @@ final class SearchIndexBuilder
                 $en = isset($g[3]) ? trim($g[3]) : '';
                 $terms[] = [
                     't' => $en !== '' ? "{$cs} ({$en})" : $cs,
-                    'x' => 'Glosář',
-                    'u' => '/glosar#' . $g[1],
-                    'g' => 'Glosář',
+                    'x' => $label,
+                    'u' => $base . '#' . $g[1],
+                    'g' => $label,
                 ];
             }
         }

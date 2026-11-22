@@ -1,0 +1,135 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+title CQRS in Symfony 8
+
+' Package definitions
+package "Presentation layer" {
+  class Controller {
+    +action()
+    +injectCommandBus(MessageBusInterface)
+    +injectQueryBus(MessageBusInterface)
+  }
+
+  class ViewModel {
+    +data
+  }
+}
+
+package "Application layer - Commands" {
+  class Command {
+    +properties
+    +__construct()
+  }
+
+  class CommandHandler {
+    +__construct(dependencies)
+    +__invoke(Command): void
+  }
+
+  class CommandBus {
+    +dispatch(Command)
+  }
+}
+
+package "Application layer - Queries" {
+  class Query {
+    +properties
+    +__construct()
+  }
+
+  class QueryHandler {
+    +__construct(dependencies)
+    +__invoke(Query): ?ViewModel
+  }
+
+  class QueryBus {
+    +dispatch(Query)
+  }
+}
+
+package "Domain layer" {
+  class Entity {
+    +methods()
+  }
+
+  class Repository {
+    <<interface>>
+    +save(Entity)
+    +findById(id)
+  }
+
+  class DomainEvent {
+    +properties
+  }
+}
+
+package "Infrastructure layer" {
+  class DoctrineRepository {
+    -EntityManagerInterface entityManager
+    +save(Entity)
+    +findById(id)
+  }
+
+  class MessengerComponent {
+    +handle(message)
+    +route(message)
+  }
+
+  class Transport {
+    +sync
+    +async
+  }
+}
+
+' Relationships between classes and components
+Controller --> CommandBus : dispatch
+Controller --> QueryBus : dispatch
+Controller --> Command : creates
+Controller --> Query : creates
+CommandBus --> CommandHandler : routes to
+QueryBus --> QueryHandler : routes to
+CommandHandler --> Entity : modifies
+CommandHandler --> Repository : uses
+QueryHandler --> Repository : uses
+QueryHandler --> ViewModel : returns
+DoctrineRepository ..|> Repository : implements
+MessengerComponent --> Transport : uses
+CommandBus --|> MessengerComponent : extends
+QueryBus --|> MessengerComponent : extends
+Entity --> DomainEvent : creates
+
+' Explanatory notes
+note bottom of Command
+  RegisterUser
+  CreateOrder
+  UpdateProfile
+end note
+
+note bottom of Query
+  GetUserProfile
+  GetOrderHistory
+  FindProducts
+end note
+
+note right of CommandHandler
+  Asynchronous processing (optional)
+  Changes system state
+  Returns no data
+end note
+
+note right of QueryHandler
+  Synchronous processing
+  Does not modify data
+  Returns a ViewModel
+end note
+
+note bottom of Transport
+  sync://    - Synchronous transport
+  doctrine:// - Doctrine transport
+  redis://    - Redis transport
+  amqp://    - RabbitMQ transport
+end note
+
+
+@enduml

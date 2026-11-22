@@ -1,0 +1,56 @@
+@startuml diagram-en
+!include ../../theme.iuml
+
+title Online store: two Bounded Contexts linked by a domain event
+
+package "Cart Bounded Context" as Cart {
+  rectangle "**Cart**\n<size:12>aggregate root</size>" as CartAggregate {
+  }
+  note right of CartAggregate
+    open(CartId, UserId): self
+    addItem(ProductId, int, Money): void
+    removeItem(ProductId): void
+    checkout(): void
+    totalAmount(): Money
+  end note
+
+  rectangle "CartItem\n<size:12>inner entity of the aggregate</size>" as CartItem
+  rectangle "CartRepository\n<size:12>interface in the domain</size>" as CartRepo
+  rectangle "AddItemToCartHandler" as AddHandler
+  rectangle "CheckoutController" as CheckoutHandler
+}
+
+package "Ordering Bounded Context" as Order {
+  rectangle "**Order**\n<size:12>aggregate root</size>" as OrderAggregate
+  note right of OrderAggregate
+    place(OrderId, CustomerId): self
+    addItem(ProductId, int, Money): void
+    confirm(): void
+  end note
+
+  rectangle "PlaceOrderOnCartCheckedOut\n<size:12>listener</size>" as Listener
+  rectangle "PlaceOrder\n<size:12>command</size>" as Cmd
+  rectangle "PlaceOrderHandler" as PlaceHandler
+  rectangle "OrderRepository" as OrderRepo
+}
+
+rectangle "**CartCheckedOut**\n<size:12>domain event</size>\n<size:11>cartId, userId, items[], occurredAt</size>" as Event #1B202A
+
+CartAggregate "1" *-- "0..*" CartItem
+AddHandler ..> CartRepo : loads and saves
+CheckoutHandler ..> CartRepo : loads and saves
+CartAggregate ..> Event : checkout() records
+
+Event --> Listener : Messenger
+Listener ..> Cmd : command.bus
+Cmd --> PlaceHandler
+PlaceHandler ..> OrderAggregate : Order::place()
+PlaceHandler ..> OrderRepo : saves
+
+note bottom of Event
+  The contexts do not talk directly.
+  The listener translates UserId into CustomerId –
+  each context has its own name for the customer.
+end note
+
+@enduml

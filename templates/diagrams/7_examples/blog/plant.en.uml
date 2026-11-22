@@ -1,0 +1,53 @@
+@startuml diagram-en
+!include ../../theme.iuml
+
+title Blog: the Post aggregate and feature slices
+
+package "Blog Bounded Context" as Blog {
+
+  package "Domain" as Domain {
+    rectangle "**Post**\n<size:12>aggregate root</size>" as Post
+    note right of Post
+      create(PostId, title, content, AuthorId): self
+      addComment(CommentId, AuthorId, text): void
+      closeComments(): void
+      updateTitle(string): void
+      updateContent(string): void
+    end note
+
+    rectangle "Comment\n<size:12>inner entity of the aggregate</size>" as Comment
+    rectangle "PostCreated\nCommentAdded\n<size:12>domain events</size>" as Events #1B202A
+    rectangle "CommentsClosedException" as Ex
+    rectangle "PostRepository\n<size:12>interface</size>" as Repo
+  }
+
+  package "Infrastructure" as Infra {
+    rectangle "DoctrinePostRepository" as DoctrineRepo
+  }
+
+  package "Feature slices" as Slices {
+    rectangle "CreatePost\n<size:11>Command + Controller</size>" as S1
+    rectangle "AddComment\n<size:11>Command + Controller</size>" as S2
+    rectangle "GetPost\n<size:11>Query + Controller + ViewModel</size>" as S3
+    rectangle "GetPosts\n<size:11>Query + Controller + ViewModel</size>" as S4
+  }
+}
+
+Post "1" *-- "0..*" Comment
+Post ..> Events : records in the factory\nand in domain methods
+Post ..> Ex : addComment() after closeComments()
+
+Repo <|.. DoctrineRepo
+
+S1 ..> Repo
+S2 ..> Repo
+S3 ..> Repo
+S4 ..> Repo
+
+note bottom of Slices
+  Sliced by use case, not by layer.
+  Each slice keeps its command or query
+  together with its controller.
+end note
+
+@enduml

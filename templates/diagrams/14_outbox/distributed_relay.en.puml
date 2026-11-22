@@ -1,0 +1,64 @@
+@startuml distributed_relay-en
+!include ../theme.iuml
+
+title Distributed relay: 4 workers in parallel via SKIP LOCKED
+
+participant "Worker A" as a
+participant "Worker B" as b
+participant "Worker C" as c
+participant "Worker D" as d
+database "outbox table" as db
+queue "RabbitMQ" as mq
+
+note over db
+  100 pending rows to publish.
+  Each worker reserves its own batch.
+end note
+
+== Concurrent SELECT … FOR UPDATE SKIP LOCKED ==
+
+a -> db : SELECT … LIMIT 25\nFOR UPDATE SKIP LOCKED
+db --> a : rows 1–25 (locked for A)
+
+b -> db : SELECT … LIMIT 25\nFOR UPDATE SKIP LOCKED
+db --> b : rows 26–50 (locked for B)
+
+c -> db : SELECT … LIMIT 25\nFOR UPDATE SKIP LOCKED
+db --> c : rows 51–75 (locked for C)
+
+d -> db : SELECT … LIMIT 25\nFOR UPDATE SKIP LOCKED
+db --> d : rows 76–100 (locked for D)
+
+note over a, d
+  No worker waits for another.
+  4 batches run in parallel.
+end note
+
+== Publish + UPDATE status ==
+
+par
+    a -> mq : publish 25 events
+    a -> db : UPDATE … SET status='sent'
+    db --> a : COMMIT
+also
+    b -> mq : publish 25 events
+    b -> db : UPDATE … SET status='sent'
+    db --> b : COMMIT
+also
+    c -> mq : publish 25 events
+    c -> db : UPDATE … SET status='sent'
+    db --> c : COMMIT
+also
+    d -> mq : publish 25 events
+    d -> db : UPDATE … SET status='sent'
+    db --> d : COMMIT
+end
+
+note over a, d
+  Throughput: 4× that of a single worker.
+  Cost: out-of-order delivery (each batch independent).
+  If a subscriber needs ordering, partition the outbox
+  by aggregate_id and give each worker its own partition.
+end note
+
+@enduml

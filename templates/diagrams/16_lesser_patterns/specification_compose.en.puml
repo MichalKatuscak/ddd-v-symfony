@@ -1,0 +1,86 @@
+@startuml specification_compose-en
+!include ../theme.iuml
+
+title Specification Pattern: composing boolean logic
+
+interface "Specification<T>" as spec {
+  +isSatisfiedBy(T): bool
+  +and(Specification<T>): Specification<T>
+  +or(Specification<T>): Specification<T>
+  +not(): Specification<T>
+}
+
+abstract class "CompositeSpecification<T>" as composite {
+  +and(Specification<T>): Specification<T>
+  +or(Specification<T>): Specification<T>
+  +not(): Specification<T>
+  {abstract} +isSatisfiedBy(T): bool
+}
+
+class "AndSpecification<T>" as andSpec {
+  -left: Specification<T>
+  -right: Specification<T>
+  +isSatisfiedBy(T): bool
+}
+
+class "OrSpecification<T>" as orSpec {
+  -left: Specification<T>
+  -right: Specification<T>
+  +isSatisfiedBy(T): bool
+}
+
+class "NotSpecification<T>" as notSpec {
+  -inner: Specification<T>
+  +isSatisfiedBy(T): bool
+}
+
+class "EligibleForFreeShipping" as ps {
+  -threshold: Money
+  +isSatisfiedBy(Order): bool
+}
+
+class "InEUCountry" as ineu {
+  -{static} EU_COUNTRIES: list<string>
+  +isSatisfiedBy(Order): bool
+}
+
+class "NotInBlacklist" as nib {
+  -blacklist: list<CustomerId>
+  +isSatisfiedBy(Order): bool
+}
+
+spec <|.. composite
+composite <|-- andSpec
+composite <|-- orSpec
+composite <|-- notSpec
+composite <|-- ps
+composite <|-- ineu
+composite <|-- nib
+
+andSpec o-- spec : left/right
+orSpec o-- spec : left/right
+notSpec o-- spec : inner
+
+note right of ps
+  Concrete domain
+  specifications express
+  business rules
+  as first-class objects.
+end note
+
+note bottom of andSpec
+  Composing and/or/not
+  → arbitrary boolean
+  expressions, no if-else trees.
+  Open for extension,
+  closed for modification.
+end note
+
+note left of composite
+  The abstract class
+  provides shared
+  combinators for all
+  subclasses (DRY).
+end note
+
+@enduml

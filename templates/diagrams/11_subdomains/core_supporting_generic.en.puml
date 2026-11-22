@@ -1,0 +1,39 @@
+@startuml core_supporting_generic-en
+!include ../theme.iuml
+
+title Online store: subdomains and design investment
+
+rectangle "Core Domain" as core $ACCENT {
+  rectangle "Pricing & Promotions" as pricing
+  rectangle "Personalized Recommendations" as recom
+  note right of pricing
+    COMPETITIVE ADVANTAGE
+    full DDD tactical design
+    in-house, senior team
+  end note
+}
+
+rectangle "Supporting Subdomain" as supp {
+  rectangle "Order Management" as order
+  rectangle "Inventory" as inv
+  note right of order
+    Needed by the business, not a differentiator
+    light DDD + Doctrine ORM
+    junior to mid-level team
+  end note
+}
+
+rectangle "Generic Subdomain" as gen {
+  rectangle "Authentication" as auth
+  rectangle "Payments (Stripe)" as pay
+  rectangle "Email delivery (SES)" as email
+  note right of auth
+    Commodity
+    SaaS / off-the-shelf library
+    minimal custom code
+  end note
+}
+
+core -[hidden]down- supp
+supp -[hidden]down- gen
+@enduml

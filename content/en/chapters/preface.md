@@ -210,11 +210,11 @@ The book uses four types of callout boxes. A blue **note** adds context or point
 
 ### Diagrams {#diagramy}
 
-Diagrams are generated from PlantUML sources and embedded in the text as SVG. The `.puml` sources are in the book's repository. For now, the diagrams in the English edition still carry Czech labels; English versions will replace them over time.
+Diagrams are generated from PlantUML sources and embedded in the text as SVG. The `.puml` sources are in the book's repository.
 
 ### Internal links {#vnitrni-odkazy}
 
-Internal links between chapters use *paths* (such as `/en/what-is-ddd` or `/en/basic-concepts`), not chapter numbers, so renumbering does not break them. A few reference pages (the glossary, cheat sheet, and resources) exist only in Czech for now; links to them lead to the Czech version and are marked “CZ.” External links to books and articles use the full URL.
+Internal links between chapters use *paths* (such as `/en/what-is-ddd` or `/en/basic-concepts`), not chapter numbers, so renumbering does not break them. The video course is in Czech; links to it are marked “CZ.” External links to books and articles use the full URL.
 
 ### Citations {#citace}
 

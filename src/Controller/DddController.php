@@ -105,28 +105,22 @@ class DddController extends AbstractController
         return $this->redirectToRoute('architectural_styles', [], 301);
     }
 
-    #[Route('/zdroje', name: 'resources')]
+    #[Route(['cs' => '/zdroje', 'en' => '/en/resources'], name: 'resources')]
     public function resources(): Response
     {
-        return $this->render('ddd/resources.html.twig', [
-            'title' => 'Zdroje a další četba',
-        ]);
+        return $this->page('ddd/resources.html.twig', ['Zdroje a další četba', 'Resources and Further Reading']);
     }
 
-    #[Route('/security-policy', name: 'security_policy')]
+    #[Route(['cs' => '/security-policy', 'en' => '/en/security-policy'], name: 'security_policy')]
     public function securityPolicy(): Response
     {
-        return $this->render('ddd/security_policy.html.twig', [
-            'title' => 'Bezpečnostní zásady',
-        ]);
+        return $this->page('ddd/security_policy.html.twig', ['Bezpečnostní zásady', 'Security Policy']);
     }
 
-    #[Route('/glosar', name: 'glossary')]
+    #[Route(['cs' => '/glosar', 'en' => '/en/glossary'], name: 'glossary')]
     public function glossary(): Response
     {
-        return $this->render('ddd/glossary.html.twig', [
-            'title' => 'Glosář DDD terminologie',
-        ]);
+        return $this->page('ddd/glossary.html.twig', ['Glosář DDD terminologie', 'DDD Glossary']);
     }
 
     #[Route(['cs' => '/o-autorovi', 'en' => '/en/about'], name: 'about')]
@@ -135,12 +129,10 @@ class DddController extends AbstractController
         return $this->page('ddd/about.html.twig', ['O autorovi', 'About the Author']);
     }
 
-    #[Route('/cheat-sheet', name: 'cheat_sheet')]
+    #[Route(['cs' => '/cheat-sheet', 'en' => '/en/cheat-sheet'], name: 'cheat_sheet')]
     public function cheatSheet(): Response
     {
-        return $this->render('ddd/cheat_sheet.html.twig', [
-            'title' => 'DDD Cheat Sheet',
-        ]);
+        return $this->page('ddd/cheat_sheet.html.twig', ['DDD Cheat Sheet', 'DDD Cheat Sheet']);
     }
 
     private function locale(): string

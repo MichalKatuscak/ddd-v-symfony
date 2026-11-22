@@ -1,0 +1,64 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+class Entity {
+  +identity
+  +mutableState
+  +equals(other) bool
+}
+
+class ValueObject {
+  +immutableState
+  +noIdentity
+  +equals(other) bool
+}
+
+class AggregateRoot {
+  +Entity
+  +rootOfConsistencyBoundary
+  +transactionalConsistency
+}
+
+interface Repository {
+  +find(id)
+  +save(aggregate)
+  +remove(aggregate)
+}
+
+class DomainService {
+  +businessLogic()
+  +stateless
+  +operatesOnMultipleEntities()
+}
+
+class Factory {
+  +createComplexObjects()
+  +encapsulatesCreationLogic()
+}
+
+class DomainEvent {
+  +name
+  +timestamp
+  +data
+  +notification
+}
+
+class BoundedContext {
+  +autonomousDomain
+  +explicitBoundaries
+  +ubiquitousLanguage
+}
+
+AggregateRoot --|> Entity: is a
+AggregateRoot o-- Entity: contains
+AggregateRoot o-- ValueObject: contains
+Repository ..> AggregateRoot: works with
+Factory ..> AggregateRoot: creates
+DomainService ..> Entity: uses
+DomainService ..> ValueObject: uses
+AggregateRoot ..> DomainEvent: publishes
+BoundedContext o-- AggregateRoot: contains
+BoundedContext o-- Repository: contains
+BoundedContext o-- DomainService: contains
+
+@enduml

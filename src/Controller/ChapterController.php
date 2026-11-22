@@ -34,7 +34,7 @@ final class ChapterController extends AbstractController
         $mtime = is_file($path) ? (int) filemtime($path) : 0;
         $key   = 'chapter_' . $locale . '_' . md5($_file) . '_' . $mtime;
         if ($locale !== Locale::DEFAULT) {
-            $key .= '_' . $this->routes->fingerprint();
+            $key .= '_' . $this->routes->fingerprint() . '_' . $this->diagramFingerprint($locale);
         }
 
         $chapter = $this->cache->get($key, function (ItemInterface $item) use ($path, $locale): ParsedChapter {
@@ -48,5 +48,15 @@ final class ChapterController extends AbstractController
         return $this->render('chapter.html.twig', [
             'chapter' => $chapter,
         ]);
+    }
+
+    /** Otisk jazykových variant diagramů – nové `-en.svg` obnoví cache kapitol. */
+    private function diagramFingerprint(string $locale): string
+    {
+        $dir   = $this->getParameter('kernel.project_dir') . '/public/images/diagrams';
+        $files = glob($dir . '/*/*-' . $locale . '.svg') ?: [];
+        $files = [...$files, ...(glob($dir . '/*/*/*-' . $locale . '.svg') ?: [])];
+
+        return md5(implode('|', array_map(static fn(string $f): string => $f . ':' . filemtime($f), $files)));
     }
 }

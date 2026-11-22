@@ -1,0 +1,48 @@
+@startuml read_replica_routing-en
+!include ../theme.iuml
+
+title CQRS with a read replica: query routing and replication lag
+
+actor "User" as u
+participant "Controller" as ctrl
+participant "Command Handler\n(Write)" as wh
+participant "Query Handler\n(Read)" as qh
+database "Primary DB\n(write model)" as primary
+database "Read Replica\n(read model)" as replica
+
+note over primary, replica
+  Streaming replication: lag 10–100 ms
+  under normal conditions.
+end note
+
+== Write path: the command goes to the primary ==
+
+u -> ctrl : POST /orders
+ctrl -> wh : PlaceOrder command
+wh -> primary : INSERT INTO orders…
+wh -> primary : INSERT INTO outbox…
+primary --> wh : OK
+
+primary --> replica : streaming replication\n(async, ~50 ms lag)
+
+ctrl --> u : 201 Created\n{ orderId }
+
+== Read path: the query goes to the replica ==
+
+u -> ctrl : GET /orders/$id
+ctrl -> qh : GetOrder query
+qh -> replica : SELECT * FROM orders_view\nWHERE id = $id
+replica --> qh : data
+qh --> ctrl : view model
+ctrl --> u : 200 OK
+
+== The read-your-writes problem ==
+
+note over u, replica
+  If the user sends a GET right after the POST,
+  the replica does not have the new data yet → 404.
+  Fix: routing by a freshness flag,
+  or a synchronous read from the primary for “read your writes”.
+end note
+
+@enduml
