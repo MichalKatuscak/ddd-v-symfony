@@ -1191,7 +1191,7 @@ Without enforcement in CI, a modular organization does not last. A few sprints u
 Documentation: [github.com/phparkitect/arkitect](https://github.com/phparkitect/arkitect); alternative: [deptrac/deptrac](https://github.com/deptrac/deptrac).
 :::
 
-Related: [Horizontal vs. vertical division](/architektonicke-styly#vertical-slice), [Bounded Context and Context Mapping](/context-mapping), [Implementation in Symfony 8](/implementace-v-symfony), [Outbox Pattern](/outbox-pattern) (communication between modules through events).
+Related: [Vertical Slice Architecture (and horizontal vs. vertical splitting)](/architektonicke-styly#vertical-slice), [Bounded Context and Context Mapping](/context-mapping), [Implementation in Symfony 8](/implementace-v-symfony), [Outbox Pattern](/outbox-pattern) (communication between modules through events).
 
 Citations: Evans, E., *Domain-Driven Design* (2003), chapter 5, *A Model Expressed in Software*, section *Modules*; Vernon, V., *Implementing Domain-Driven Design* (2013), chapter 9, *Modules*; phparkitect documentation, [github.com/phparkitect/arkitect](https://github.com/phparkitect/arkitect).
 

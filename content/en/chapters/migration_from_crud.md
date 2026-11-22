@@ -32,10 +32,10 @@ logic begins to settle in the wrong places.
 
 - **God Services** – Classes like `UserService` or `OrderService` run to hundreds of lines and concentrate all the domain logic. Every new feature lands in the same class, and the risk of regressions grows.
 - **Fat Controllers** – Controllers have stopped being a thin HTTP layer and implement domain rules themselves: validation, calculations, state transitions. A controller should delegate to the domain model, not stand in for it.
-- **Domain logic in repositories** – Doctrine repositories contain complex conditions that express domain rules (e.g., "orders that can be canceled"). Such logic belongs in the domain model, not in the database layer.
+- **Domain logic in repositories** – Doctrine repositories contain complex conditions that express domain rules (e.g., “orders that can be canceled”). Such logic belongs in the domain model, not in the database layer.
 - **Overlapping responsibilities** – It is unclear whether a given rule belongs in the controller, the service, or the repository. The team has no shared understanding of where to look for what.
 - **Poor testability** – Domain logic is fused with the HTTP layer or the database. A unit test of a domain rule requires extensive mocking.
-- Developers and domain experts use different vocabularies: a **communication gap**. The code does not reflect the domain language; terms like "account activation" or "order cancellation" are not visible in class and method names.
+- Developers and domain experts use different vocabularies: a **communication gap**. The code does not reflect the domain language; terms like “account activation” or “order cancellation” are not visible in class and method names.
 :::
 
 ### When DDD adds value and when CRUD is enough
@@ -105,11 +105,11 @@ rewrite the old code because it does not like it.
 
 The Strangler Fig Pattern was named by Martin Fowler
 [[2]](https://martinfowler.com/bliki/StranglerFigApplication.html).
-The pattern replaces an old system piece by piece, without a "big bang" rewrite. The name comes
+The pattern replaces an old system piece by piece, without a “big bang” rewrite. The name comes
 from the tropical fig that grows around a host tree and gradually strangles it.
 
 The original article came out on June 29, 2004, under the title *Strangler Application*. On April 29, 2019,
-Fowler renamed the pattern *Strangler Fig Application*: the shortened "strangler" had come loose from
+Fowler renamed the pattern *Strangler Fig Application*: the shortened “strangler” had come loose from
 the botanical metaphor and started to sound violent. The older name persists to this day in articles and in the names of
 libraries.
 
@@ -166,14 +166,14 @@ src/
 
 ### Advantages over a big bang rewrite
 
-Rewriting a whole system at once (a "big bang rewrite") is among the biggest risks
-in software development. In his article "Things You Should Never Do"
+Rewriting a whole system at once (a “big bang rewrite”) is among the biggest risks
+in software development. In his article “Things You Should Never Do”
 [[3]](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/),
 Joel Spolsky describes how companies lost their competitive edge by completely rewriting working systems.
 With the Strangler Fig Pattern, by contrast:
 
 - The customer keeps getting new features during the migration.
-- The risk goes down: the system is never completely "broken."
+- The risk goes down: the system is never completely “broken.”
 - Rolling back is possible: if the new implementation fails, the old one keeps working.
 - The team learns DDD gradually, on real production code.
 - Refactoring can stop at any time, and the system stays in a consistent, working state.
@@ -205,7 +205,7 @@ The old write stays primary; the new one runs in addition, and its failure must 
 An asynchronous job compares the two sources and logs the differences. Every difference found means a bug
 in the mapping, and it has to be fixed before the switchover.
 
-A note on the term. "Dual-write" here means writing to two data models in a single database
+A note on the term. “Dual-write” here means writing to two data models in a single database
 transaction, that is, an operation that either completes entirely or not at all. The chapter
 [Outbox Pattern](/outbox-pattern) uses the same term for writing to a database and to a broker
 without a shared transaction – that is, for the problem the outbox solves.
@@ -219,7 +219,7 @@ every write flows, dual-write is enough. If there is no such place, the layer be
 
 **2. Backfill.** Only after dual-write is switched on does a one-off script fill the new tables with historical
 data. The reverse order is broken. An UPDATE to a legacy row that the backfill has already processed would be lost before
-dual-write is switched on, because the `WHERE id > checkpoint` checkpoint does not read it a second time. The script must
+dual-write is switched on, because the `WHERE id > checkpoint` condition does not read it a second time. The script must
 be idempotent: running it again must not create duplicates or overwrite a newer record that
 dual-write has written in the meantime. It runs in batches by `id` or `updated_at`, the newer record wins
 on conflict, and it saves a checkpoint of the last processed row, so after a crash it picks up where
@@ -260,8 +260,8 @@ A rollback means flipping the flag back; thanks to dual-write, the old model is 
 That holds only if dual-write continues in the reverse direction after the primary is switched,
 that is, if the new model writes back to the old one. The old write is turned off as the very last step,
 after several weeks of quiet operation. Symfony has no component of its own for feature flags;
-PHP projects use third-party libraries, typically the `flagception/flagception-bundle` bundle
-or the `unleash/client` client.
+PHP projects use third-party libraries, typically `flagception/flagception-bundle`
+or the `unleash/client` SDK.
 
 **The schema changes the same way.** A column or a table is not renamed with a single
 `ALTER TABLE`. Pramod Sadalage and Martin Fowler describe a transition phase for this
@@ -357,8 +357,8 @@ write is turned off, both disappear, and the domain code does not change by a si
 
 It also makes sense to guard the boundary statically: a rule that forbids the
 `App\<BC>\Domain\*` namespace from referencing `App\<BC>\Infrastructure\Legacy\*` catches a leak
-earlier than code review does. The procedure is in the section
-[Architecture tests](/testovani-ddd#architektonicke-testy) of the chapter Testing DDD.
+earlier than code review does. The procedure is described in the
+[Architecture tests](/testovani-ddd#architektonicke-testy) section of the Testing DDD chapter.
 
 ## 18.04 Techniques for safe incremental change {#bezpecne-zmeny}
 
@@ -407,8 +407,8 @@ the target change is made right away and allowed to fail. From the error message
 are derived, the change is thrown away (`git checkout .`), and the leaves of the resulting graph are handled
 first. The graph thus emerges from the reality of the compiler and the tests, not from guesses at a whiteboard.
 
-Noback adds a rule to it: a refactoring must be possible to
-stop at any time, and at that moment the project must be in a better state than at the start
+Noback adds a rule to it: it must be possible to stop a refactoring
+at any time, and at that moment the project must be in a better state than at the start
 [[14]](https://matthiasnoback.nl/2021/02/refactoring-prepare-to-stop/). A migration that
 becomes usable only once it is finished is a big bang spread out over sprints.
 
@@ -424,7 +424,7 @@ In an existing CRUD application, Bounded Contexts can be recognized by their nat
 
 - **Groups of entities and tables** that are tightly connected to each other but loosely coupled to other groups. These are the candidates for one Bounded Context.
 - **God Services** – large service classes are, paradoxically, a good guide. If `OrderService` contains the logic of orders, payments, and delivery, one class is hiding three Bounded Contexts.
-- **The same word with different meanings.** If "customer" means something different in sales than in customer support, that is where the boundary between two Bounded Contexts runs.
+- **The same word with different meanings.** If “customer” means something different in sales than in customer support, that is where the boundary between two Bounded Contexts runs.
 
 ### Event Storming as an analysis tool
 
@@ -954,7 +954,7 @@ final class ForbiddenEmailDomainException extends \DomainException
 
 The `Email` Value Object keeps validation in one place. Every `Email` instance carries a valid
 value, whichever part of the application creates it. That is what the principle
-"Make Illegal States Unrepresentable" rests on.
+“Make Illegal States Unrepresentable” rests on.
 :::
 
 ## 18.07 Step 3: Introducing repositories {#zavedeni-repozitaru}
@@ -1036,7 +1036,7 @@ final class DoctrineUserRepository implements UserRepository
 
 The domain layer depends only on the `UserRepository` interface; the Symfony DI container injects the concrete `DoctrineUserRepository`
 into services. List queries, such as active users for the
-administration, do not belong in the interface. They are served by the read model from [step 4](#cqrs-postupne).
+admin area, do not belong in the interface. They are served by the read model from [step 4](#cqrs-postupne).
 The `email` field is mapped with the `email_vo` custom Doctrine type, which is why `findOneBy` receives the
 Value Object directly. The type handles the conversion to the database value; there is no `email.value` path.
 The same goes for the identifier: `find()` receives a `UserId`, not a primitive. For IDs
@@ -1232,7 +1232,7 @@ the existing behavior, and unit tests of the new domain layer.
 
 ### Characterization tests
 
-The term "characterization tests" comes from Michael Feathers's book *Working Effectively with Legacy
+The term “characterization tests” comes from Michael Feathers's book *Working Effectively with Legacy
 Code*
 [[5]](https://www.oreilly.com/library/view/working-effectively-with/0131177052/).
 A characterization test does not describe how the system *should* behave, but how it *currently behaves*.
@@ -1247,7 +1247,7 @@ comes with an enabling point: the place where the decision is made about which v
 [[16]](https://martinfowler.com/bliki/LegacySeam.html). Introducing seams into an established system
 takes considerable effort. It is an investment, not a by-product of refactoring.
 
-Three recur in Symfony CRUD code:
+Three kinds recur in Symfony CRUD code:
 
 - **Constructor injection instead of `new`.** A line like `$mailer = new SmtpMailer();` inside a method
   has no seam. A dependency passed through the constructor creates one, and the enabling point ends up
@@ -1263,7 +1263,7 @@ Nobody writes full characterization test coverage for a legacy system, and whoev
 never starts. Matthias Noback argues that behavior-preserving structural transformations
 are safe even without tests, as long as they are backed by static analysis and pair programming
 [[17]](https://matthiasnoback.nl/2022/10/refactoring-without-tests-should-be-fine/).
-His reasoning leads to a gradation that Noback does not spell out in this form in the article:
+The following gradation builds on his reasoning; Noback does not lay it out this way in the article:
 
 1. An automated refactoring from the IDE (rename, extract method, move class) goes ahead without a test.
 2. A manual structural change under PHPStan at level 8, with one high-level smoke test.
@@ -1358,8 +1358,8 @@ by the product side, not by the refactoring.
 
 A domain object that knows neither the database nor HTTP is tested without them. The test runs
 in milliseconds, does not depend on its surroundings, and reads like a statement of the domain rule.
-The techniques that cover this layer in depth are covered in the chapter
-[Testing DDD](/testovani-ddd#unit-testy-domeny): in-memory repositories, testing
+The chapter [Testing DDD](/testovani-ddd#unit-testy-domeny) analyzes the techniques that cover this layer
+in depth: InMemory repositories, testing
 domain events, and architecture tests.
 
 :::callout{type="pattern"}
@@ -1454,16 +1454,16 @@ final class UserTest extends TestCase
 
 The list above is technical; the reasons for failure tend to be organizational. Four keep recurring:
 
-- **A migration without a mandate.** The team does it "on the side," nobody in leadership knows about it, and the first deadline
+- **A migration without a mandate.** The team does it “on the side,” nobody in leadership knows about it, and the first deadline
   pressure stops it halfway. Arguing in the language of business value is covered in the section
-  [Business case for DDD refactoring](/ddd-v-praxi-kde-to-boli#e1-management).
+  [The business case for a DDD refactoring](/ddd-v-praxi-kde-to-boli#e1-management).
 - **A team without a domain expert.** The model then copies the database, because no other source of truth
   is available.
 - **No decision about what not to migrate.** Without it, the scope equals the whole legacy system,
   and the end recedes faster than the work progresses.
 - **A migration carried by one person.** If that person leaves, half-finished work remains that
   nobody understands. Bus factor and knowledge silos are covered in the section
-  [Knowledge silos and bus factor](/ddd-v-praxi-kde-to-boli#e3-silos).
+  [Knowledge silos and the bus factor](/ddd-v-praxi-kde-to-boli#e3-silos).
 
 The fifth reason is quieter than the others: a transitional architecture nobody threw away. The routing
 layer and the double writes were meant to live for months. Two years later they are parts of the system, and the migration
@@ -1478,7 +1478,7 @@ can make. Exceptions exist, and the section
 [When not to start a migration and when a rewrite is cheaper](#kdy-nezacinat) describes them: a system without production data, code smaller than the cost
 of introducing seams. A live product with users is not one of them.
 
-*Illustrative scenario.* A team starts a "greenfield rewrite." Half a year later, it finds that the new system
+*Illustrative scenario.* A team starts a “greenfield rewrite.” Half a year later, it finds that the new system
 does not handle the edge cases of the original one, which nobody documented. Meanwhile, the old system
 keeps getting new features, and the new one cannot keep up. The result is either the cancellation of the rewrite or the launch
 of an unfinished system with serious bugs.
@@ -1497,7 +1497,7 @@ asynchronous infrastructure, and the team.
 ## 18.11 Refactoring cookbook – short recipes {#refactoring-kucharka}
 
 Strangler Fig is the strategic view of the whole migration. In day-to-day practice, small situations keep recurring;
-the cookbook summarizes the nine most common ones, each in the format *"symptoms → step 1, 2, 3."*
+the cookbook summarizes the nine most common ones, each in the format *“symptoms → step 1, 2, 3.”*
 The recipes are deliberately short; the referenced chapters carry the more thorough analysis.
 
 ### Recipe 1: An anemic Doctrine entity {#recept-anemic-entita-heading}
@@ -1589,9 +1589,9 @@ a high-value core domain), the procedure is:
 
 :::faq{}
 - question: What signs show that a CRUD application is ready for migration?
-  answer: 'The typical signals are God Services hundreds of lines long and controllers that contain domain rules. Others are domain logic mixed into Doctrine repositories, recurring regressions after small changes, and the growing time it takes to onboard new developers. If the application shows none of these signs and remains a plain mapping of forms onto tables, a migration will not deliver value to match. The more general question of which projects DDD suits is answered in the separate chapter <a href="/kdy-nepouzivat-ddd">When Not to Use DDD</a>. See also the <a href="#kdy-migrovat">When and why to migrate from CRUD to DDD section</a>.'
+  answer: 'The typical signals are God Services hundreds of lines long and controllers that contain domain rules. Others are domain logic mixed into Doctrine repositories, recurring regressions after small changes, and the growing time it takes to onboard new developers. If the application shows none of these signs and remains a plain mapping of forms onto tables, a migration will not pay for itself. The more general question of which projects DDD suits is answered in the separate chapter <a href="/kdy-nepouzivat-ddd">When Not to Use DDD</a>. See also the <a href="#kdy-migrovat">When and why to migrate from CRUD to DDD section</a>.'
 - question: What is the Strangler Fig Pattern?
-  answer: 'Strangler Fig is a migration pattern described by Martin Fowler in which the new architecture gradually "grows around" the old system and replaces it piece by piece. New functionality is built in the DDD style from the start, while the old CRUD part stays in operation and shrinks with every iteration. Both parts exist in parallel and are connected through an Anti-Corruption Layer. A detailed analysis is in the <a href="#strangler-fig">Strangler Fig Pattern – gradual replacement section</a>.'
+  answer: 'Strangler Fig is a migration pattern described by Martin Fowler in which the new architecture gradually “grows around” the old system and replaces it piece by piece. New functionality is built in the DDD style from the start, while the old CRUD part stays in operation and shrinks with every iteration. Both parts exist in parallel and are connected through an Anti-Corruption Layer. A detailed analysis is in the <a href="#strangler-fig">Strangler Fig Pattern – gradual replacement section</a>.'
 - question: How do you start analyzing the existing domain?
   answer: 'You start with Event Storming or a similar collaborative technique with domain experts: the main events, commands, and actors get mapped. The design of Bounded Contexts and the Ubiquitous Language follows from this map. In parallel, you look for implicit model boundaries in the existing code: modules, tables, or functional areas that are loosely connected. The goal of the first iteration is a rough map, not a complete model. The practical procedure is in the <a href="#analyza-domeny">Step 1: Analyzing the existing domain section</a>.'
 - question: How do you extract the domain layer from existing CRUD code?

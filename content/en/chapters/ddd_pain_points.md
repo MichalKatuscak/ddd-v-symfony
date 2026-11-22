@@ -47,7 +47,7 @@ in six places.
 ### A1. Transactions across aggregates and the Doctrine Unit of Work {#a1-transakce}
 
 **Problem:** Vernon's rule of thumb says that one transaction modifies at most one aggregate.
-In practice, though, there are situations where the changes of two aggregates need to be stored atomically. For example, closing a warehouse transfer (state *Transferred*) and at the same time
+In practice, though, there are situations where changes to two aggregates need to be stored atomically. For example, closing a warehouse transfer (state *Transferred*) and at the same time
 confirming the stock reservation that the transfer fulfills. Doctrine shares one `EntityManager`
 (and with it one Unit of Work) across the whole application; a single `flush()` writes
 everything the EM tracks.
@@ -229,7 +229,7 @@ private ?Money $price = null;
 
 :::callout{type="warn"}
 The sample merges two dimensions into one column and so sacrifices queryability: on
-`"12345_CZK"` you cannot run `SUM()`, `ORDER BY`, or an index by amount. For `Money` itself,
+`"12345_CZK"` you cannot run `SUM()` or `ORDER BY` by amount, or build an index on it. For `Money` itself,
 `#[Embedded]` with two columns is therefore the better choice; that is also how
 [Aggregate Design](/navrh-agregatu#symfony-doctrine) maps it. A DBAL custom type always maps a single
 column, and the sample uses `Money` for it only because the reader knows it. Single-column serialization pays off only for values that
@@ -446,7 +446,7 @@ in the wrong order. The four most common pains follow.
 Under the canonical `doctrine_transaction` middleware, `flush()` only writes SQL; the commit
 comes after the handler returns. The event therefore leaves before it is certain that the change
 in the database will stay. When the commit fails, subscribers receive a *phantom event*: Payment
-charges money for an order that does not exist. Without the middleware, the opposite threatens. `flush()`
+charges money for an order that does not exist. Without the middleware, the opposite can happen. `flush()`
 commits on its own, the server crashes before sending, and the event is lost. The payment went through,
 and the warehouse never learns about it.
 
@@ -755,7 +755,7 @@ state).
 
 `RecoverableMessageHandlingException` accepts a `retryDelay` parameter (in milliseconds)
 and thereby overrides the delay from the configured strategy. For a missing dependency, it is a more precise
-tool than a generic exception: you are waiting hundreds of milliseconds, not for an exponential backoff
+tool than a generic exception: you wait on the order of hundreds of milliseconds, not through an exponential backoff
 calculated for an outage of an external service.
 
 The exception, however, also bypasses `max_retries`. According to the Symfony documentation, such a message is retried
@@ -992,8 +992,8 @@ the documentation describes the `empty_data` option as a closure that creates th
 the submitted values to its constructor. So a Command can be filled directly from a form.
 
 The remaining question is where it should come into existence. When the Command is created directly in the form, the shape
-of the application command starts copying the shape of the screen. With a second input channel
-(API, CLI, import), this shows.
+of the application command starts copying the shape of the screen. As soon as a second input channel
+(API, CLI, import) appears, the mismatch shows.
 
 **Solution:** The form fills a plain mutable DTO
 (a form object); the controller then builds the immutable Command from the validated data.
@@ -1153,7 +1153,7 @@ on experience, not on measurement; there is no citable data on abandoning DDD.
 ### E1. The business case for a DDD refactoring {#e1-management}
 
 **Problem:** Management sees the costs of the refactoring (time, risk)
-but not the benefits. “Rewriting it into DDD” sounds like technical purity without business value.
+but not the benefits. “Rewriting it in DDD” sounds like technical purity without business value.
 Developers often cannot translate the benefits into a language the decision-makers understand.
 
 **How to argue:** with metrics.
@@ -1179,7 +1179,7 @@ and a proposed solution follow. Plug in your own numbers; a decision-maker will 
 
 ### E2. Gradual adoption – the Strangler Fig Pattern {#e2-strangler}
 
-**Problem:** Rewriting the whole application into DDD at once usually fails:
+**Problem:** Rewriting the whole application in DDD at once usually fails:
 it takes longer than estimated, the team loses motivation, and the business waits in vain for new features.
 Meanwhile, the original application must keep running. Why a big-bang rewrite ends badly is covered in the
 [warning in the Migrating from CRUD to DDD chapter](/migrace-z-crud#big-bang-warning-heading).
@@ -1219,7 +1219,7 @@ documentation through tests (see [Ubiquitous Language drift](#c4-language)).
 - question: How do you handle the Outbox Pattern for reliable delivery of integration events?
   answer: 'The outbox stores integration events in a local table in the same transaction as the aggregate change. The event is thus not lost in a crash between the commit and publishing, and it does not go out before the transaction has actually gone through. A separate process (the relay) then reads the outbox table and publishes the events to the message bus or an external system. The outbox itself guarantees at-least-once delivery; idempotent consumers make sure that a repeated delivery does not cause duplicate processing. A summary is in the <a href="#b1-outbox">Outbox Pattern – guaranteed delivery of integration events section</a>, the full explanation in the <a href="/outbox-pattern">Outbox Pattern</a> chapter.'
 - question: How do you explain the benefit of DDD to management when the first iteration slows things down?
-  answer: 'The recommended approach is to admit the short-term cost and to base the benefit on a concrete business pain, such as how many weeks it takes to add a new payment method. The metrics (change lead time, change fail rate, regression rate, onboarding time) are measured before and after the refactoring as a shared language with the business, not as a promise that DDD will improve them. Starting with a pilot Bounded Context works well. When the first results arrive depends on the size of the context and the experience of the team; it is a matter of months rather than weeks, and promising a specific number in advance does not pay off. Without sponsorship at the management level, an investment in DDD usually does not get approved. The communication strategy is analyzed in the <a href="#e1-management">The business case for a DDD refactoring section</a>.'
+  answer: 'The recommended approach is to admit the short-term cost and to base the benefit on a concrete business pain, such as how many weeks it takes to add a new payment method. The metrics (change lead time, change fail rate, regression rate, onboarding time) are measured before and after the refactoring as a shared language with the business, not as a promise that DDD will improve them. Starting with a pilot Bounded Context works well. When the first results arrive depends on the size of the context and the experience of the team; it is a matter of months rather than weeks, and promising a specific number in advance does not pay off. Without sponsorship at the management level, an investment in DDD usually does not get approved. The communication strategy is analyzed in the section <a href="#e1-management">The business case for a DDD refactoring</a>.'
 - question: How do you keep Ubiquitous Language from drifting over time?
   answer: 'Ubiquitous Language erodes when the code and the speech of domain experts start to diverge: the code has “Invoice” while the customer says “faktura,” the Czech word for invoice. Prevention requires regular reviews of the code against the vocabulary, an ADR whenever it changes, and a glossary in the repository as a living document. Drift shows as soon as a new feature introduces a term the domain expert does not know. At that point, either the code backs off or the language is adjusted together. A detailed analysis is in the <a href="#c4-language">Ubiquitous Language drift section</a>.'
 - question: How do you survive the parallel existence of the old CRUD part and the new DDD layer?

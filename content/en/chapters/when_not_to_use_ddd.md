@@ -279,7 +279,7 @@ curve and a higher entry overhead.
 
 In *Domain-Driven Design Distilled*, Vernon turns this into a choice of where to direct effort: no
 organization can excel at everything, so it has to choose carefully what it wants to excel at.
-Where that choice does not fall on your project, a full tactical design does not pay off in it.
+If your project is not where that choice falls, a full tactical design does not pay off there.
 
 :::callout{type="note"}
 **Recommended alternatives:**
@@ -294,8 +294,8 @@ DDD requires the team to understand concepts such as
 [aggregates, Bounded Contexts, domain events, and repositories](/zakladni-koncepty).
 Misunderstood DDD is worse than no DDD: it produces pseudo-DDD code
 that carries added complexity without the architectural benefits. What such code
-looks like in detail is shown in the anti-pattern catalog, under
-[the anemic domain model](/anti-vzory#anemicky-domenovy-model).
+looks like in detail is shown in the anti-pattern catalog, in
+[Anti-pattern: anemic domain model](/anti-vzory#anemicky-domenovy-model).
 
 “We'll learn as we go” on a production project with a deadline is a recipe for technical debt
 that will hurt for years.
@@ -366,7 +366,7 @@ final class Order extends AggregateRoot
 **Recommended alternatives:**
 
 - A conventional architecture the team knows well – understandable code always beats a “correct” architecture that nobody understands.
-- DDD can tolerate an experiment on a side project or in a bounded part of the system, from which the experience spreads gradually. Evans has a name for this, the **Bubble Context**: a small context separated by an Anti-Corruption Layer that does not require a large commitment to DDD (*Getting Started with DDD When Surrounded by Legacy Systems*, 2013).
+- DDD can be tried out as an experiment on a side project or in a bounded part of the system, from which the experience spreads gradually. Evans has a name for this, the **Bubble Context**: a small context separated by an Anti-Corruption Layer that does not require a large commitment to DDD (*Getting Started with DDD When Surrounded by Legacy Systems*, 2013).
 - Vernon's *Domain-Driven Design Distilled* has proven itself as a stepping stone – the most concise introduction to DDD concepts.
 :::
 
@@ -509,7 +509,7 @@ at the level of an entire project pays off when **all** of them hold:
 | The team understands DDD or has time to learn | Badly implemented DDD is worse than no DDD | The team has been through training, has at least one DDD project behind it, or has 2–3 months to ramp up |
 | Multiple Bounded Contexts or microservices | DDD provides natural boundaries for decomposing the system | E-commerce with separate contexts: catalog, orders, payments, logistics |
 
-One condition failing does not mean an automatic “no.” Full DDD then simply does not belong
+One condition failing does not mean an automatic “no.” Full DDD then does not belong
 in the whole system, and the decision moves to individual contexts according to their
 [subdomain type](#hybrid-subdomain). Where most of the five conditions do not hold,
 a simpler architecture is both the cheaper and the more honest choice.
@@ -530,7 +530,7 @@ If you are introducing DDD gradually into an existing project, start with [Migra
 - question: Does DDD make sense in a startup where the domain changes quickly?
   answer: 'Mostly not, as long as the startup is looking for product-market fit. DDD invests in precise modeling of the domain. When the domain gets overhauled every sprint, that investment is written off before it delivers any value. The more pragmatic path is to start with a simple architecture and introduce DDD selectively once the core of the product stabilizes and more use cases start sharing the same domain rules. The situation is analyzed in the <a href="#startup">Startup – the domain changes every sprint section</a>.'
 - question: What if the team has no experience with DDD?
-  answer: 'Without DDD experience, a team typically produces an anemic model: the tactical patterns (aggregates, repositories, events) are used as empty wrappers around CRUD logic, while strategic design is missing. The result is a complicated architecture without real benefits. If there is no time to learn, it is better to start with a clean, well-structured CRUD architecture and add DDD elements gradually, as domain complexity grows. A detailed analysis is in the <a href="#no-knowledge">The team does not know DDD and there is no time to learn section</a>.'
+  answer: 'Without DDD experience, a team typically produces an anemic model: the tactical patterns (aggregates, repositories, events) are used as empty wrappers around CRUD logic, while strategic design is missing. The result is a complicated architecture without real benefits. If there is no time to learn, it is better to start with a clean, well-structured CRUD architecture and add DDD elements gradually, as domain complexity grows. A detailed analysis is in the <a href="#no-knowledge">section on a team that does not know DDD and has no time to learn</a>.'
 - question: When does DDD make sense?
   answer: 'DDD pays off where several conditions come together. They include complex domain logic with many invariants, a long project horizon (years, not months), access to domain experts, and a team with enough experience or time to learn. Typical domains where DDD wins in the long run are core banking, insurance, healthcare, logistics, and regulated industries with rich rules. The decision should rest on the specific nature of the project and the team, not on the popularity of DDD. The decision criteria and domains are in the <a href="#when-ddd-fits">When DDD does make sense section</a>.'
 :::

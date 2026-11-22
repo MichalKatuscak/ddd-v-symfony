@@ -35,7 +35,7 @@ aggregates, and domain events.
 :::callout{type="note"}
 ### Why DDD is easy to test
 
-Domain classes (entities, value objects, aggregates) are plain PHP objects with no dependency on the framework. They need neither the Symfony container, Doctrine, nor the HTTP stack. They receive dependencies exclusively through the constructor (constructor injection), never from static global objects, so a test can swap them for test doubles. The logic sits in domain objects, not scattered across controllers and templates, and the tests therefore cover the behavior that matters. Value objects and aggregates also guard their invariants already in the constructor or in factory methods, so both the valid and the invalid state can be tested.
+Domain classes (entities, value objects, aggregates) are plain PHP objects with no dependency on the framework. They need no Symfony container, no Doctrine, and no HTTP stack. They receive dependencies exclusively through the constructor (constructor injection), never from static global objects, so a test can swap them for test doubles. The logic sits in domain objects, not scattered across controllers and templates, and the tests therefore cover the behavior that matters. Value objects and aggregates also guard their invariants right in the constructor or in factory methods, so both the valid and the invalid state can be tested.
 :::
 
 ### Test pyramid for DDD
@@ -64,7 +64,7 @@ splits a test suite into three layers. They differ in speed, in the degree of is
 ### The ratio of layers is not a constant
 
 The pyramid says there should be fewer slow tests than fast ones. It does not say in what ratio. Fowler therefore
-sets an opposite against it, the **ice-cream cone**: a suite dominated by slow tests through the UI. It falls apart for three
+contrasts it with the **ice-cream cone**: a suite dominated by slow tests through the UI. It falls apart for three
 reasons: the build takes a long time, a small change to the system breaks many tests at once, and running headless in a pipeline
 is problematic [[2]](https://martinfowler.com/bliki/TestPyramid.html). Ham Vocke keeps the shape of the pyramid,
 but the names of Cohn's layers do not matter to him. He insists on two things: tests should have different
@@ -73,13 +73,13 @@ a single integration point and replaces the rest with test doubles [[3]](https:/
 
 For a DDD project, this yields a rule of thumb: the center of gravity of the suite follows the thickness of the domain logic. A Bounded Context
 with a rich model can carry a wide base of unit tests. A context that only translates HTTP requests
-into database queries has no such base, and its guarantee rests on integration tests. Kent C. Dodds builds on the same
+into database queries has no such base, and integration tests carry its safety net. Kent C. Dodds builds on the same
 reasoning with the **Testing Trophy** alternative, which puts the largest investment into the integration layer
 [[4]](https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications). It is formulated
 for JavaScript, but the question of how much logic is actually tested in isolation applies to PHP too.
 
 :::callout{type="note"}
-### Testing strategy – what to test on each layer
+### Testing strategy – what to test at each layer
 
 - **Domain layer:** Validation logic of value objects, entity invariants, transactional consistency of aggregates, emitting domain events, domain exceptions.
 - **Application layer:** Command handlers and query handlers with fake (InMemory) repositories; the test verifies the repository state and the dispatched events after the use case runs. Translating a unique constraint into a domain exception belongs in an integration test against the database.
@@ -191,7 +191,7 @@ final class EmailTest extends TestCase
 Named keys in the data provider show up in the PHPUnit output, so a failing case is visible
 without reading the test: `EmailTest::testThrowsExceptionForInvalidInput@missing domain with data ('jan@')`.
 For one or two inputs, the `#[TestWith([''])]` attribute directly above the method is enough; a separate
-provider pays off from three cases up.
+provider pays off from three cases upward.
 
 ### Testing entities
 
@@ -651,7 +651,7 @@ to refactoring.
 - A mock guards an implementation detail (which methods get called); a fake guards behavior (what happens to the data).
 :::
 
-Behind this recommendation stands Fowler's distinction between two ways of verification. *State verification* checks
+Behind this recommendation stands Fowler's distinction between two styles of verification. *State verification* checks
 the state of the system after an action; *behavior verification* checks that the expected calls to collaborators took place.
 Of the five types of doubles, only the mock insists on behavior verification – the others usually make do with checking state.
 A fake repository belongs to the style Fowler calls
@@ -675,7 +675,7 @@ use App\UserManagement\Domain\Repository\UserRepository;
 
 /**
  * InMemory implementation of UserRepository for tests that run without a database.
- * Simulates the behavior of the Doctrine repository without needing a database.
+ * Simulates the behavior of the Doctrine repository in memory.
  */
 final class InMemoryUserRepository implements UserRepository
 {
@@ -867,7 +867,7 @@ and a `build()` method that assembles the target object from them. Optionally, i
 so that the test makes it obvious at first sight what is being built; the authors show it on an `OrderBuilder`
 with an `anOrder()` method. They sum up the benefit in three points: the builder wraps the syntactic noise around creating
 objects, keeps the default case simple and special cases only slightly more complex, and shields tests from changes
-to the object's structure – after adding a parameter, a single place changes. The example below shows the builder on the `Order` aggregate, which is where the authors demonstrate it.
+to the object's structure – after adding a parameter, a single place changes.
 
 :::callout{type="pattern"}
 ### Example: a Test Data Builder for the Order aggregate
@@ -978,7 +978,7 @@ An older related pattern is the **Object Mother** (Peter Schuh, Stephanie Punke,
 Object Creation In XP*, XP Universe, 2001): a named factory method returns a ready-made fixture,
 for example `OrderMother::confirmedOrder()`. It reads well as long as the variants do not multiply. Fowler criticizes it
 for two things [[9]](https://martinfowler.com/bliki/ObjectMother.html): many tests bind to the exact data
-of a single fixture, and after the classes change, all mothers have to be migrated at once. The builder dissolves this pressure
+of a single fixture, and after the classes change, all mothers have to be migrated at once. The builder relieves this pressure
 by letting the caller compose the variant.
 
 In Symfony, fixtures that are meant to end up in the database are handled by `zenstruck/foundry`
@@ -993,7 +993,7 @@ queries, and transactions really do what their interface promises. The default c
 database engine as in production, running in a container. SQLite in-memory is faster, but it differs
 in its type system, in the behavior of unique constraints, and in transaction semantics – precisely in what
 an integration test is supposed to verify. It remains a deliberate shortcut for fast feedback during local development,
-not the configuration CI stands on.
+not the configuration CI relies on.
 
 The Doctrine and the InMemory implementations fulfill the same interface contract: `findById(UserId $id): ?User`
 returns `null` when nothing is found, the same as the InMemory variant from the [section on test doubles](#test-doubles).
@@ -1005,7 +1005,7 @@ where absence is not an error, for example `findByEmail()` during registration.
 :::callout{type="note"}
 ### KernelTestCase vs. WebTestCase
 
-- **KernelTestCase** – Boots the Symfony kernel without the HTTP layer. It fits for testing
+- **KernelTestCase** – Boots the Symfony kernel without the HTTP layer. It suits testing
   Doctrine repositories, services from the DI container, and other infrastructure components. Faster than WebTestCase.
 - **WebTestCase** – Boots the kernel and a simulated HTTP client. Suitable for functional tests
   of controllers and API endpoints. Slower, but it tests the whole stack.
@@ -1580,7 +1580,7 @@ use Deptrac\Deptrac\Contract\Config\Ruleset;
 return static function (DeptracConfig $config): void {
     // The baseline is loaded only if it exists. An unconditional call would also break
     // the very command that creates the baseline in the first place – and the reader
-    // would get stuck on the very first run.
+    // would get stuck on the first run.
     if (file_exists(__DIR__ . '/deptrac.baseline.yaml')) {
         $config->baseline('deptrac.baseline.yaml');
     }
@@ -1663,13 +1663,13 @@ vendor/bin/deptrac analyse --formatter=baseline
 ### phparkitect as an alternative
 
 Dependency rules can also be enforced by **phparkitect** (phparkitect/phparkitect)
-[[16]](https://github.com/phparkitect/arkitect). It works on a different level than Deptrac: instead of layers,
+[[16]](https://github.com/phparkitect/arkitect). It works at a different level than Deptrac: instead of layers,
 it describes rules over individual classes, their namespaces, and names, and writes them to a
 `phparkitect.php` file. The tool has its own CLI, does not run through PHPUnit, and in CI runs as a separate
 step next to the test suite. Installation and an overview of the rules are in the
 [Supporting Tactical Patterns](/mene-zname-vzory#mod-phparkitect) chapter; the full configuration for a modular monolith
 is shown in the [DDD and Microservices](/ddd-a-microservices#phparkitect-rules-heading) chapter.
-Here, hooking it into the pipeline is enough:
+This section only covers hooking it into the pipeline:
 
 :::callout{type="pattern"}
 ### Example: running phparkitect in CI
@@ -1755,7 +1755,7 @@ a call) and runs the tests. A mutation that nobody caught points to a line that 
 no assertion. The share of caught mutations is the mutation score.
 
 In PHP, mutations are generated by Infection [[18]](https://infection.github.io/). It pays off most over the domain
-layer: the logic there is dense, the tests are fast, and the mutations have something to break. Over infrastructure, a run takes
+layer: the logic there is dense, the tests are fast, and the mutations have something to break. On infrastructure, a run takes
 a long time and the findings tend to be technical.
 
 :::callout{type="pattern"}
@@ -1835,8 +1835,8 @@ from the [section on integration tests](#integracni-testy) is registered in the 
 
 The entry in `<extensions>` alone is not enough. The `dama/doctrine-test-bundle` recipe lives in the contrib
 repository, so Flex does not run it without confirmation (or without `extra.symfony.allow-contrib`)
-and does not register the bundle. The extension then starts, but it **rolls nothing back**. You can tell
-by the tests passing once and failing on the second run on the data from the first one.
+and does not register the bundle. The extension then starts, but it **rolls nothing back**. The symptom:
+the tests pass once and then fail on the second run, on data left over from the first.
 The bundle therefore belongs in `config/bundles.php`:
 
 :::code{language="php" filename="config/bundles.php"}

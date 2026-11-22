@@ -60,7 +60,7 @@ The table summarizes how a Bounded Context and a microservice differ and at what
 
 ## 19.02 When 1 BC = 1 service (target state) {#bc-jedna-service}
 
-The community presents a 1:1 mapping between a Bounded Context and a microservice as the default goal. It is not an automatic rule, though: it applies only where the team meets specific organizational and technical prerequisites. In *Building Microservices, 2nd ed.*, Sam Newman sums them up under the terms “information hiding” and “independent deployability”. A service makes sense when it can be changed, deployed, and scaled independently of the rest of the system. He explains the concept of *information hiding*, taken from David Parnas, as early as chapter 1: hide as much as possible inside a component and expose as little as possible to the outside. He applies it to finding boundaries in chapter 2.
+The community presents a 1:1 mapping between a Bounded Context and a microservice as the default goal. It is not an automatic rule, though: it applies only where the team meets specific organizational and technical prerequisites. In *Building Microservices, 2nd ed.*, Sam Newman sums them up under the terms “information hiding” and “independent deployability.” A service makes sense when it can be changed, deployed, and scaled independently of the rest of the system. He explains the concept of *information hiding*, taken from David Parnas, as early as chapter 1: hide as much as possible inside a component and expose as little as possible to the outside. He applies it to finding boundaries in chapter 2.
 
 ### When to split a BC into its own service {#kdy-rozdelit-heading}
 
@@ -82,9 +82,9 @@ Illustrative scenario: a mid-sized e-commerce platform with 30 engineers in four
 - **Payment** – payment gateway integration, authorization, capture, recurring payments, refunds from the technical perspective. PCI DSS scope, audit trail. A team of 6.
 - **Shipping** – carrier integration, tracking, delivery windows. Eventual consistency with Ordering, a long write cycle (hours or even days). A team of 7.
 
-Each of these contexts has its own team, its own DB schema, its own release cycle, and measurably different scaling needs. In this organizational reality, the decision to have four Symfony applications (catalog-svc, ordering-svc, payment-svc, shipping-svc) is defensible, provided someone can also carry their operations. All thirty engineers sit in stream-aligned teams, so the platform has to come from managed services or from a small platform team formed out of them (see the [operational rule](#ops-pravidlo-heading)). They communicate asynchronously through the [Outbox](/outbox-pattern) and a [saga](/sagy-a-process-managery) of the “Place Order” kind.
+Each of these contexts has its own team, its own DB schema, its own release cycle, and measurably different scaling needs. In this organizational reality, the decision to have four Symfony applications (catalog-svc, ordering-svc, payment-svc, shipping-svc) is defensible, provided someone can also handle running them. All thirty engineers sit in stream-aligned teams, so the platform has to come from managed services or from a small platform team formed out of them (see the [operational rule](#ops-pravidlo-heading)). They communicate asynchronously through the [Outbox](/outbox-pattern) and a [saga](/sagy-a-process-managery) of the “Place Order” kind.
 
-The key word is **defensible**, not “correct”. Microservices are a decision with trade-offs: higher operational complexity, the need for distributed tracing, and eventual consistency everywhere an ACID transaction used to be enough. The following sections examine the trade-offs.
+The key word is **defensible**, not “correct.” Microservices are a decision with trade-offs: higher operational complexity, the need for distributed tracing, and eventual consistency everywhere an ACID transaction used to be enough. The following sections examine the trade-offs.
 
 ### How big one service should be {#velikost-service-heading}
 
@@ -104,7 +104,7 @@ With **three or fewer**, stay in the [modular monolith](#modular-monolith). The 
 
 A modular monolith is one deployed unit (one Symfony application, one database, one process) inside which **several Bounded Contexts live as modules** with enforced boundaries. From the outside, it looks like a classic monolith; on the inside, it keeps the discipline that a service boundary would otherwise enforce.
 
-It belongs in a chapter on microservices because, for most teams starting with DDD, it is a reasonable starting point. According to Martin Fowler (*MonolithFirst*, 2015), microservices at the start of a project split the system before its boundaries have settled, and the resulting debt is hard to untangle. In *Building Microservices, 2nd ed.* (ch. 1), Sam Newman calls a monolith a sensible default architecture. For new products and startups whose domain is still being discovered, he considers microservices often a poor choice. Chapter 3, on splitting the monolith, refers back to this conclusion.
+It belongs in a chapter on microservices because, for most teams starting with DDD, it is a reasonable starting point. According to Martin Fowler (*MonolithFirst*, 2015), microservices at the start of a project split the system before its boundaries have settled, and the resulting debt is hard to untangle. In *Building Microservices, 2nd ed.* (ch. 1), Sam Newman calls a monolith a sensible default architecture. For new products and startups whose domain is still being discovered, microservices are, in his view, often a poor choice. Chapter 3, on splitting the monolith, refers back to this conclusion.
 
 It is not a consensus, though. Fowler himself admits in *MonolithFirst* that he does not have enough documented cases for a firm conclusion. Six days later, his site published the opposite view by Stefan Tilkov (*Don't start with a monolith*, 2015). According to Tilkov, splitting an existing monolith is extremely hard: its parts meanwhile build up dependencies through shared libraries, the database, and domain objects. So whoever knows they are aiming for microservices should, in Tilkov's view, start with them right away.
 
@@ -277,7 +277,7 @@ The rule runs in CI as part of the regular quality check:
   run: composer phparkitect
 :::
 
-With these rules, a team can stay in a monolith for months or even years. CI guards dependencies between BCs in code about as firmly as a network boundary would, at an order of magnitude lower operational complexity. phparkitect does not see shared tables, though; data ownership has to be guarded by separate schemas or conventions.
+With these rules, a team can stay in a monolith for months or even years. CI guards dependencies between BCs in code about as firmly as a network boundary would, at an order of magnitude lower operational complexity. Shared tables, though, are invisible to phparkitect; data ownership has to be guarded by separate schemas or conventions.
 
 ### When to leave the modular monolith {#kdy-z-monolithu-heading}
 
@@ -294,7 +294,7 @@ The migration procedure is covered in [section 19.09 (Strangler Fig)](#migrace).
 
 A distributed monolith has the **outer shape of microservices** (N separate services, N deployments, N repositories, N teams) but the **inner coupling of a monolith** (a shared database, synchronous calls everywhere, a coordinated release, a shared library with domain types). The team pays all the costs of microservices without their benefits; there is no more expensive way to run a monolith.
 
-It arises in two ways. **The first way**: the team split the monolith into services before it identified the Bounded Contexts. The boundaries between services are accidental (by technical layer or by CRUD entity), not by domain, so the services have to talk to each other about everything. **The second way**: the team split correctly by BC but did not verify that each service has real autonomy. A shared database “for simplicity”, a shared library with domain types “so the code does not repeat”, a shared deployment pipeline “so the release is atomic”.
+It arises in two ways. **The first way**: the team split the monolith into services before it identified the Bounded Contexts. The boundaries between services are accidental (by technical layer or by CRUD entity), not by domain, so the services have to talk to each other about everything. **The second way**: the team split correctly by BC but did not verify that each service has real autonomy. A shared database “for simplicity,” a shared library with domain types “so the code does not repeat,” a shared deployment pipeline “so the release is atomic.”
 
 :::callout{type="anti"}
 ### 5 symptoms of a distributed monolith {#distributed-monolith-priznaky-heading}
@@ -303,7 +303,7 @@ If two or more of these items apply, you have a distributed monolith:
 
 1. **A database schema shared by several services.** Service A and service B both read from (or even write to) the same tables. A schema change for one breaks the other. On this point, Newman is at his sharpest in the whole book: in his view, sharing databases is one of the worst things you can do for independent deployability. A shared *instance* is not the same as a shared *schema*, though. One database server with separate schemas, each with a single owner, is an acceptable and cheap intermediate step; one schema with two writers is not. The canonical analysis of the anti-pattern, including the fix through an Anti-Corruption Layer, is in [Anti-Patterns and Common Mistakes](/anti-vzory#sdilena-databaze).
 2. **Synchronous HTTP/gRPC calls between services in every request flow.** Handling one user request takes 5–10 nested calls. Latency is the sum of all calls, availability is the product of the availabilities of all called services, and an outage of one brings down the whole chain.
-3. **Coupled deployment.** A change to the API of service A cannot be deployed until you also deploy service B, which consumes that API. “The release is atomic”, “we have a deployment train” – these are euphemisms for a coupled deploy. Sam Newman's point: if a service cannot be deployed on its own, it is not a microservice.
+3. **Coupled deployment.** A change to the API of service A cannot be deployed until you also deploy service B, which consumes that API. “The release is atomic,” “we have a deployment train” – these are euphemisms for a coupled deploy. Sam Newman's point: if a service cannot be deployed on its own, it is not a microservice.
 4. **An end-to-end test requires all services.** A test of one user flow cannot run without all N services running (locally through docker-compose, in CI in a test environment). No service is testable in isolation.
 5. **A shared library with domain types.** There is a `company/domain-shared` package containing classes like `OrderPlaced`, `Money`, and `CustomerId` used by all services. A change in the package forces a simultaneous release of all services. The coupling is as strong as in a monolith; it only hides behind a package version.
 :::
@@ -322,7 +322,7 @@ A detailed analysis of the general anti-patterns that lead to a distributed mono
 
 ### Hybrid topology – a mix of monolith and extracts {#hybridni-topologie-heading}
 
-Real systems rarely fit the pure categories of “monolith” and “microservices”.
+Real systems rarely fit the pure categories of “monolith” and “microservices.”
 The most common is a **hybrid topology**: one modular monolith as the *core*
 plus 1–3 extracted services for contexts that have a clear reason to exist on their own.
 
@@ -347,7 +347,7 @@ A typical scenario:
 └─────────────────┘    └──────────────────┘
 ```
 
-A hybrid is a full-fledged goal, not a transitional state “until we finish migrating to microservices”.
+A hybrid is a full-fledged goal, not a transitional state “until we finish migrating to microservices.”
 Three reasons speak for it in the long run:
 
 - **The contexts in the core are tightly coupled** (Catalog ↔ Ordering ↔ Customer),
@@ -390,7 +390,7 @@ Werner Vogels drew a usable conclusion from the case in the article *Monoliths a
 dinosaurs* (2023): no single solution fits everything, and in his view the architecture
 needs to be revisited with every order-of-magnitude growth. Prime Video itself runs
 both: live sports streaming as a distributed workflow and monitoring as a single
-process. That is something other than “microservices failed”.
+process. That is something other than “microservices failed.”
 
 Symptoms that speak for de-microservicing:
 
@@ -424,7 +424,7 @@ The procedure mirrors the extraction from section 19.09:
 
 The naming matters too: **de-microservicing is a full-fledged architectural choice**, not a failure.
 It responds to a change of circumstances (the team shrank, the load profile evened out,
-operational capacity dropped). Communicate it as “consolidation”, not as “regression”.
+operational capacity dropped). Communicate it as “consolidation,” not as “regression.”
 :::
 
 ### The cost of microservices – what you actually pay for {#naklady-heading}
@@ -1015,7 +1015,7 @@ The behavior of a synchronous call matters more. Node or Go wait for a response 
 
 There are two ways to mitigate this:
 
-- **Concurrent requests through `HttpClient`.** Symfony `HttpClient` streams responses, so three calls can be sent at once and awaited at the same time. Three serial `->getContent()` calls add up latencies needlessly.
+- **Concurrent requests through `HttpClient`.** Symfony `HttpClient` streams responses, so three calls can be sent at once and awaited at the same time. Three serial `->getContent()` calls needlessly add up the latencies.
 - **Worker modes.** FrankenPHP, RoadRunner, or Swoole keep the application in memory between requests. The bootstrap goes away, and the cost of a synchronous call drops. The price is that services with request-bound state must implement `Symfony\Contracts\Service\ResetInterface`; otherwise the state leaks into the next request.
 
 A cheap deployment unit works in the opposite direction: there is nothing to compile, the JVM warm-up goes away, and an image builds in minutes. Technically, extracting a service is easier in PHP than in Java, so the cost lies almost entirely in operations. If anything, that strengthens the chapter's main thesis.
@@ -1086,7 +1086,7 @@ The five most common anti-patterns when combining DDD and microservices, each wi
 
 ### 2. A database shared across services {#antivzor-2-heading}
 
-**Symptom:** service A and service B both read from (or even write to) the same tables. “Simple integration”, “atomicity”, “no time to do it right”.
+**Symptom:** service A and service B both read from (or even write to) the same tables. “Simple integration,” “atomicity,” “no time to do it right.”
 
 **Consequence:** any schema change breaks every service that consumes the table. No service owns the data. Every database refactoring means a coordinated migration of all consumers.
 
@@ -1102,7 +1102,7 @@ The five most common anti-patterns when combining DDD and microservices, each wi
 
 ### 4. One deployment artifact for N services {#antivzor-4-heading}
 
-**Symptom:** the CI/CD pipeline builds all services together. The release schedule is centralized (“we have a deployment train”, “release window on Tuesday”). A change in one service cannot be deployed without the others.
+**Symptom:** the CI/CD pipeline builds all services together. The release schedule is centralized (“we have a deployment train,” “release window on Tuesday”). A change in one service cannot be deployed without the others.
 
 **Consequence:** all services must be compatible at every moment. Gradual rollout, feature toggles, and quick rollback are all impossible. A coupled deploy is the defining sign of a distributed monolith.
 
@@ -1112,9 +1112,9 @@ The five most common anti-patterns when combining DDD and microservices, each wi
 
 **Symptom:** a service of 50 lines of code, with its own deploy and its own DB. The “single responsibility principle” applied to a deployment unit. A hundred services for a product with 30 engineers.
 
-**Consequence:** a hundredfold operational overhead. Every service needs monitoring, alerts, CI/CD, a runtime, a knowledge base, an on-call rotation. A team of 30 people has 0.3 engineers per service. Nobody has deep ownership; everyone “maintains”.
+**Consequence:** a hundredfold operational overhead. Every service needs monitoring, alerts, CI/CD, a runtime, a knowledge base, an on-call rotation. A team of 30 people has 0.3 engineers per service. Nobody has deep ownership; everyone “maintains.”
 
-**Fix:** aggregate closely related services into one, typically by merging them into the BC they belong to. “Microservice” means an *independently deployable unit*, not a “small service”. Size is secondary. In *Building Microservices, 2nd ed.*, Sam Newman bases service boundaries on information hiding, coupling, and cohesion, that is, on the domain, not on technical gymnastics.
+**Fix:** aggregate closely related services into one, typically by merging them into the BC they belong to. “Microservice” means an *independently deployable unit*, not a “small service.” Size is secondary. In *Building Microservices, 2nd ed.*, Sam Newman bases service boundaries on information hiding, coupling, and cohesion, that is, on the domain, not on technical gymnastics.
 
 A more general analysis of anti-patterns in DDD (not only in microservices) is in the [Anti-Patterns and Common Mistakes](/anti-vzory) chapter.
 
@@ -1123,8 +1123,8 @@ A more general analysis of anti-patterns in DDD (not only in microservices) is i
 A Bounded Context is a **logical boundary of the model**, a microservice a **physical boundary of deployment**. The mapping between them is 1:1, 1:N, or N:1, and the “BC = microservice” slogan serves only as a starting hypothesis.
 
 The chapter carries a single decision: where the boundary between processes runs.
-For a team of up to thirty people, a modular monolith guards it most cheaply. phparkitect enforces dependencies between BCs
-in code for a fraction of the operational complexity. A BC deserves a separate service
+For a team of up to thirty people, a modular monolith guards it most cheaply. In code, phparkitect enforces the dependency rules between BCs
+for a fraction of the operational complexity. A BC deserves a separate service
 when it meets at least four conditions from section 19.02: its own stream-aligned team, its own data,
 an independent release cycle, different scaling needs, a different stack, compliance isolation.
 Three or fewer means staying in the monolith.
@@ -1165,9 +1165,9 @@ discovery, and CI/CD per service, the answer to the boundary question is a modul
 
 :::faq{}
 - question: What is the right size for one microservice?
-  answer: 'Size is not the primary criterion; independent deployability is. A microservice is the right size when one stream-aligned team can change, deploy, and run it on its own. That can be 500 lines of code or 50,000. In <em>Building Microservices, 2nd ed.</em>, Sam Newman recommends that size follow from the domain (one Bounded Context or a logical part of one), not from a technical ideal of a “small service”. Details in the <a href="#bc-jedna-service">When 1 BC = 1 service (target state) section</a> and in the <a href="#antivzor-5-heading">nano-services</a> anti-pattern.'
+  answer: 'Size is not the primary criterion; independent deployability is. A microservice is the right size when one stream-aligned team can change, deploy, and run it on its own. That can be 500 lines of code or 50,000. In <em>Building Microservices, 2nd ed.</em>, Sam Newman recommends that size follow from the domain (one Bounded Context or a logical part of one), not from a technical ideal of a “small service.” Details in the <a href="#bc-jedna-service">When 1 BC = 1 service (target state) section</a> and in the <a href="#antivzor-5-heading">nano-services</a> anti-pattern.'
 - question: Can I have 2 Bounded Contexts in one microservice?
-  answer: 'Yes, and it is often the right decision. That is the definition of a <strong>modular monolith</strong> or a small “micro-monolith”. If two BCs share a stream-aligned team and similar scaling needs, running them as two separate services is overhead without benefit. The main condition: the boundary between the BCs <em>inside</em> the service must be enforced by code (typically by phparkitect rules). If the boundaries are bypassed, you have an unstructured monolith, not a modular monolith. Details in the <a href="#modular-monolith">When to choose a modular monolith section</a>.'
+  answer: 'Yes, and it is often the right decision. That is the definition of a <strong>modular monolith</strong> or a small “micro-monolith.” If two BCs share a stream-aligned team and similar scaling needs, running them as two separate services is overhead without benefit. The main condition: the boundary between the BCs <em>inside</em> the service must be enforced by code (typically by phparkitect rules). If the boundaries are bypassed, you have an unstructured monolith, not a modular monolith. Details in the <a href="#modular-monolith">When to choose a modular monolith section</a>.'
 - question: When should you move from a monolith to microservices?
   answer: 'When you have a specific pain that microservices actually solve: typically different scaling needs of one module, different compliance regimes, or organizational separation (different stream-aligned teams with different release cycles). Without a specific pain, the move brings only operational complexity. The procedure always goes through Strangler Fig (gradual extraction of one BC at a time), never a big-bang rewrite. Details in the <a href="#migrace">Gradual migration from monolith to microservices section</a>.'
 - question: What is a BFF (Backend For Frontend), and where does it belong in DDD?

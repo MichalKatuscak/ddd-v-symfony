@@ -1038,6 +1038,713 @@ neopraveno.
 
 Návrh: „Sekce 16.02 (kromě keyset pagingu), 16.03, 16.06 a 16.08…“ a zmínit, že 16.05 a 16.10 se týkají obou stran.
 
+### testing_ddd.md – `#testovani-domain-events`
+
+> Druhý test hlídá pravidlo, které stavově ukládaný agregát nemá jak porušit.
+
+Tvrzení neplatí: i stavově ukládaný agregát, který používá `record()`, může nechat událost v bufferu. Skutečný rozdíl je v tom, že v event sourcingu jsou události samotný stav.
+
+Návrh: „Druhý test hlídá pravidlo, které u event-sourced agregátu váží víc než u stavově ukládaného: neúspěšná operace nesmí nechat v bufferu událost. Události jsou zde samotný stav.“
+V angličtině opraveno.
+
+### testing_ddd.md – `#testovani-asynchronnich-toku`, „Test idempotence handleru“
+
+> po pádu workera dorazí tatáž zpráva podruhé
+
+At-least-once doručení znamená, že zpráva může dorazit znovu, ne že dorazí.
+
+Návrh: „po pádu workera může tatáž zpráva dorazit podruhé“.
+V angličtině opraveno.
+
+### testing_ddd.md – `#funkcni-testy`, komentář v `testReturns422ForInvalidEmail`
+
+> Problem Details (RFC 7807)
+
+RFC 9457 nahradilo RFC 7807.
+
+Návrh: „(RFC 9457, dříve RFC 7807)“.
+V angličtině opraveno (jen komentář).
+
+### testing_ddd.md – `#pokryti-a-best-practices`, callout o pokrytí, aplikační vrstva
+
+> technické větve: logování, mapování výjimek na HTTP kódy
+
+Komentář k Deptracu v téže kapitole říká, že výjimky na HTTP kódy mapují controllery v prezentační vrstvě, ne aplikační vrstva.
+
+Návrh: „technické větve: logování a překlad výjimek“.
+V angličtině opraveno.
+
+### testing_ddd.md – `#pokryti-a-best-practices`, „Konfigurace a spouštění“
+
+> Starší název tedy dál funguje
+
+Není jasné, který soubor je „starší název“.
+
+Návrh: „Starší název `phpunit.xml.dist` tedy dál funguje“.
+V angličtině opraveno.
+
+### testing_ddd.md – `#test-doubles`, docblock `InMemoryUserRepository`
+
+> pro unit a integrační testy
+
+Kapitola sama říká, že integrační testy běží proti skutečné databázi, takže fake do nich nepatří.
+
+Návrh: „pro testy, které běží bez databáze“.
+V angličtině opraveno (jen komentář).
+
+### testing_ddd.md – `#test-doubles`, „Testovací data“
+
+> (motivace opakuje `User::register(...)`, následný builder je ale `OrderBuilder`)
+
+Čtenář se může ptát, proč se problém ukazuje na `User` a řeší na `Order`.
+
+Návrh: doplnit větu „Ukázka builderu níže pracuje s agregátem `Order`, na kterém vzor předvádějí i autoři.“
+V angličtině opraveno (věta doplněna).
+
+### testing_ddd.md – `#pokryti-a-best-practices`, sady v `phpunit.dist.xml`
+
+> `tests/UserManagement/Registration/Command/RegisterUserHandlerTest.php`
+
+Test z 17.04 nespadá do žádné ze čtyř sad. PHPUnit by ho tiše přeskočil, před čímž varuje komentář v témže XML.
+
+Návrh: přidat `<directory>tests/*/*/Command</directory>` do sady Application, nebo test přesunout pod `tests/UserManagement/Application/`.
+Jde o kód, v angličtině beze změny.
+
+### testing_ddd.md – `#testovani-asynchronnich-toku`, FQCN příkazu
+
+> `App\UserManagement\Application\Message\SendWelcomeEmail`
+
+Handler je v `Application\MessageHandler`. Konvence knihy ukládá zprávy command busu do `…\Application\Command\…`.
+
+Návrh: `App\UserManagement\Application\Command\SendWelcomeEmail` a handler vedle něj.
+Jde o kód, v angličtině beze změny.
+
+### testing_ddd.md – `#unit-testy-domeny`, `testImmutabilityViaNewInstance`
+
+> `testImmutabilityViaNewInstance`
+
+Test jen vytvoří dvě různé instance, o neměnnosti tedy nic neprokazuje.
+
+Návrh: přejmenovat na `testDifferentValuesAreDifferentInstances`, nebo ověřit, že zápis do `readonly` vlastnosti vyhodí `\Error`.
+Jde o kód, v angličtině beze změny.
+
+### testing_ddd.md – `#testovani-domain-events`, `OrderEventsTest`
+
+> `$createdEvent`
+
+Proměnná drží událost `OrderPlaced`, jmenuje se ale podle opuštěného `create()`, ne `place()`.
+
+Návrh: `$placedEvent`.
+Jde o kód, v angličtině beze změny.
+
+### testing_ddd.md – `#architektonicke-testy`, phparkitect
+
+> `vendor/bin/phparkitect generate-baseline` a `prune-baseline`
+
+Neověřeno. Baseline se podle překladatele generuje přes `check --generate-baseline` a příkaz `prune-baseline` snad neexistuje.
+
+Návrh: ověřit proti README phparkitectu a případně nahradit `vendor/bin/phparkitect check --generate-baseline`.
+Jde o kód, v angličtině beze změny. Neověřeno.
+
+### testing_ddd.md – `#test-doubles` (drobnost)
+
+> `SilneHeslo123!` a `SilneHeslo123`
+
+Testovací hesla se mísí ve dvou podobách. Testům to nevadí, jen to působí neuklizeně.
+
+Návrh: sjednotit.
+Jde o kód, v angličtině zachováno stejné míchání.
+
+### migration_from_crud.md – `#strangler-struktura-heading` vs. `#command-extraction-heading`
+
+> `UserManagement/Application/Command/RegisterUser.php` vs. `src/UserManagement/Registration/Command/`
+
+Strom ukazuje jedno umístění příkazu, ukázka CQRS druhé. Konvence knihy předepisuje `…\Application\Command\…`.
+
+Návrh: sjednotit strom i ukázku na `UserManagement/Application/Command/` (nebo ve stromu uvést `Registration/Command/`) podle repozitáře ukázek.
+Jde o kód, v angličtině beze změny.
+
+### migration_from_crud.md – `#recept-business-logika-controlleru-heading`, krok 1
+
+> Vytvořte `Command` DTO + `CommandHandler` v Application vrstvě.
+
+Věta vede k příponě `Command`, kterou kniha vyhrazuje konzolovým příkazům.
+
+Návrh: „Vytvořte DTO commandu (např. `CancelOrder`) a jeho handler (`CancelOrderHandler`) v Application vrstvě.“
+V angličtině opraveno (jen próza).
+
+### migration_from_crud.md – `#before-after-heading`, `User::activate()`
+
+> (každý stav jiný než `PendingVerification` vyhodí `UserAlreadyActivatedException`)
+
+Chyba v chování kódu. Zablokovaný účet (`Blocked`) není „již aktivovaný“. Navíc `reconstitute()` se stavem PendingVerification a tokenem `null` skončí voláním `null->equals()`, tedy fatální chybou, přitom legacy translator `verification_token` NULL připouští.
+
+Návrh: rozlišit `Blocked`/`Inactive` vlastní výjimkou a ošetřit `verificationToken === null` (např. `InvalidVerificationTokenException`). Opravit v repozitáři ukázek i v obou jazycích.
+Jde o kód, v angličtině beze změny.
+
+### migration_from_crud.md – `#datova-migrace-strangler-heading`
+
+> nový běží navíc a jeho chyba nesmí shodit požadavek
+
+Možný rozpor s větou „Dual-write zde znamená zápis do dvou datových modelů v jedné databázové transakci“. V jedné transakci selhání nového zápisu stáhne celý požadavek, pokud se neizoluje.
+
+Návrh: doplnit „…chyba nového zápisu se izoluje (např. savepointem), aby nestrhla celou transakci“.
+V angličtině přeloženo tak, jak je.
+
+### migration_from_crud.md – `#cqrs-postupne`, „Začít s Command stranou“
+
+> Čtení může zpočátku zůstat na přímých Doctrine dotazech; optimalizované SQL jako read model je … plnohodnotný trvalý stav, ne provizorium.
+
+„Zpočátku“ naznačuje dočasný stav, druhá polovina věty říká, že je trvalý.
+
+Návrh: „Čtení může zůstat na přímých Doctrine dotazech; optimalizované SQL jako read model…“
+V angličtině přeloženo věrně.
+
+### migration_from_crud.md – `#recept-anemic-entita-heading`, krok 5
+
+> [Domain Services vs. Application Services](/mene-zname-vzory#domain-services) a [Anti-vzor: Anemic Domain Model](/anti-vzory)
+
+Text odkazu nesedí s nadpisem cíle („Domain Services“) a druhý odkaz vede na kapitolu bez kotvy.
+
+Návrh: text odkazu sladit s nadpisem cíle („Domain Services“), u anti-vzoru doplnit kotvu sekce Anemic Domain Model.
+V angličtině opraveno.
+
+### migration_from_crud.md – `#rizika-a-doporuceni`, odrážka o ORM
+
+> [sekce 18.06](#extrakce-domainove-vrstvy) a v Receptu 2 „v [sekci 18.06]“
+
+Odkaz odkazuje číslem sekce, proti pravidlu pojmenovávat odkazy podle nadpisu.
+
+Návrh: „v sekci [Krok 2: Extrakce doménové vrstvy](#extrakce-domainove-vrstvy)“.
+V angličtině opraveno.
+
+### migration_from_crud.md – Recepty 1–4 (též 4 a 7), „Souvisí“ (drobnost)
+
+> 5. Souvisí: …
+
+Křížový odkaz je číslovaný jako krok postupu.
+
+Návrh: „Souvisí:“ psát jako samostatný řádek pod seznamem.
+V angličtině ponecháno beze změny.
+
+### microservices_and_ddd.md – `#kdy-modular-heading` (a `#modular-monolith`)
+
+> H2 „Kdy zvolit modular monolith“ a H3 „Kdy zvolit modulární monolit“
+
+Nadpisy jsou téměř totožné a H2 míchá angličtinu.
+
+Návrh: H2 „Kdy zvolit modulární monolit“, H3 „Indikátory pro modulární monolit“.
+V angličtině opraveno (H3 přejmenován).
+
+### microservices_and_ddd.md – `#kdy-rozdelit-heading`
+
+> Detail v [Team Topologies](/team-topologies) (Skelton & Pais 2019).
+
+Text odkazu jmenuje knihu, odkaz ale vede na kapitolu „Conway's Law a Team Topologies“.
+
+Návrh: „Detail v kapitole [Conway's Law a Team Topologies](/team-topologies) (podle Skeltona a Paise 2019).“
+V angličtině opraveno.
+
+### microservices_and_ddd.md – FAQ 1 a FAQ 2
+
+> Kolik je správná velikost jednoho microservice?
+
+Rod slova „microservice“ je nekonzistentní („Microservice je správně velký“ vs. „v jedné microservice“, v textu ženský „service“) a „Kolik je velikost“ je negramatické.
+
+Návrh: „Jaká je správná velikost jedné microservice?“, „Microservice má správnou velikost, když ji…“.
+V angličtině nelze použít, angličtina rod nemá.
+
+### microservices_and_ddd.md – `#faze-1-heading` vs. `#faze-2-heading`
+
+> Provést…, Reorganizovat… (fáze 1) vs. Postavte…, Zkopírujte… (fáze 2)
+
+Styl kroků se mezi oběma seznamy liší: fáze 1 používá infinitivy, fáze 2 rozkazovací způsob.
+
+Návrh: fázi 1 přepsat do rozkazovacího způsobu („Proveďte…“, „Reorganizujte…“, „Zaveďte…“, „Převeďte…“, „Určete…“).
+V angličtině opraveno (rozkazovací způsob v obou fázích).
+
+### microservices_and_ddd.md – `#summary`
+
+> ne 2PC, které v tomhle stacku není použitelné
+
+„Tomhle“ je hovorové.
+
+Návrh: „v tomto stacku“.
+V angličtině je text neutrální.
+
+### microservices_and_ddd.md – `#proc-distributed-monolith-heading`
+
+> Vnitřní volání monolitu je volání funkce (~µs) … Rozdíl tří řádů
+
+Volání funkce v rámci procesu trvá nanosekundy, ne mikrosekundy, takže skutečný rozdíl proti ~ms je větší než tři řády. Tvrzení rozdíl podhodnocuje.
+
+Návrh: „(~ns až µs) … Rozdíl tří až šesti řádů“.
+V angličtině neopraveno (ponecháno autorovi k rozhodnutí).
+
+### microservices_and_ddd.md – `#symfony-handler-heading`, kód
+
+> `OrderPlacedReceivedHandler`, `UniqueConstraintViolationException`
+
+Možný problém, neověřeno. `UniqueConstraintViolationException` z vnitřního `doctrine_transaction` obvykle zavře EntityManager. Přijatá zpráva navíc běží přes `command.bus` (výchozí sběrnice) s middlewarem `doctrine_transaction`, jehož vnější flush nebo commit může selhat, i když catch duplicitu spolkne.
+
+Návrh: ověřit v repozitáři ukázek; případně zpracovávat příchozí zprávy na busu bez `doctrine_transaction` nebo po zachycení duplikátu resetovat EntityManager.
+Jde o kód, v angličtině beze změny. Neověřeno.
+
+### ddd_pain_points.md – `#b1-outbox`, FAQ „Jak řešit Outbox Pattern…“
+
+> Kombinace s idempotentními konzumenty zajišťuje at-least-once doručení bez duplicit na straně zpracování.
+
+Věta míchá, kdo co zaručuje. At-least-once doručení zajišťuje outbox, duplicitnímu zpracování brání idempotentní konzumenti.
+
+Návrh: „Outbox sám zaručuje doručení at-least-once; idempotentní konzumenti zajistí, že opakované doručení nezpůsobí duplicitní zpracování.“
+V angličtině opraveno.
+
+### ddd_pain_points.md – `#c2-stavy`, blok kódu
+
+> `public function __construct(` u `Order`
+
+Kanonický `Order` (A5 v téže kapitole) má privátní konstruktor a vzniká jen přes `place()`. Veřejný konstruktor je proti konvenci.
+
+Návrh: změnit na `private function __construct(` a v komentáři ponechat poznámku, že továrnu `place()` výřez vynechává.
+Jde o kód, v angličtině beze změny.
+
+### ddd_pain_points.md – `#c3-acl`, `StripePaymentGateway::refund()`
+
+> `/** @throws RefundFailedException */` na portu
+
+Adaptér nechytá výjimky Stripe a nepřekládá je na `RefundFailedException`, takže výjimka Stripe protéká skrz ACL.
+
+Návrh: obalit volání `refunds->create()` do `try/catch (\Stripe\Exception\ApiErrorException $e)` a vyhodit `RefundFailedException`, nebo v textu přiznat, že výřez překlad chyb u refundu vynechává.
+Jde o kód, v angličtině beze změny.
+
+### ddd_pain_points.md – `#d1-form` / `#d2-api-platform`
+
+> `items: array_map(fn($i) => new OrderItemDto(...), $data->items)` (D1) vs. `items: $data->items` (D2)
+
+Stejná varianta `PlaceOrder` dostává `items` ve dvou různých tvarech. D1 navíc používá variantu `PlaceOrder` s `orderId`, kterou zavádí až D2.
+
+Návrh: sjednotit tvar položek (buď `OrderItemDto` v obou, nebo pole s phpdoc `list<array{productId: string, quantity: int}>`) a v D1 odkázat na variantu `PlaceOrder` z D2.
+Jde o kód, v angličtině beze změny.
+
+### ddd_pain_points.md – `#d2-code-heading`
+
+> StateProcessor jako adapter k Application Service
+
+Processor odesílá command na sběrnici, nevolá Application Service. Totéž platí pro „adaptéry k Application Services“.
+
+Návrh: „StateProcessor jako adaptér k aplikační vrstvě“.
+V angličtině opraveno ve větě; text nadpisu je přeložen doslova kvůli shodě s češtinou.
+
+### ddd_pain_points.md – `#a5-identity`
+
+> Mapování identifikátoru v Doctrine. Ukázka mapuje primitivní string; …
+
+První věta je fragment bez slovesa.
+
+Návrh: „Následuje mapování identifikátoru v Doctrine. Ukázka mapuje primitivní string; …“
+V angličtině opraveno.
+
+### ddd_pain_points.md – `#a1-transakce`
+
+> Obhajitelná je jen některá z výjimek, které rozebírá sekce …
+
+Formulace je těžkopádná a čte se jako „právě jedna z výjimek“.
+
+Návrh: „Obhájit lze jen výjimky, které rozebírá sekce …“
+V angličtině opraveno.
+
+### ddd_pain_points.md – `#e1-management`
+
+> metrika „bugů na tisíc řádků“ je u refaktoringu zavádějící sama o sobě
+
+Metrika se objeví odnikud. V tabulce není, čtenář tedy neví, proč se odmítá.
+
+Návrh: „Oblíbená metrika „bugů na tisíc řádků“ chybí v tabulce záměrně: u refaktoringu je zavádějící sama o sobě, mění se jí jmenovatel.“
+V angličtině přeloženo tak, jak je.
+
+### anti_patterns.md – `#anemicky-domenovy-model`
+
+> Fowler sám uznal, že argument čistotou OOP nestačí, a připojil druhý, nákladový
+
+Věta Fowlerovi přisuzuje víc, než řekl. Neříká, že argument OOP nestačí, jen přidává druhý, nákladový.
+
+Návrh: „K argumentu čistotou OOP připojil Fowler druhý, nákladový“.
+V angličtině opraveno.
+
+### anti_patterns.md – `#logika-v-infrastrukture`, odstavec za kódem
+
+> Zde vede hranice, kterou lze přehlédnout, a netvoří ji sběrnice.
+
+Věta je nejasná: není zřejmé, co hranici tvoří, když ne sběrnice.
+
+Návrh: „Právě tady vede hranice, kterou lze snadno přehlédnout. Netvoří ji sběrnice, ale třída události a její kontrakt.“
+V angličtině opraveno částečně: věta je upřesněna, třída a její kontrakt se ale jmenují až v následující větě, stejně jako v češtině.
+
+### anti_patterns.md – `#ubiq-spravne-heading`, komentář v `PolicyHolder`
+
+> // Specifický pojišťovací identifikátor
+
+Věcná chyba u `BirthNumber`: rodné číslo je národní identifikátor osoby, ne pojišťovací.
+
+Návrh: `// Rodné číslo – národní identifikátor osoby`
+V angličtině opraveno (jen komentář).
+
+### anti_patterns.md – `#udalosti-spravne-heading`, komentář v `OrderPlaced`
+
+> Kdy to zapsal systém - údaj patří infrastruktuře, ne doméně.
+
+Komentář odporuje kódu, který `recordedAt` nastavuje v konstruktoru doménové události.
+
+Návrh: „Kdy to zapsal systém – údaj infrastruktury, ve výřezu kvůli stručnosti nastavený zde.“
+V angličtině opraveno (jen komentář).
+
+### anti_patterns.md – `#mutovatelne-udalosti`
+
+> v event sourcingu
+
+Nekonzistentní termín: zbytek knihy píše název vzoru jako Event Sourcing.
+
+Návrh: „v Event Sourcingu“.
+V angličtině opraveno.
+
+### anti_patterns.md – `#ubiq-spravne-heading` a `#ubiq-mapa-heading`
+
+> Pojistné plnění → Claim
+
+Mapování je nepřesné. „Pojistné plnění“ je výplata pojišťovny, kdežto claim je žádost pojištěnce (nárok, hlášení škody).
+
+Návrh: „Nárok na pojistné plnění (hlášení škody) → Claim“.
+V angličtině vykresleno jako „Insurance claim“.
+
+### anti_patterns.md – `#infra-spravne-heading`, kód
+
+> `new UserNotFoundException($command->userId)`
+
+Dvě chyby. „Tenký“ `UserController` leží v namespace `App\UserManagement\Registration\Command` a chybí mu `use` pro `MessageBusInterface` a `ActivateUser`. A výjimka bere syrový string v konstruktoru, zatímco ostatní výjimky knihy mají pojmenované konstruktory typu `::forUser(UserId)`.
+
+Návrh: dát controlleru vlastní blok s `namespace App\UserManagement\Registration\Controller;` a chybějícími importy; použít `UserNotFoundException::withId(new UserId(...))`.
+Jde o kód, v angličtině beze změny.
+
+### anti_patterns.md – `#agregat-spravny-heading`, kód
+
+> `EmptyOrderException::cannotBePlaced()` v `totalAmount()` vs. `::cannotConfirm()` v `confirm()`
+
+Pro tutéž situaci prázdné objednávky existují dva názvy a „cannot be placed“ se k výpočtu součtu nehodí.
+
+Návrh: použít na obou místech jeden pojmenovaný konstruktor, např. `EmptyOrderException::noItems()`.
+Jde o kód, v angličtině beze změny.
+
+### anti_patterns.md – `#sdilena-databaze`, kód anti-vzoru
+
+> `use App\Ordering\Domain\ValueObject\OrderId;`
+
+`DoctrineOrderRepository` importuje `OrderId`, který nepoužívá. Jde o kosmetiku.
+
+Návrh: odstranit tento `use`.
+Jde o kód, v angličtině beze změny.
+
+### when_not_to_use_ddd.md – `#small-team` a `#unclear-domain`
+
+> V bodě 7 experti existují, ale doména samotná je nejasná a nikdo neví, co modelovat.
+
+Sekce si odporují. Bod 7 se jmenuje „experti nejsou k dispozici“ a říká „Doménový expert buď neexistuje, nebo nemá čas spolupracovat“.
+
+Návrh: „V bodě 7 nechybí jen experti: nejasná je doména sama a nikdo neví, co modelovat.“
+V angličtině opraveno.
+
+### when_not_to_use_ddd.md – `#migration-paradox-heading`
+
+> legacy → nech být
+
+Tykání, které kniha zakazuje i v hesle.
+
+Návrh: „legacy → nechat být“.
+V angličtině se netýká (angličtina tykání nerozlišuje, „leave it alone“).
+
+### when_not_to_use_ddd.md – `#when-ddd-fits`
+
+> Tam, kde neplatí ani většina z pěti podmínek
+
+Větu lze číst jako „kde neplatí ani většina“.
+
+Návrh: „Tam, kde většina z pěti podmínek neplatí“.
+V angličtině opraveno („Where most of the five conditions do not hold“).
+
+### when_not_to_use_ddd.md – FAQ 1 (`#crud-admin`)
+
+> například přes EasyAdmin nebo Sonata Admin
+
+FAQ doporučuje alternativu, kterou sekce nezmiňuje. Sekce uvádí EasyAdmin 5, API Platform a Forms + Doctrine, Sonata Admin je jen v FAQ.
+
+Návrh: „například přes EasyAdmin nebo API Platform“, nebo doplnit Sonatu do seznamu.
+V angličtině neopraveno, překlad zůstává věrný.
+
+### when_not_to_use_ddd.md – `#startup` a `#no-knowledge`
+
+> [Bounded Contextů](/zakladni-koncepty) a [agregáty, Bounded Contexty, …](/zakladni-koncepty)
+
+Odkaz na Bounded Context vede na kapitolu o stavebních blocích. Ta sice má sekci `#bounded-contexts`, strategické vysvětlení je ale v `/context-mapping` nebo `/co-je-ddd`.
+
+Návrh: odkaz „Bounded Contextů“ vést na `/zakladni-koncepty#bounded-contexts`.
+V angličtině neopraveno, cesty odkazů zůstávají.
+
+### when_not_to_use_ddd.md – `#crud-compare-heading`, kód
+
+> `private array $domainEvents = []` a `Article::create`
+
+Předimenzovaný příklad `Article` nepoužívá API knihy, tedy `AggregateRoot::record()`. Je to obhajitelné, protože jde o záměrný anti-vzor.
+
+Návrh, jen pokud se konzistence chce: `final class Article extends AggregateRoot` a `$this->record(new ArticleRenamed(...))`.
+Jde o kód, v angličtině beze změny.
+
+### when_not_to_use_ddd.md – `#migration-paradox-heading`
+
+> O obětování architektury rozhoduje tým, který ji napsal.
+
+Neověřeno. Výrok je připsán Fowlerovu článku *Sacrificial Architecture*, překladatel ho z paměti nepotvrdil a článek nezkontroloval.
+
+Návrh: ověřit zdroj; pokud tam věta není, přepsat jako parafrázi bez „rozhoduje“.
+V angličtině přeloženo tak, jak je. Neověřeno.
+
+### practical_examples.md – `#workery` (úvod instalace těsně před ním), odstavec o balíčcích
+
+> `twig-bundle` a `form` potřebují kontrolery, které vracejí HTML.
+
+Závislost je obrácená: kontrolery potřebují balíčky, ne naopak.
+
+Návrh: „Kontrolery, které vracejí HTML, potřebují `twig-bundle` a `form`.“
+V angličtině opraveno.
+
+### practical_examples.md – tentýž odstavec
+
+> každá položka ale odpovídá jedné kapitole
+
+Doslova to neplatí, např. `egulias/email-validator` a `doctrine-messenger` vlastní kapitolu nemají.
+
+Návrh: „každá položka ale má důvod v některé z kapitol“.
+V angličtině opraveno.
+
+### practical_examples.md – `#cart-aggregate`
+
+> Agregát `Cart` hlídá pravidlo: … Obě metody nesoucí invariant…
+
+Věta jmenuje jedno pravidlo, ale pak mluví o „obou metodách“. `checkout()` hlídá i další invarianty.
+
+Návrh: „Agregát `Cart` hlídá mimo jiné pravidlo: …“
+V angličtině opraveno („among other things“).
+
+### practical_examples.md – `#user-mgmt-structure`
+
+> `ValueObject/UserId.php, Email.php, HashedPassword.php`
+
+Řádek `ValueObject/` ve stromu neuvádí `UserName`, který agregát `User` i následující text používají.
+
+Návrh: `ValueObject/UserId.php, UserName.php, Email.php, HashedPassword.php`
+V angličtině opraveno (jde o výpis adresáře, ne PHP, počet řádků zůstal).
+
+### practical_examples.md – FAQ „Lze strukturu z těchto příkladů přímo převzít…“
+
+> chybí jim autentizace, autorizace
+
+Odporuje sekci 23.03, která obsahuje Authentication slice i integraci Security.
+
+Návrh: „chybí jim úplná autentizace a autorizace“.
+V angličtině opraveno („complete authentication and authorization“).
+
+### practical_examples.md – tatáž odpověď ve FAQ
+
+> Doporučená dlouhodobá architektura v kapitole …
+
+Větě chybí sloveso.
+
+Návrh: „Doporučenou dlouhodobou architekturu popisuje kapitola …“
+V angličtině opraveno.
+
+### practical_examples.md – `#add-item-handler`
+
+> `ProductRepository` ve struktuře projektu výše nefiguruje záměrně: v Cart kontextu existuje jen jako rozhraní (port)
+
+Pokud port žije v kontextu Cart, patří do stromu pod `Cart/Domain/Repository/`. Vynechání nevysvětluje to, odkud je implementace.
+
+Návrh: přidat `ProductRepository.php` do stromu vedle `CartRepository.php`, nebo přeformulovat na „implementaci ve struktuře záměrně nemá – dodává ji kontext Catalog“.
+V angličtině neopraveno, věta přeložena tak, jak je.
+
+### case_study.md – `#architecture`, poslední odstavec
+
+> Konkrétní ukázka projekce, která naslouchá událostem ze tří kontextů
+
+`ProjectListProjection` zpracovává události jen ze dvou kontextů, ProjectManagement a TaskManagement.
+
+Návrh: „…která naslouchá událostem ze dvou kontextů (ProjectManagement a TaskManagement)…“
+V angličtině opraveno.
+
+### case_study.md – `#co-neukazuje-heading`
+
+> `save()`, `findById()`, `findByMemberId()`, `all()`
+
+Callout tvrdí, že rozhraní repozitáře lze odvodit z volajícího kódu, žádný ukázaný kód ale `findById()` nevolá. `AssignTaskHandler` volá `$this->taskRepository->get($taskId)`.
+
+Návrh: „`save()`, `get()`, `findByMemberId()`, `all()`“.
+V angličtině opraveno (jen próza).
+
+### case_study.md – `#trade-off-sync-acl-heading`
+
+> Synchronní ACL přes port vs. asynchronní reakce na event
+
+Nadpis i poučení 10 („synchronní ACL přes port“) odporují sekci `#architecture`, která výslovně říká „Hranici … drží port, ne Anti-Corruption Layer“ a že „ACL“ jen pojmenovává cílový stav.
+
+Návrh: nadpis „Synchronní ověření přes port vs. asynchronní reakce na event“, poučení 10 „synchronní ověření přes port“.
+V angličtině opraveno, kotva se nemění.
+
+### case_study.md – FAQ 1
+
+> strategické (context map)
+
+Malé písmeno nesedí s „Context Map“ jinde v knize.
+
+Návrh: „(Context Map)“.
+V angličtině opraveno.
+
+### case_study.md – `#architecture`, adresářový strom
+
+> (chybí `MemberRemoved.php`, `AssigneeNotProjectMemberException.php`, `ProjectNotFoundException.php`)
+
+Strom vynechává soubory, na které kód kapitoly spoléhá: `MemberRemoved.php` v `ProjectManagement/Domain/Event/` a obě výjimky v `TaskManagement/Domain/Exception/`, všechny importované v `Project.php` a `AssignTaskHandler.php`.
+
+Návrh: doplnit tyto tři soubory do stromu.
+Jde o kód, v angličtině beze změny (strom je blok kódu, počet řádků se nemění).
+
+### case_study.md – `#project-model-heading`, za kódem
+
+> `ProjectOwnerCannotBeRemovedException` dědí z `\DomainException`
+
+Strom obsahuje i `SharedKernel/Domain/Exception/DomainException.php` „Základní doménová výjimka“, takže není jasné, která základní třída se myslí.
+
+Návrh: buď „dědí z `App\SharedKernel\Domain\Exception\DomainException`“, nebo základní výjimku ze stromu odstranit.
+Jde o kód, v angličtině beze změny.
+
+### ddd_ai.md – `#ubiquitous-language`
+
+> Fine-tuning navíc dělá levný model levnějším a rychlejším.
+
+Věta nedává smysl a neodpovídá tomu, co uvádí InfoQ. Evans říká, že fine-tuning dělá levný model levnějším a rychlejším než drahý.
+
+Návrh: „Doladěný levný model je navíc levnější a rychlejší než drahý univerzální.“
+V angličtině opraveno.
+
+### ddd_ai.md – `#testovani`
+
+> Kent Beck, autor TDD a Extreme Programming
+
+Beck TDD znovuobjevil a zpopularizoval, není jeho jediným autorem.
+
+Návrh: „Kent Beck, který TDD zpopularizoval a stojí za Extreme Programming“.
+V angličtině opraveno („who popularized TDD and created Extreme Programming“).
+
+### ddd_ai.md – `#testovani`, citát Fowlera
+
+> You've got to treat every slice as a PR from a rather dodgy collaborator…
+
+Neověřeno. Přesné znění se nepodařilo ověřit.
+
+Návrh: zkontrolovat proti podcastu nebo článku; pokud to nejde potvrdit, parafrázovat (Fowler radí brát každý kus vygenerované práce jako PR od velmi produktivního, ale nedůvěryhodného spolupracovníka).
+V angličtině parafrázováno. Neověřeno.
+
+### ddd_ai.md – `#komplexita-vs-crud`
+
+> over-complicating things
+
+V přepisu je „over complicating“ bez pomlčky. K atribuci chybí rok.
+
+Návrh: shodovat se s přepisem a doplnit rok: „– DHH, Lex Fridman Podcast, 2025“.
+V angličtině opraveno obojí.
+
+### ddd_ai.md – `#testovani` a `#zdroje`
+
+> DHH, The New Stack, 2025
+
+Neověřeno. Citát o „competence draining“ je připsán The New Stack, seznam zdrojů ale uvádí jako zdroj přepis Lex Fridman. Stažený přepis tu větu neobsahuje (možná není doslovná, nebo je při střihu vynechána).
+
+Návrh: ověřit proti audiu; případně změnit zdrojový řádek na „Zdroj citátu „crud monkeys“…; výrok „competence draining…“ přináší referát The New Stack“.
+V angličtině neopraveno, ponecháno jako v češtině. Neověřeno.
+
+### ddd_ai.md – `#llm-jako-komponenta` vs. `#zdroje`
+
+> aplikace Domain Navigator
+
+Tělo kapitoly říká, že název Domain Navigator se objevuje až v textu z ledna 2026, položka zdrojů k článku ze srpna 2025 ale píše „aplikace Domain Navigator“.
+
+Návrh: „Evansův vlastní text: aplikace (později pojmenovaná Domain Navigator) a rozlišení…“
+V angličtině opraveno.
+
+### ddd_ai.md – `#zaver`
+
+> Fowler a Beck jsou opatrně optimističtí a volají po nových nástrojích a metrikách.
+
+Kapitola ukazuje po nových metrikách volat jen Fowlera. Beck argumentuje disciplínou přes TDD.
+
+Návrh: „…opatrně optimističtí; Fowler volá po nových nástrojích a metrikách, Beck po disciplíně přes testy.“
+V angličtině opraveno.
+
+### ddd_ai.md – FAQ 1
+
+> Proč AI nástroje generují lepší kód v projektech s Ubiquitous Language?
+
+Otázka bere jako fakt něco, co odpověď sama označuje za nezměřené.
+
+Návrh: „Proč by AI nástroje měly generovat lepší kód v projektech s Ubiquitous Language?“
+V angličtině opraveno („Why would AI tools…“).
+
+### ddd_ai.md – celá kapitola
+
+> Bounded Contexts (nadpis a FAQ) vs. Bounded Contexty (text)
+
+Čeština míchá dvě podoby množného čísla.
+
+Návrh: používat jednu podobu důsledně.
+V angličtině opraveno (všude „Bounded Contexts“).
+
+### ddd_ai.md – úvod
+
+> …má vlastní sekci.
+
+Věta neříká, kterou sekci.
+
+Návrh: „…má vlastní [sekci ai.05](#llm-jako-komponenta).“
+V angličtině opraveno částečně: doplněno číslo „(ai.05)“, odkaz ne, aby se zachoval počet odkazů.
+
+### migration_from_crud.md – `#acl-legacy`
+
+> Postup je v kapitole [Architektonické testy](/testovani-ddd#architektonicke-testy)
+
+Odkaz míří na sekci, text ji ale nazývá kapitolou.
+
+Návrh: „Postup popisuje sekce [Architektonické testy](/testovani-ddd#architektonicke-testy) kapitoly Testování DDD.“
+
+### migration_from_crud.md – `#rizika-a-doporuceni`, „Proč migrace selhávají“
+
+> [Knowledge silos](/ddd-v-praxi-kde-to-boli#e3-silos)
+
+Text odkazu neodpovídá nadpisu cíle „Knowledge silos a bus factor“.
+
+Návrh: „[Knowledge silos a bus factor](/ddd-v-praxi-kde-to-boli#e3-silos)“.
+
+### migration_from_crud.md – `#bezpecne-zmeny` (Parallel Change)
+
+> popisuje ji čtyřfázová migrace dat v sekci [Strangler Fig Pattern](#strangler-fig)
+
+Čtyřfázová migrace dat leží v sekci `#datova-migrace-strangler-heading`, ne v sekci Strangler Fig Pattern.
+
+Návrh: odkaz zacílit na `#datova-migrace-strangler-heading` (změnit v obou jazycích současně).
+
+### microservices_and_ddd.md – `#ops-pravidlo-heading` a `#kdy-modular-heading`
+
+> (orchestrátor, centralizované logging, distributed tracing, …)
+
+Neshoda rodu: „logging“ je mužského rodu a v jednotném čísle. V `#kdy-modular-heading` stejná chyba ve větě „žádné centralizované logging a tracing“.
+
+Návrh: „centralizovaný logging“; v druhém místě „žádný centralizovaný logging ani tracing“.
+
 ## Vyřešené
 
 (zatím nic)

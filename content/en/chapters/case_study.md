@@ -75,8 +75,8 @@ not the implementation.
 
 The event vocabulary brought an important finding before any code existed. The word “user” has
 a different meaning in each context: in **UserManagement** it is an identity with an email and a password,
-in **ProjectManagement** it is an owner or a member, in **TaskManagement** the assigned
-person responsible for the task, and in **CommentManagement** the author of a text. The split
+in **ProjectManagement** it is an owner or a member, in **TaskManagement** the
+assignee, and in **CommentManagement** the author of a text. The split
 into Bounded Contexts grew out of this finding.
 
 ### Step 2: grouping events into subdomains {#discovery-grouping-heading}
@@ -147,7 +147,7 @@ subdomains fit into one context ([Mapping subdomains to Bounded Contexts](/subdo
 In this project, all three criteria pointed the same way. The only opposing signal came from
 step 2: **TaskManagement** and **CommentManagement** are driven by the same team lead, which made them
 candidates for merging. The team kept them separate for the sake of semantic coherence: a “user” is
-the assigned person responsible for the task in one context and the author of a text in the other. The complete map of relationships between the contexts
+the assignee in one context and the author of a text in the other. The complete map of relationships between the contexts
 (Partnership, Customer/Supplier, Open Host Service) is in the [Architecture section](#architecture).
 A deeper theoretical basis for identifying contexts is provided by the chapters
 [What Is Domain-Driven Design](/co-je-ddd) and
@@ -207,7 +207,7 @@ Relationships captured in the Context Map:
   every change; here a single circumstance upholds it: there is only one team. The cost and the alternative are
   in [section 24.07.2](#trade-off-shared-kernel-heading).
 
-Partnership and Customer/Supplier both describe how teams cooperate. Yet a single team develops the study,
+Partnership and Customer/Supplier both describe how teams cooperate. Yet the study is developed by a single team,
 and five contexts are more than one team can carry in the long run according to the
 [cognitive load rule](/team-topologies#cognitive-load-rule).
 The study shows the boundaries of the model, not a team topology. The map says how the contexts will
@@ -1059,7 +1059,7 @@ The order `save()` → `flush()` → `releaseEvents()` → `dispatch()` is delib
 the flush means announcing a change the database may still reject. The commit, however, is controlled by the
 `doctrine_transaction` middleware only after the handler returns, so the dispatch runs inside an open transaction.
 A synchronous listener does not mind; a rollback reverts its writes too. A message on an asynchronous transport,
-however, leaves before the commit succeeds. This gap and the route through a transactional table are discussed in
+however, leaves before the commit succeeds. This gap and the way around it through a transactional table are discussed in
 [DDD Building Blocks](/zakladni-koncepty#aggregate-root-lifecycle) and in the chapter
 [Outbox Pattern](/outbox-pattern).
 
@@ -1287,7 +1287,7 @@ hydration of domain objects. The deeper theoretical basis is in the chapters
 
 The `project_list_view` table holds the shape needed for listing a user's projects. It is not normalized: it contains computed values (`member_count`, `task_count`) and the denormalized field
 `member_ids` as JSON. It is not the source of truth; it can be rebuilt from the primary tables at any time.
-Querying with the `@>` operator and the GIN index both assume a PostgreSQL column of type `jsonb`. `Types::JSON`
+Both the `@>` query and the GIN index assume a PostgreSQL column of type `jsonb`. `Types::JSON`
 creates a `json` column, on which neither `@>` nor a GIN index works; since DBAL 4.3 there is a
 `Types::JSONB` type for this. Older versions (DBAL 3.x to 4.2) only have the option `['jsonb' => true]`, which the same
 version 4.3 deprecated.

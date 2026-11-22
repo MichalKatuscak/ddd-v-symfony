@@ -214,7 +214,7 @@ Diagrams are generated from PlantUML sources and embedded in the text as SVG. Th
 
 ### Internal links {#vnitrni-odkazy}
 
-Internal links between chapters use *paths* (such as `/en/what-is-ddd` or `/en/basic-concepts`), not chapter numbers, so renumbering does not break them. Not every chapter has been translated yet. A link to a chapter without an English version leads to the Czech original and is marked “CZ.” External links to books and articles use the full URL.
+Internal links between chapters use *paths* (such as `/en/what-is-ddd` or `/en/basic-concepts`), not chapter numbers, so renumbering does not break them. A few reference pages (the glossary, cheat sheet, and resources) exist only in Czech for now; links to them lead to the Czech version and are marked “CZ.” External links to books and articles use the full URL.
 
 ### Citations {#citace}
 

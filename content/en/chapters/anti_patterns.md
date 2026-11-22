@@ -60,7 +60,7 @@ To the argument from OOP principles, Fowler added a second one, about cost: the 
 - **Broken encapsulation** – according to OOP, data and the behavior that works with it belong together. In an anemic model, the data is in the entity and the logic is elsewhere.
 - **The model stops being an abstraction of the domain** – entities with nothing but data do not express the behavior of the domain, only the data schema rewritten as classes. A domain expert recognizes neither processes nor rules in them, and the model loses its value as communication and documentation.
 - **Duplicated logic** – rules scattered across service classes get copied, because there is no single clear place for them.
-- **Tests need more scaffolding** – a rule moved into a service is tested through that whole service and everything in its constructor. An entity without dependencies is tested with one `new` and one call. The advantage is not unconditional, though: a well-designed application service is easy to test, and an aggregate that needs collaborators for its decision loses the advantage too.
+- **Tests need more scaffolding** – a rule moved into a service is tested through that whole service and everything in its constructor. An entity without dependencies is tested with one `new` and one call. The advantage is not unconditional, though: a well-designed application service can be tested without trouble, and an aggregate that needs collaborators for its decision loses the advantage too.
 :::
 
 The service layer as such is not the anti-pattern. In the same article, Fowler explicitly defends the Service Layer and rejects only the idea that *all* domain logic should live in it. Under the name “service,” projects therefore hide three different things:
@@ -262,7 +262,7 @@ Fowler himself admits that a domain model is not always the best tool and points
 
 The second objection comes from the functional school. Mark Seemann shows that encapsulation is not the same as a method on an object. The same guarantee comes from a type that cannot be constructed into an invalid state, plus a module of functions over it [[3]](https://blog.ploeh.dk/2022/10/24/encapsulation-in-functional-programming/). Data can be separated from behavior. What cannot be separated is validation from data. A record with public fields that anyone can fill with anything is anemic in the harmful sense, however well the functions over it are written.
 
-**Where the rule stops.** The anemic model is a mistake when you pay the price of a domain model without its benefit. Once you choose a domain model, the rules belong in it. With Transaction Script, there is no anemia to fear; the decision for it must have a name, though, and a `Domain/` directory should not pose as a domain model.
+**Where the rule stops.** The anemic model is a mistake when you pay the price of a domain model without its benefit. Once you choose a domain model, the rules belong in it. With Transaction Script, there is no anemia to fear; the decision for it has to be stated explicitly, though, and a `Domain/` directory should not pose as a domain model.
 
 ## 21.03 Anti-pattern: Primitive Obsession {#primitive-obsession}
 
@@ -1231,7 +1231,7 @@ The language does not end with class names. It also covers methods, database col
 
 | Anti-pattern | How you recognize it | A realistic alternative | More in the book |
 |---|---|---|---|
-| Anemic model | The entity has only getters and setters; the rule over them lives in another class | Rules into the entity, or an acknowledged Transaction Script in a simple subdomain | [Hybrid by subdomain type](/kdy-nepouzivat-ddd#hybrid-subdomain) |
+| Anemic model | The entity has only getters and setters; the rule over them lives in another class | Rules into the entity, or an acknowledged Transaction Script in a simple subdomain | [Hybrid by subdomain type – DDD where it makes sense](/kdy-nepouzivat-ddd#hybrid-subdomain) |
 | Primitive Obsession | The same validation of the same value in three places | A value object where the value has rules or operations, or where a mix-up is a risk | [Value Objects](/zakladni-koncepty#value-objects) |
 | Oversized aggregate | You load a collection only to add one item | Split by invariants, references by ID | [Aggregate size and its consequences](/navrh-agregatu#aggregate-size) |
 | Shared database | A migration of one context touches another team's table | Port and adapter, replication via events, separate schemas in a monolith | [Bounded Context and Context Mapping](/context-mapping) |
@@ -1246,7 +1246,7 @@ Vaughn Vernon covers the anemic domain model at length in *Implementing Domain-D
 
 :::faq{}
 - question: What is an anemic domain model, and how do you recognize it?
-  answer: 'At first glance, an anemic model looks like DDD. It contains classes named after aggregates, entities, and value objects. All the logic, however, has been moved into services. The typical sign is getters and setters as the only methods and classes without any rule inside. Domain logic ends up in “Service” classes that manipulate the data from outside. The result is procedural code wrapped in object facades. A detailed analysis is in the <a href="#anemicky-domenovy-model">Anti-pattern: anemic domain model section</a>.'
+  answer: 'At first glance, an anemic model looks like DDD. It contains classes named after aggregates, entities, and value objects. All the logic, however, has been moved into services. The typical signs are getters and setters as the only methods, and classes without a single rule inside. Domain logic ends up in “Service” classes that manipulate the data from outside. The result is procedural code wrapped in object facades. A detailed analysis is in the <a href="#anemicky-domenovy-model">Anti-pattern: anemic domain model section</a>.'
 - question: Is the anemic model always a mistake?
   answer: 'No. In his article on the anemic model, Fowler himself writes that a domain model is not always the best tool, and he points to Transaction Script. In a domain with only a handful of rules, one procedure per use case reads better than a layer of classes around it. The anemic model is a mistake when you pay the price of a domain model (mapping, wrapping values, splitting into layers) and get no benefit for it. Both sides of the argument are discussed in the <a href="#anemicky-kdy-nevadi">When the anemic model is not a mistake section</a>.'
 - question: Why is Primitive Obsession a problem?

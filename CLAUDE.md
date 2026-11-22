@@ -27,6 +27,9 @@ php scripts/lint-php-snippets.php            # add -v for per-block output, or c
 # Check English translations (anchors, route/path, stale translations)
 php scripts/check-translations.php
 
+# List section links in translations whose text differs from the target heading
+php scripts/check-section-links.php
+
 # Tests (smoke tests render every CZ and EN page)
 php bin/phpunit
 ```

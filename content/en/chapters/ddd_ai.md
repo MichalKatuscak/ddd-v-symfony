@@ -28,7 +28,8 @@ This chapter maps what leading figures in software engineering say about DDD and
 intelligence: Eric Evans, Martin Fowler, Kent Beck, Vaughn Vernon, Nick Tune, Alberto Brandolini,
 and DHH. It is an overview of their positions, arguments, and data, not a defense or a critique
 of any particular approach. The opposite direction of the same relationship, DDD as a method for
-building a system with a language model inside it, has a section of its own (ai.05).
+building a system with a language model inside it, has a section of its own,
+[section ai.05](#llm-jako-komponenta).
 
 Each statement carries the year it was made, and the overview reflects the state of things as of
 September 2026. Positions on this topic shift month by month, so parts of this text will age faster
@@ -40,8 +41,8 @@ One of the most concrete proposals comes from Eric Evans. At Explore DDD 2024, h
 fine-tuning a model on the Ubiquitous Language of a single Bounded Context, that is, on the
 terminology, rules, and expressions the team uses every day in discussions with domain experts.
 In his view, a fine-tuned model is a Bounded Context in its own right, and several such models side
-by side give a strong separation of concerns. Fine-tuning also lets an inexpensive model run
-cheaper and faster than an expensive general-purpose one.
+by side give a strong separation of concerns. Fine-tuning also makes an inexpensive model cheaper
+and faster than an expensive one.
 
 This is a proposal, not a report on a completed experiment. Evans himself added the caveat that his
 conclusions hold as of the day he stated them, in March 2024.
@@ -161,8 +162,7 @@ The New Stack (December 2025), he compares AI to a “dodgy collaborator,” a c
 has to be reviewed carefully rather than accepted blindly.
 
 His advice is to treat every slice of generated work as a pull request from such a collaborator:
-someone very productive if you count lines of code, yet someone you cannot trust in anything they
-do.
+one who is very productive if you count lines of code, but whose work you cannot trust.
 
 According to Fowler, the nondeterminism of LLMs changes the way we think about testing itself.
 Traditional testing assumes that the same input always gives the same output, and that does not
