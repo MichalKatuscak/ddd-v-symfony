@@ -11,7 +11,7 @@ modified: 2026-11-22
 source_modified: 2026-09-28
 breadcrumb_name: Subdomains
 schema_type: TechArticle
-schema_headline: "Subdomains: Core, Supporting, Generic – where to invest modeling effort"
+schema_headline: "Subdomains: Core, Supporting, Generic – Where to Invest Modeling Effort"
 chapter_number: "02"
 category: Foundations
 deck: "Before the first aggregate exists, you need to know where DDD pays off at all. Splitting the domain into Core, Supporting, and Generic subdomains decides how much effort, how experienced a team, and what technology each part of the application deserves."
@@ -26,7 +26,7 @@ The developer reflex “I'll implement the whole thing properly” is expensive 
 
 The business idea is older than DDD. In *Living on the Fault Line* (2000), Geoffrey Moore divides a company's activities into *core*, which sets it apart, and *context*, meaning everything else the company must do to stay in the market. In *Dealing with Darwin* (2005), he drew a rule from it: minimize, automate, or outsource context. Evans's distillation says the same thing in the language of the model.
 
-A subdomain is not the same as a [Bounded Context](/zakladni-koncepty#bounded-contexts), although the two terms are routinely confused in conversation. A Bounded Context is an *implementation* boundary: the place where one Ubiquitous Language, one consistent model, and typically one team apply. Whether it runs as a separate service or as a module of a monolith is an operational decision. A subdomain bounds the business. It is a piece of the problem that the organization handles as one coherent chapter. The relationship between them is not 1:1. One subdomain (“Pricing”) can split into several BCs: Catalog computes an indicative price, Checkout a binding price with discounts. Conversely, one BC can cover several small subdomains; a Backoffice, for example, usually bundles bits of reporting, billing, and user management.
+A subdomain is not the same as a [Bounded Context](/zakladni-koncepty#bounded-contexts), although the two terms are routinely confused in conversation. A Bounded Context is an *implementation* boundary: the place where one Ubiquitous Language, one consistent model, and typically one team apply. Whether it runs as a separate service or as a module of a monolith is an operational decision. A subdomain bounds the business. It is a piece of the problem that the organization handles as one coherent chapter. The relationship between them is not 1:1. One subdomain (“Pricing”) can split into several BCs: Catalog computes an indicative price, Checkout a binding price with discounts. Conversely, one BC can cover several small subdomains; a Backoffice, for example, usually bundles bits of reporting, invoicing, and user management.
 
 The dividing line between the two is not sharp. The shorthand “the business discovers subdomains, engineers design contexts” is easy to remember, but it is not quite accurate: a subdomain's boundary often becomes clear only once the team starts modeling.
 
@@ -42,7 +42,7 @@ If you are not sure whether you are talking about a subdomain or a Bounded Conte
 - **“Did this concept exist in the organization before the IT system did?”** If so, you are talking about a subdomain (e.g., “sales,” “logistics,” “human resources”).
 - **“Did this concept come about because we needed to separate models in software?”** If so, you are talking about a Bounded Context (e.g., “Catalog Service,” “Checkout Service,” “Identity Provider”).
 
-Heuristic: the CFO and product talk about subdomains; the architect and tech lead talk about Bounded Contexts.
+Heuristic: the CFO and product management talk about subdomains; the architect and tech lead talk about Bounded Contexts.
 :::
 
 ## 02.02 Three categories of subdomains {#tri-kategorie}
@@ -57,13 +57,13 @@ Consequences for the team and the stack: full tactical design (Aggregate, Value 
 
 **Supporting Subdomain**
 
-The part of the domain that is **necessary for operations but does not differentiate you**. Test: *“We need it, but nobody hires us because of it.”* Classic examples: order management in an online store, warehouse records, invoicing, and management reporting. If Supporting worked “the same as at the competition,” nobody would notice. If it did not work at all, operations would grind to a halt.
+The part of the domain that is **necessary for operations but does not differentiate you**. Test: *“We need it, but nobody hires us because of it.”* Classic examples: order management in an online store, inventory records, invoicing, and management reporting. If Supporting worked “the same as at the competition,” nobody would notice. If it did not work at all, operations would grind to a halt.
 
 Consequences for the team and the stack: light DDD (often a Transaction Script or CRUD over [Doctrine entities](/implementace-v-symfony) is enough), a junior to mid-level team, and a willingness to reach for ready-made solutions where possible. The goal is **to work reliably with minimal maintenance cost**, not to have the prettiest model. A test serves better than a blanket rule. For a Supporting subdomain that cannot be bought off the shelf as Generic, tactical design pays off under three conditions: the team can handle it, the model is innovative, and it has to last for years. Where these conditions do not hold, the organization spends senior time on something nobody cares about. The test is this book's own construction; Vernon [[2]](https://kalele.io/books/) gives the more general guidance that Supporting deserves less modeling effort than Core.
 
 **Generic Subdomain**
 
-The part of the domain that is **commoditized**. Test: *“The solution has existed for 30 years, it is sold in a box or in the cloud, we buy it.”* Classic examples: user authentication, sending transactional emails, payment gateway integration, generating PDF invoices, full-text search, and spam filtering. **The default choice is to buy, not write.** Evans is more cautious here than he is usually given credit for: he lists an in-house implementation among four acceptable sourcing options, and he writes that off-the-shelf solutions usually do not pay off but are worth investigating [[1]](https://www.domainlanguage.com/ddd/). Custom code is therefore defensible where the integration cost exceeds the implementation cost. Where no such reason exists, custom code reinvents the wheel at the Core Domain's expense.
+The part of the domain that is **commoditized**. Test: *“The solution has existed for 30 years, it is sold in a box or in the cloud, we buy it.”* Classic examples: user authentication, sending transactional emails, payment gateway integration, generating PDF invoices, full-text search, and spam filtering. **The default choice is to buy, not write.** Evans is more cautious here than is usually assumed: he lists an in-house implementation among four acceptable sourcing options, and he writes that off-the-shelf solutions usually do not pay off but are worth investigating [[1]](https://www.domainlanguage.com/ddd/). Custom code is therefore defensible where the integration cost exceeds the implementation cost. Where no such reason exists, custom code reinvents the wheel at the Core Domain's expense.
 
 Consequences for the team and the stack: SaaS, an open-source library, an external API, or a thin bridge / Anti-Corruption Layer between our model and the commodity solution. Integrations with Auth0 / Keycloak, Stripe, Mailgun, AWS SES, and Algolia belong here. **Size rule of thumb**: if a particular Generic subdomain consumes more than 5–10% of development capacity, either the chosen product is a poor fit or the subdomain is misclassified. The number is the author's own; no primary source gives it, and the same goes for the other percentages in this chapter.
 
@@ -103,7 +103,7 @@ An overview for tech leads and CTOs who sign off on budgets:
 
 ### Distillation beyond classification {#distillation-beyond}
 
-The Core / Supporting / Generic classification is the first step of Evans's distillation, not the whole procedure. Chapter 15, “Distillation,” of *Domain-Driven Design* contains seven patterns: `CORE DOMAIN`, `GENERIC SUBDOMAINS`, `DOMAIN VISION STATEMENT`, `HIGHLIGHTED CORE`, `COHESIVE MECHANISMS`, `SEGREGATED CORE`, and `ABSTRACT CORE`. The Domain Vision Statement is covered in [section 02.09](#dvs-template). Abstract Core is the most expensive of the set: it pulls the most general domain concepts into a separate module and pays off only for a model the team, in its fourth year, can no longer keep up with reading. The remaining three techniques are the first to reach for:
+The Core / Supporting / Generic classification is the first step of Evans's distillation, not the whole procedure. Chapter 15, “Distillation,” of *Domain-Driven Design* contains seven patterns: `CORE DOMAIN`, `GENERIC SUBDOMAINS`, `DOMAIN VISION STATEMENT`, `HIGHLIGHTED CORE`, `COHESIVE MECHANISMS`, `SEGREGATED CORE`, and `ABSTRACT CORE`. The Domain Vision Statement is covered in [section 02.09](#dvs-template). Abstract Core is the most expensive of the set: it pulls the most general domain concepts into a separate module and pays off only for a model that, by its fourth year, has grown too large for the team to read. The remaining three techniques are the first to reach for:
 
 **Highlighted Core.** The core elements are marked directly in the existing model: with a short distillation document (a few pages) or by highlighting in documentation and code, without refactoring. It is the cheapest distillation technique. It fits when the team needs a shared awareness of what the core is but has neither the time nor the mandate for structural changes.
 
@@ -113,17 +113,17 @@ The Core / Supporting / Generic classification is the first step of Evans's dist
 
 ## 02.03 How to recognize the Core Domain: a five-point test {#rozpoznat-core}
 
-Recognizing the Core Domain is the hardest step. Teams tend to declare everything “strategically important,” and the term Core Domain sinks into an empty label.
+Recognizing the Core Domain is the hardest step. Teams tend to declare everything “strategically important,” and the term Core Domain is reduced to an empty label.
 
-The following five-point test is this book's own construction, not a heuristic taken from a primary source. Khononov distinguishes subdomain types along three axes: competitive advantage, business logic complexity, and volatility [[3]](https://www.oreilly.com/library/view/learning-domain-driven-design/9781098100124/). For its two axes, ddd-crew offers a catalog of nine questions [[5]](https://github.com/ddd-crew/core-domain-charts). The test below simplifies both into a quick filter that one person can run over coffee. Score each item YES/NO. Three or more YES answers mark a Core Domain candidate; otherwise it is Supporting or Generic.
+The following five-point test is this book's own construction, not a heuristic taken from a primary source. Khononov distinguishes subdomain types along three axes: competitive advantage, business logic complexity, and volatility [[3]](https://www.oreilly.com/library/view/learning-domain-driven-design/9781098100124/). For the two axes of its Core Domain Charts, ddd-crew offers a catalog of nine questions [[5]](https://github.com/ddd-crew/core-domain-charts). The test below simplifies both into a quick filter that one person can run over coffee. Score each item YES/NO. Three or more YES answers mark a Core Domain candidate; otherwise it is Supporting or Generic.
 
 1. **“If we outsourced this, would we lose our main product?”**
 
    If YES (= without this functionality we have nothing to sell) → it is a Core candidate. If NO → it is not Core. Example: an online store can outsource payments (not Core), but it cannot outsource its product range and the way it recommends products (a Core candidate).
 
-2. **“Is there no market benchmark / standard for this area?”**
+2. **“Does this area lack a market benchmark / standard?”**
 
-   If NO (a standard exists) → very likely Generic. A standard means someone has already solved the problem and the market has agreed on what the solution should look like. Examples: OAuth 2.0 / OpenID Connect for authentication, ISO 8583 for card payments, RFC 5321 for SMTP. If YES, the result is neutral: it can be either Core or Supporting.
+   If NO (a standard exists) → very likely Generic. A standard means someone has already solved the problem and the market has agreed on what the solution should look like. Examples: OAuth 2.0 / OpenID Connect for authentication, ISO 8583 for card payments, RFC 5321 for SMTP. If YES, the result is neutral: it can be either Core or Supporting. Question 2 only rules out: a NO points to Generic regardless of the rest; a YES does not count toward the total.
 
 3. **“Are we already writing this for the second time, differently from the competition?”**
 
@@ -148,9 +148,9 @@ According to the authors, that conversation is where the technique's main value 
 A practical division of roles: the test from the previous section as a quick filter for individuals, the chart as a workshop output the team hangs on the wall and redraws a year later to show the shifts.
 
 :::callout{type="note"}
-### When the test says you have 5 Core domains {#too-many-cores-heading}
+### When the test says you have 5 Core subdomains {#too-many-cores-heading}
 
-If the test yields five or more Core domains, it is a warning sign, not a verdict. **Core is rare, not the majority.** Evans's “make the core small” limits the size of the core, not the number of cores. Khononov explicitly allows that an organization can have several Core subdomains if it competes on several axes at once, and that an entire business can consist of Supporting and Generic alone [[7]](https://vladikk.com/2018/01/26/revisiting-the-basics-of-ddd/). So there is no numeric rule. There is only the suspicion that you are confusing “important to us” with “this is how we differentiate”:
+If the test yields five or more Core subdomains, it is a warning sign, not a verdict. **Core is rare, not the majority.** Evans's “make the core small” limits the size of the core, not the number of cores. Khononov explicitly allows that an organization can have several Core subdomains if it competes on several axes at once, and that an entire business can consist of Supporting and Generic alone [[7]](https://vladikk.com/2018/01/26/revisiting-the-basics-of-ddd/). So there is no numeric rule. There is only the suspicion that you are confusing “important to us” with “this is how we differentiate”:
 
 - At Amazon, logistics is Core. In an online store that uses DPD, it is Generic (DPD has it solved).
 - At a BI startup, reporting is Core. In an online store, it is Supporting (we need it, but it won't set us apart).
@@ -161,9 +161,9 @@ A control question instead of a limit: for each of those five, can you name what
 
 ## 02.04 Anti-pattern: “everything is Core” {#vsechno-core-antipattern}
 
-The most common mistake in strategic DDD is not a badly designed aggregate but **“everything is Core.”** The tendency toward it is psychological. Ask any developer whether their area is strategic, and they will say YES. The reasons: ego, career worries about an “unimportant” area, and a general tendency to overrate one's own work. Every piece of functionality has its hero who defends it as essential to the company. Event Storming workshops show the phenomenon clearly [[4]](https://www.eventstorming.com/).
+The most common mistake in strategic DDD is not a badly designed aggregate but **“everything is Core.”** The tendency toward it is psychological. Every developer you ask whether their area is strategic will say YES. The reasons: ego, career worries about an “unimportant” area, and a general tendency to overrate one's own work. Every piece of functionality has its hero who defends it as essential to the company. Event Storming workshops show the phenomenon clearly [[4]](https://www.eventstorming.com/).
 
-The management level makes things worse. A director without a technical background hears from every team lead that their area is strategic. The director has no tool to judge where the investment is justified and where it is a defense of turf. The budget then spreads evenly, and Core gets the same as invoicing. A smaller competitor that concentrates five times as much on its real Core overtakes such a company.
+The management level makes things worse. A director without a technical background hears from every team lead that their area is strategic. The director has no tool to judge where the investment is justified and where it is turf defense. The budget then spreads evenly, and Core gets the same as invoicing. A smaller competitor that concentrates five times as much on its real Core overtakes such a company.
 
 The third dimension is technical. If “everything is Core,” the result is **a monolithic domain model without priorities**: every entity is first-class, every use case has its own aggregate, every action has a domain event. Refactoring one corner touches twenty others, performance suffers, and the tests run for an hour. A healthy DDD application, by contrast, has a sharply defined hierarchy: a few aggregates in Core, light models in Supporting, and thin adapters in Generic.
 
@@ -183,7 +183,7 @@ Lesson: authentication is a **Generic subdomain** in almost every organization. 
 Related discussion: [When Not to Use DDD](/kdy-nepouzivat-ddd) – if classifying your subdomains shows that you have no Core Domain, full DDD is probably not worth the cost.
 :::
 
-The defense against the “everything is Core” anti-pattern is straightforward: **force a budget**. Before each quarter (or OKR cycle) starts, draw three boxes: Core / Supporting / Generic. In each, write its percentage share of total development capacity. If 80% lands in Core, the classification has failed. The distribution this book assumes for an average B2B SaaS company: **20–30% Core, 50–60% Supporting, 10–20% Generic**. It is a rule of thumb calibrated on mid-sized products, not measured data. The last number tends to be the lowest – by definition, Generic is not *written*, only integrated.
+The defense against the “everything is Core” anti-pattern is straightforward: **impose a budget**. Before each quarter (or OKR cycle) starts, draw three boxes: Core / Supporting / Generic. In each, write its percentage share of total development capacity. If 80% lands in Core, the classification has failed. The distribution this book assumes for an average B2B SaaS company: **20–30% Core, 50–60% Supporting, 10–20% Generic**. It is a rule of thumb calibrated on mid-sized products, not measured data. The last number tends to be the lowest – by definition, Generic is not *written*, only integrated.
 
 ## 02.05 Mapping subdomains to Bounded Contexts {#subdomeny-na-bc}
 
@@ -235,7 +235,7 @@ src/
 │   │   │   └── Handler/UpdatePriceHandler.php
 │   │   └── Infrastructure/
 │   │       ├── Doctrine/DoctrinePricelistRepository.php
-│   │       └── Symfony/PricingMessageHandler.php
+│   │       └── Symfony/PricingMessageHandler.php   ← receives integration messages
 │   └── Recommendations/               ← analogous structure
 │
 ├── Supporting/
@@ -278,7 +278,7 @@ src/
 └── Auth/             ← Generic, Adapter/ only
 :::
 
-Matthias Noback describes this one in his series *Layers, ports & adapters* (2017): a directory for each Bounded Context directly under `src/`, with the layers inside it. When Pricing moves to Supporting, the path `src/Pricing/` stays the same. Only the depth of the model inside changes, perhaps with a few classes fewer, and nobody has to rewrite `use` statements across the project. The price is paid elsewhere: nobody can read the classification from the directory tree anymore, so it has to live in the Core Domain Chart and in the Domain Vision Statements. **The rest of the book uses this second variant**: from the chapter on building blocks onward, it is `App\Ordering\`, `App\UserManagement\`, and so on everywhere, with the context at the top level. This chapter shows the split by classification because it makes the chapter's topic visible. As a project skeleton, though, it would diverge from the rest of the book.
+Matthias Noback describes this one in his series *Layers, ports & adapters* (2017): a directory for each Bounded Context directly under `src/`, with the layers inside it. When Pricing moves to Supporting, the path `src/Pricing/` stays the same. Only the depth of the model inside changes, perhaps with a few classes fewer, and nobody has to rewrite `use` statements across the project. The price is paid elsewhere: nobody can read the classification from the directory tree anymore, so it has to live in the Core Domain Chart and in the Domain Vision Statements. **The rest of the book uses this second variant**: from [DDD Building Blocks](/zakladni-koncepty) onward, it is `App\Ordering\`, `App\UserManagement\`, and so on everywhere, with the context at the top level. This chapter shows the split by classification because it makes the chapter's topic visible. As a project skeleton, though, it would diverge from the rest of the book.
 
 Autoloading needs no special mapping. The Symfony skeleton's default PSR-4 rule `App\` → `src/` covers `App\Core\`, `App\Supporting\`, `App\Generic\`, and `App\SharedKernel\`. A mapping to only these four prefixes without `App\`, on the other hand, would drop `App\Kernel` in `src/Kernel.php` from the autoloader:
 
@@ -341,7 +341,7 @@ The structure **enforces a strategic decision**. Once `src/Core/` and `src/Suppo
 
 Code review on its own is a weak safeguard. In PHP, boundaries between subdomains can be enforced by machine, in CI:
 
-- **Deptrac** defines layers over classes and the allowed dependencies between them. The rule “`Core` must not depend on `Supporting` or `Generic`” is a few lines in `deptrac.yaml`, and if someone breaks it, the build fails. Bounded Contexts within a single project are a common community use; the official documentation does not mention them by name.
+- **Deptrac** defines layers over classes and the allowed dependencies between them. The rule “`Core` must not depend on `Supporting` or `Generic`” is a few lines in `deptrac.yaml`, and if someone breaks it, the build fails. Using it for Bounded Contexts within a single project is common in the community; the official documentation does not name that use.
 - **PHPArkitect** expresses the same thing as PHP code that runs the same way as the tests. It fits where the team does not want yet another configuration format.
 
 Adopt one of them once the structure has survived its first quarter. Until then, the boundaries are still shifting, and a machine-enforced rule would only get in the way.
@@ -472,7 +472,7 @@ class Order
 }
 :::
 
-The Doctrine `uuid` type is not part of ORM 3. The Symfony Doctrine bridge provides it, and DoctrineBundle registers it on its own as soon as `symfony/uid` is installed. Without that package, the mapping `#[ORM\Column(type: "uuid")]` ends with an unknown-type exception. The explicit registration below therefore changes nothing in a project with DoctrineBundle; it only makes the type visible in the configuration.
+The Doctrine `uuid` type is not part of ORM 3. The Symfony Doctrine bridge provides it, and DoctrineBundle registers it on its own as soon as `symfony/uid` is installed. Without that package, the mapping `#[ORM\Column(type: "uuid")]` fails with an “unknown type” exception. The explicit registration below therefore changes nothing in a project with DoctrineBundle; it only makes the type visible in the configuration.
 
 :::code{language="yaml" filename="config/packages/doctrine.yaml (excerpt: explicit type registration)"}
 doctrine:
@@ -539,7 +539,7 @@ final class Auth0UserProvider implements UserProviderInterface
 }
 :::
 
-Three times the same type of task, working with a domain object, and each time a radically different amount of code. That is how the investment decision shows up in the code.
+The same kind of task three times – working with a domain object – and each time a radically different amount of code. That is how the investment decision shows up in the code.
 
 ## 02.07 Subdomains and sourcing strategy (build / buy / partner) {#sourcing}
 
@@ -592,7 +592,7 @@ Example: **online payments in 2010 were Generic for most companies**. You buy a 
 
 ### From Core to Supporting: commoditization {#shift-core-to-supporting}
 
-Example: **file synchronization**. In 2008, Dropbox had its Core in exactly that. It was a nasty problem with race conditions, latencies, and propagating binary diffs that nobody solved well at the time. Since the arrival of Google Drive, OneDrive, and iCloud Drive (2012–2014), synchronization has been a commodity that platforms bundle with an operating system or an office suite. Dropbox therefore had to move its Core elsewhere, into productivity tools (Paper, integrations), to stay differentiated. Once a Core Domain is available as a service from three big vendors, it is time to cut the investment, refactor the model into a lighter one, and look for a new differentiator.
+Example: **file synchronization**. In 2008, file synchronization was exactly where Dropbox's Core lay. It was a nasty problem with race conditions, latencies, and propagating binary diffs that nobody solved well at the time. Since the arrival of Google Drive, OneDrive, and iCloud Drive (2012–2014), synchronization has been a commodity that platforms bundle with an operating system or an office suite. Dropbox therefore had to move its Core elsewhere, into productivity tools (Paper, integrations), to stay differentiated. Once a Core Domain is available as a service from three big vendors, it is time to cut the investment, refactor the model into a lighter one, and look for a new differentiator.
 
 ### From Supporting to Generic: when a quality SaaS arrives {#shift-supporting-to-generic}
 
@@ -705,7 +705,7 @@ Without a subdomain classification, there is no point in working on Bounded Cont
 
 The main rules to remember:
 
-1. **The Core Domain is rare, not singular** – there is no numeric rule, and a company competing on several axes can have more than one Core subdomain. What does hold is that Core is inherently complex and changing; a simple subdomain gives only a short-term advantage. This is where most of the modeling effort, the senior team, and in-house IP go.
+1. **The Core Domain is rare, but not necessarily the only one** – there is no numeric rule, and a company competing on several axes can have more than one Core subdomain. What does hold is that Core is inherently complex and changing; a simple subdomain gives only a short-term advantage. This is where most of the modeling effort, the senior team, and in-house IP go.
 2. **Supporting subdomains are the majority** – on the order of 50–60% of development capacity, the same unit as in [section 02.04](#vsechno-core-antipattern) (a rule of thumb, not measured data). Light DDD or Doctrine ORM CRUD, a mid-level team, and a willingness to reach for ready-made solutions where possible. Goal: work reliably with minimal maintenance. High complexity in Supporting is a signal to reclassify.
 3. **Generic is bought by default** – authentication, emails, payments, and full-text search. An in-house implementation is defensible only when the integration cost exceeds the implementation cost. A thin Anti-Corruption Layer protects our models from a foreign vocabulary.
 4. **Mapping subdomains to Bounded Contexts is not automatically 1:1** – the ideal is 1:1, and N:1 is common for small Supporting and Generic subdomains. Splitting coherent functionality into several contexts pays off only for operational reasons (separate development cycles, independent scaling). A subdomain is a business boundary, a BC an implementation one; they are not interchangeable.

@@ -51,7 +51,7 @@ Today the technique exists in three formats. The canonical names come from the e
 2. **Process Modelling Event Storming** (in the community, *Process Level*) – the operational level. The question: *“How exactly does one chosen process run?”* The goal is to describe one Bounded Context in more detail, including Commands, Actors, Policies, and external systems. It introduces a stricter notation grammar but does not enter software design. Duration 4–8 h.
 3. **Software Design Event Storming** (in the community, *Design Level*) – the tactical level. The question: *“How does this part of the model translate into classes?”* The goal is candidates for [aggregates](/zakladni-koncepty#aggregates), invariants, and a first API design. Duration 2–6 h, typically for one BC.
 
-In *Domain-Driven Design Distilled* (Addison-Wesley, 2016, ch. 7), Vaughn Vernon lists Event Storming among the tools that speed up learning and the path to a working domain model. He devotes only the last chapter to it, after aggregates and domain events. It is this book, not Vernon, that puts it at the start of the work.
+In *Domain-Driven Design Distilled* (Addison-Wesley, 2016, ch. 7), Vaughn Vernon lists Event Storming among the tools that speed up learning and the path to a working domain model. He does not get to it until the last chapter, after aggregates and domain events. It is this book, not Vernon, that puts it at the start of the work.
 
 :::diagram{fig="04.2-A" title="Three levels of Event Storming – from strategic overview to tactical design" src="images/diagrams/17_event_storming/big_picture_levels.svg"}
 :::
@@ -105,7 +105,7 @@ Big Picture is the first workshop a team runs with a new domain (likewise when m
 Without preparation, the workshop does not work:
 
 - **Room and wall.** A flat wall 6–8 m long, with no doors or furniture in the way. Brandolini requires *Unlimited Modelling Space*, a continuous surface the workshop must not run out of. The room also needs a window that opens; a group of twenty people uses up the air sooner than you expect. The online variant needs a 12,000 × 4,000 px *frame* in Miro or Mural.
-- **Participants.** Primary sources give 15–30 people for Big Picture, typically 25–30; ddd-crew speaks of 10 to 30 or more for a single paper roll. A large group is not solved by removing people; at the wall, it breaks up on its own into clusters that work in parallel. There must be **at least 2 domain experts** (people who actually run the domain, not PMs). On the development side, 3–5 developers including the tech lead, plus one facilitator (see below). A group of around ten is easier to manage, but it is a conscious compromise: some perspectives on the domain are missing from the room.
+- **Participants.** Primary sources give 15–30 people for Big Picture, typically 25–30; ddd-crew speaks of 10 to 30 or more for a single paper roll. A large group is not something to fix by removing people; at the wall, it breaks up on its own into clusters that work in parallel. There must be **at least 2 domain experts** (people who actually run the domain, not PMs). On the development side, 3–5 developers including the tech lead, plus one facilitator (see below). A group of around ten is easier to manage, but it is a conscious compromise: some perspectives on the domain are missing from the room.
 - **Materials.** 5–10 pads of orange stickies (3M Post-it, 76×76 mm), 2 pads of pink, 2 of blue, 1 small yellow, 1 large yellow (Constraint), 1 gray, 1 green, 1 lilac (light purple), 1 dark purple. Black Sharpie markers for everyone (no ballpoint pens; their writing is unreadable from 2 m).
 - **Catering.** Coffee, water, fruit, lunch. The workshop is tiring, and without food the energy drops after 90 minutes.
 - **Invitation.** Participants receive a one-page agenda in advance. From it, the domain experts learn that *they will not present slides* but will “tell a story.”
@@ -126,7 +126,7 @@ Step 6 depends on recognizing a boundary when you run into it. On the wall, four
 
 - **Linguistic seams.** Same word, different meaning. For sales, an “order” is a cart with discounts; for the warehouse, a list of items to pick; for accounting, the basis for an invoice. Three definitions of one word are a strong hint that there are three contexts on the wall, not one.
 - **Pivotal events.** A turning-point event changes the meaning of an entity. Before `OrderPlaced`, an order is an editable draft; after it, a commitment to the customer. An entity whose nature an event changes typically crosses a boundary: it leaves one context and enters another.
-- **Department boundaries.** A cheap first estimate. Where the company hands work over (sales → warehouse → accounting), the vocabulary and the rules usually change too. They cannot be adopted blindly, though; an org chart tends to be historical, not domain-driven.
+- **Department boundaries.** A cheap first estimate. Where the company hands work over (sales → warehouse → accounting), the vocabulary and the rules usually change too. They cannot be adopted blindly, though; an org chart tends to be historical rather than based on the domain.
 - **Data ownership.** The question “who may change this field?” has a single answer within one context. If two teams change a product price according to two different rules, it is not one field with two editors but two concepts in two contexts.
 
 None of the heuristics decides on its own. What you look for are places where several intersect at once. A linguistic seam at a department boundary, where the data owner also changes, is almost certainly a BC boundary. Brandolini examines the link between pivotal events and context boundaries in the essay *Discovering Bounded Contexts with EventStorming* in the collection *Domain-Driven Design: The First 15 Years* (Leanpub, 2019). The named relationships between the contexts you find are then described in the [Bounded Context and Context Mapping](/context-mapping) chapter.
@@ -139,11 +139,11 @@ None of the heuristics decides on its own. What you look for are places where se
 - 8–15 hot spots as future tickets.
 - Photos / Miro export.
 
-What you **do not** have at the end, and should not: a complete model, a database schema, a final list of classes. Big Picture is a strategic tool; tactics come later, in Software Design.
+What you **do not** have at the end, and are not supposed to: a complete model, a database schema, a final list of classes. Big Picture is a strategic tool; tactics come later, in Software Design.
 
 ### 04.04.5 Online variant – Miro/Mural setup {#bp-online}
 
-How much gets lost online depends on the format. Brandolini laid this out in his text *Remote EventStorming* (March 2020). Software Design tolerates online best: small scope, 90 minutes, a technical audience. Process Modelling works conditionally: half a day, 5–15 people, the team knows the format from the in-person version, and every third session is in person. On Big Picture he has a single sentence: *“Don't even try.”* He called his own attempt dysfunctional even with expert participants, because online you lose the parallel conversations at parts of the wall, body language, and the all-day immersion. He also advises not calling remote sessions EventStorming at all, so the team does not associate the technique's name with a bad experience.
+How much gets lost online depends on the format. Brandolini laid this out in his text *Remote EventStorming* (March 2020). Software Design tolerates online best: small scope, 90 minutes, a technical audience. Process Modelling works conditionally: half a day, 5–15 people, the team knows the format from the in-person version, and every third session is in person. On Big Picture he has a single sentence: *“Don't even try.”* He called his own attempt dysfunctional even with expert participants, because online you lose the parallel conversations at different parts of the wall, body language, and the all-day immersion. He also advises not calling remote sessions EventStorming at all, so the team does not associate the technique's name with a bad experience.
 
 Online Big Picture is still done where domain experts sit in three cities and the alternative is not an offline workshop but no workshop at all. The following procedure is a conscious compromise with a known price:
 
@@ -179,7 +179,7 @@ The events gain blue **Commands**, the intents that lead to them, and yellow **A
 1. Open **only the events and hot spots** from Big Picture that fall into the target BC. Hide the rest (a different frame in Miro, a separate paper wall for this BC).
 2. For each event, work backward: **which command led to it?** and **who issued that command?** The result is an `Actor → Command → Event` sequence.
 3. For each event, work forward: **what happens in response?** Lilac (light purple) policy stickies. “Whenever `OrderPlaced`, send a confirmation email.”
-4. Identify the commands that call external systems or react to them (gray). “After `PaymentRequested`, I call Stripe and wait for `StripePaymentSucceeded`.”
+4. Identify the commands that call external systems or react to them (gray). “After `PaymentRequested`, the system calls Stripe and waits for `StripePaymentSucceeded`.”
 5. For each command, identify which **read model** the actor needs to see in order to issue it. “The cashier confirms the order when they see the payment went through – the `OrderDetail` read model must contain `paymentStatus`.”
 6. Update the hot spots. Some from Big Picture get resolved at this level; others break down into more detailed ones (e.g., “What if Stripe returns a 500?”).
 
@@ -431,7 +431,7 @@ With a domain story whose scope is not defined, half the room thinks it describe
 2. **Time.** AS-IS captures how work happens today; TO-BE, how it should happen after the change.
 3. **Domain purity.** A pure story describes the domain without software; a digitalized one includes the systems that take part in it. One picture is either one or the other; the two cannot be mixed.
 
-A typical project goes through three stories. A fine-grained AS-IS pure story shows how people work today. A coarse-grained AS-IS pure story turns that into a map. A fine-grained TO-BE digitalized story describes the target state, software included. It pays to write the three axes in the corner of the canvas before the first arrow goes down. Otherwise the group will argue about them halfway through the story.
+A typical project goes through three stories. A coarse-grained AS-IS pure story gives an overview of the whole process. A fine-grained AS-IS pure story details the painful section. A fine-grained TO-BE digitalized story describes the target state, software included. It pays to write the three axes in the corner of the canvas before the first arrow goes down. Otherwise the group will argue about them halfway through the story.
 
 ### 04.07.3 A concrete example – the order process in an online store {#ds-priklad}
 
@@ -451,7 +451,7 @@ Seven sentences, seven numbers. Steps 3, 6, and 7 are drawn with two arrows (fro
 
 | Criterion | Event Storming | Domain Storytelling |
 |---|---|---|
-| Group size | 15–30 for Big Picture, 4–8 for Process Modelling | Small: storyteller, listeners, moderator with a modeler |
+| Group size | 15–30 for Big Picture, 4–8 (5–15 online) for Process Modelling | Small: storyteller, listeners, moderator with a modeler |
 | Duration | 2–8 h | One shorter session per story |
 | Breadth | The whole system / a substantial part | One specific process |
 | Depth | Shallow but wide | Deep but narrow |
@@ -483,14 +483,14 @@ The book *Domain Storytelling* is complemented by the freely accessible website 
 5. **Keep it short.** One diagram should carry **one linear story** with 5–15 activities. When you have 30, split it in two.
 6. **Export to SVG.** Menu in the top right → Download → SVG. Name the file `<date>-<story-name>.svg` and save it in `docs/discovery/<date>/storytelling/`. SVG is a text format, so git shows the differences and changes are visible in PR review.
 
-Egon.io stores a story in its own text format `.egn` (alongside the `.egn.svg` export). The file belongs in the repo next to the SVG. That way the story can be versioned, reopened in egon.io after a change, and the SVG regenerated.
+Egon.io stores a story in its own text format `.egn` (alongside the `.egn.svg` export). The file belongs in the repo next to the SVG. That way the story can be versioned, reopened in egon.io after a change, and re-exported to SVG.
 
 ## 04.08 Workshop anti-patterns {#anti-vzory}
 
 A workshop without preparation and firm facilitation is worse than none. It creates the appearance of an agreement that does not exist, and the team implements a wrong model based on it. On eventstorming.com, Brandolini keeps a catalog of seventeen named patterns and anti-patterns; where the following anti-patterns overlap with it, the canonical name is given.
 
 :::callout{type="warn"}
-### “The domain experts don't have time, we'll do it without them.” {#anti-no-experts-heading}
+### “The domain experts don't have time; we'll do it without them.” {#anti-no-experts-heading}
 
 **Without domain experts, it is only a brainstorming session of developers** making up how the domain works. The output looks similar, but it is unusable: it lacks the real contradictions and hot spots.
 
@@ -498,7 +498,7 @@ A workshop without preparation and firm facilitation is worse than none. It crea
 :::
 
 :::callout{type="warn"}
-### “We'll start right with Software Design, we don't have time for Big Picture.” {#anti-skip-bp-heading}
+### “We'll go straight to Software Design; we don't have time for Big Picture.” {#anti-skip-bp-heading}
 
 Without Big Picture, aggregates get modeled without knowing which Bounded Context they belong to. (Beware of a mix-up: on eventstorming.com, *Rush to the goal* is a **recommended** pattern, meaning reaching the basic skeleton quickly and parking detours as hot spots. It does not justify skipping a whole format.) The result: a *God Aggregate* like `Order` that holds payment status, shipping data, billing address, and coupons, because nobody marked that these concepts belong to different BCs.
 
@@ -516,7 +516,7 @@ When facilitating, a senior developer slips in a technical perspective. They ord
 :::callout{type="warn"}
 ### “The write-up = a Word document.” {#anti-word-heading}
 
-Converting a visual workshop into linear text loses most of the information: spatial layout, relationships, the proximity of hot spots to events. Nobody reads an eight-page Word document. A photo or a Miro export needs to be opened for five seconds, and everyone remembers what was where.
+Converting a visual workshop into linear text loses most of the information: spatial layout, relationships, the proximity of hot spots to events. Nobody reads an eight-page Word document. Five seconds with a photo or a Miro export is enough for everyone to remember what was where.
 
 **Solution:** a wide-angle photo of the whole wall (4K), detailed photos section by section, and a read-only Miro link for the whole team. Everything goes into `docs/discovery/<date>/` in the repo, next to a clean `events.md` with a plain list of the discovered events (one line per event).
 :::
@@ -696,7 +696,7 @@ A re-storming is typically done by a smaller group (3–5 people from the origin
 
 ## 04.12 The bridge from workshop to tests {#workshop-to-tdd}
 
-Software Design Event Storming leads naturally into test-driven development. Each invariant on an aggregate's sticky is **one test case**, and so is each hot spot resolved during the workshop. A team that does not start writing tests from the invariants after the workshop loses a large part of its value.
+Software Design Event Storming leads naturally into test-driven development. Each invariant on an aggregate's sticky is **one test case**, and so is each hot spot resolved during the workshop. A team that does not start writing tests from the invariants after the workshop loses a large part of the workshop's value.
 
 ### 04.12.1 Turning invariants into PHPUnit tests {#tdd-mapping}
 
@@ -778,7 +778,7 @@ The `Inv-1 (workshop 2026-04-29)` comments are not cosmetic – they point to wh
 
 ### 04.12.2 Domain events as tests {#tdd-events}
 
-The `Command → Event → Policy → Command` sequence from Process Modelling is an acceptance test as it stands:
+The `Command → Event → Policy → Command` sequence from Process Modelling translates directly into an acceptance test:
 
 :::code{language="php" filename="tests/Ordering/PlaceOrderHandlerTest.php"}
 <?php
@@ -840,17 +840,17 @@ The first Event Storming is typically followed by implementing the first Bounded
 
 :::faq{}
 - question: How many people should attend an Event Storming workshop?
-  answer: 'Primary sources give 15–30 people for Big Picture, typically 25–30. A large group is not a mistake: at a long enough wall, it breaks up on its own into clusters that work in parallel, and the facilitator keeps pulling them back to the whole. A smaller group of around ten (2–4 domain experts, 3–5 developers, a PM, and a facilitator) is easier to manage, but it is a compromise: some perspectives on the domain are missing from the room. For Process Modelling and Software Design, 4–8 people are enough; there the focus is the detail of one BC. A detailed breakdown is in the <a href="#big-picture">Big Picture workshop section</a>.'
+  answer: 'Primary sources give 15–30 people for Big Picture, typically 25–30. A large group is not a mistake: at a long enough wall, it breaks up on its own into clusters that work in parallel, and the facilitator keeps pulling them back to the whole. A smaller group of around ten (2–4 domain experts, 3–5 developers, a PM, and a facilitator) is easier to manage, but it is a compromise: some perspectives on the domain are missing from the room. For Process Modelling and Software Design, 4–8 people are enough; there the focus is the detail of one BC. A detailed breakdown is in the <a href="#big-picture">Big Picture workshop – a step-by-step guide section</a>.'
 - question: Can Event Storming be done online?
-  answer: 'It depends on the format, and the author of the technique has firm views on it. In his text <em>Remote EventStorming</em> (2020), Brandolini considers Software Design online quite feasible, Process Modelling conditionally feasible (half a day, 5–15 people, every third session in person), and about Big Picture he writes, verbatim, “Don&#39;t even try.” Online, you lose the parallel conversations at parts of the wall, body language, and the all-day immersion. When you have no other option, run an online Big Picture as a conscious compromise: breakout rooms for parallel discussions, shorter blocks, and breaks every hour. The procedure is in the <a href="#bp-online">Online variant section</a>.'
+  answer: 'It depends on the format, and the author of the technique has firm views on it. In his text <em>Remote EventStorming</em> (2020), Brandolini considers Software Design online quite feasible, Process Modelling conditionally feasible (half a day, 5–15 people, every third session in person), and about Big Picture he writes, verbatim, “Don&#39;t even try.” Online, you lose the parallel conversations at different parts of the wall, body language, and the all-day immersion. When you have no other option, run an online Big Picture as a conscious compromise: breakout rooms for parallel discussions, shorter blocks, and breaks every hour. The procedure is in the <a href="#bp-online">Online variant – Miro/Mural setup section</a>.'
 - question: How should hot spots be handled during the workshop?
   answer: 'The rule is: <strong>do not discuss, only record</strong>. When a question comes up during the workshop that nobody can answer right away, the facilitator immediately writes it on a pink sticky, places it exactly where the question arose, and the workshop continues. Trying to resolve a hot spot on the spot typically takes 15–30 minutes and usually ends without a result, because the answer lies outside the room. After the workshop, each hot spot becomes a ticket assigned to a domain expert, not a developer.'
 - question: 'Who pays for the workshop: product or development?'
   answer: 'Ideally both together. The workshop is an investment in a shared Ubiquitous Language that both sides use. When only one side pays, the other does not take it seriously. If only one side can pay, it should be development: without a workshop, it builds a wrong model and spends three sprints refactoring it. That costs many times more than 4 hours of the domain experts'' time.'
 - question: What if the domain experts use colloquial language and slang (“the chronic late payer stiffed us again”)?
-  answer: 'Run the workshop in the language the experts use in their real work, slang included. Slang is not corrected; it <em>is</em> the Ubiquitous Language. When an expert says “chronic late payer,” write it on the sticky exactly as they said it. In the code, then model a concept with that name (e.g., <code>ChronicLatePayer</code>); add any synonym used in the team as a PHPDoc comment. Language “tidied up” into formal terms gets lost, and a year later nobody knows what the conversation was about again.'
+  answer: 'Run the workshop in the language the experts use in their real work, slang included. Slang is not corrected; it <em>is</em> the Ubiquitous Language. When an expert says “chronic late payer,” write it on the sticky exactly as they said it. Then model a concept with that name in the code (e.g., <code>ChronicLatePayer</code>); add any synonym used in the team as a PHPDoc comment. Once the language is “tidied up” into formal terms, its meaning gets lost, and a year later nobody knows what the conversation was about again.'
 - question: If we only have a solo developer and a PM, can Event Storming be done with two people?
-  answer: 'No, Event Storming with two people loses its point; it rests on confronting multiple perspectives. Use <a href="#domain-storytelling">Domain Storytelling</a> instead, which works with a small group. The PM plays the domain expert, the developer draws the story, and you discuss it step by step. One session gives you usable output for one specific process. Agree on the scope of the story in advance, as described in the <a href="#ds-scope">Scope section</a>. When a third team member joins or more domain experts become available, move on to Big Picture Event Storming.'
+  answer: 'No, Event Storming with two people loses its point; it rests on confronting multiple perspectives. Use <a href="#domain-storytelling">Domain Storytelling</a> instead, which works with a small group. The PM plays the domain expert, the developer draws the story, and you discuss it step by step. One session gives you usable output for one specific process. Agree on the scope of the story in advance, as described in the <a href="#ds-scope">Scope – which story are you actually drawing section</a>. When a third team member joins or more domain experts become available, move on to Big Picture Event Storming.'
 :::
 
 ## 04.14 Further reading {#further-reading}

@@ -131,7 +131,7 @@ boundary. The second belongs outside it and is handled by a saga or a Process Ma
 [Sagas and Process Managers](/sagy-a-process-managery)).
 
 As long as the question is asked in technical terms, the answer is hard to find. Vernon therefore borrows from Evans
-a guideline aimed at the user: *whose job is it to keep this data consistent?*
+a rule of thumb aimed at the user: *whose job is it to keep this data consistent?*
 If the job falls to the user who runs the use case, the rule belongs in one transaction
 and therefore in one aggregate. If it falls to another user or to the system itself, eventual
 consistency is enough. The question uncovers the real invariants of the domain and separates them from rules
@@ -146,7 +146,7 @@ rule from the list above goes through it before the first sketch of the boundari
 2. For each rule, write the sentence “at every moment, it must hold that …”.
    If the sentence makes no sense without the word “eventually,” it is a candidate for a saga.
 3. Draw a preliminary graph of entities. Connect the invariants to the entities they concern.
-4. Outline clusters of entities that share one invariant with an aggregate boundary.
+4. Draw an aggregate boundary around each cluster of entities that share one invariant.
    Clusters without a shared invariant are separate aggregates.
 5. Test the boundary with the question “how many rows get loaded in the worst case?”.
    Calculate the estimate with the method from step 4 in the section [Step-by-step design workflow](#workflow);
@@ -188,8 +188,8 @@ entity *somehow* related to the root. Symptom: the root has 10+ associations, lo
 one aggregate generates dozens of JOINs, and any operation causes a large commit.
 
 Remedy: for each column in an entity inside the aggregate, answer “does its value change
-only in the same transaction as the root, or also on its own?”. Columns with an independent life
-cycle belong in a separate aggregate and are referenced by ID.
+only in the same transaction as the root, or also on its own?”. Columns with an independent
+lifecycle belong in a separate aggregate and are referenced by ID.
 :::
 
 ## 07.05 Transactional consistency: one aggregate per transaction {#transactional-consistency}
@@ -348,7 +348,7 @@ Three proven approaches:
   “pending” indicator. After confirmation (an event from the back end over WebSocket), the indicator is removed.
 - **Read your writes:** the command returns the resulting read model directly
   in the response (it looks up the projection synchronously during the request lifecycle). This works
-  for systems with little distribution, where the projection runs alongside the write model.
+  for systems that are barely distributed, where the projection runs alongside the write model.
 :::
 
 E-commerce checkout is a typical example. Instead of “save the order, decrease stock,
@@ -461,7 +461,7 @@ final class Order extends AggregateRoot
     private Collection $items;
 
     // Asymmetric visibility: anyone can read, only code inside the class can write.
-    // No getter is needed, and state transitions stay the only place of writing.
+    // No getter is needed, and state transitions stay the only code that writes it.
     public private(set) OrderStatus $status;
 
     // The aggregate holds the confirmation time because a domain rule depends on it:
@@ -703,7 +703,7 @@ but only code inside the class may write it.
 
 The state transitions form a closed graph that has to be modeled in full. Each transition
 corresponds to an edge of the graph. Paths missing from the graph are not “not implemented yet”
-but forbidden. The diagram shows the life cycle of the `Order` aggregate:
+but forbidden. The diagram shows the lifecycle of the `Order` aggregate:
 
 :::diagram{fig="07.7-A" title="State diagram of the Order aggregate" src="images/diagrams/21_aggregate_design/order_states.svg"}
 :::
@@ -778,10 +778,10 @@ Every domain operation records an event: `addItem()` as well as all the transiti
 `markPaid()`, `ship()`, and `cancel()`. If any of them stayed silent, projections and sagas would not
 know about the change – and the tests in the chapter [Testing DDD](/testovani-ddd#unit-testy-domeny)
 expect the events.
-`OrderPaid` carries only the identity and the time. Who paid and by what means, the saga knows from the event of the payment
-context; the `Order` aggregate does not care.
+`OrderPaid` carries only the identity and the time. The saga learns who paid and how from the payment context's event; the `Order`
+aggregate does not care.
 
-The book lists the three exceptions the aggregate throws later. `InvalidOrderStateTransitionException`
+Later chapters list the three exceptions the aggregate throws. `InvalidOrderStateTransitionException`
 and `EmptyOrderException` are defined in the chapter
 [Implementation in Symfony 8](/implementace-v-symfony#custom-exception-heading),
 `OrderLockedBySagaException` in the chapter
@@ -833,8 +833,8 @@ final readonly class ShipmentId
 
 Doctrine ORM is the default choice in Symfony projects, and its configuration often
 decides whether the aggregate model stays clean or adapts to the database. Vernon
-covers the aggregate in ch. 10 of IDDD and its persistence in ch. 12, “Repositories.” Six rules for Doctrine
-ORM 3, followed by a list of what Doctrine does not enforce for you:
+covers the aggregate in ch. 10 of IDDD and its persistence in ch. 12, “Repositories.” Six rules apply to Doctrine
+ORM 3; a list of what Doctrine does not enforce for you follows them:
 
 - **Associations only inside the aggregate.** `OneToMany` and `ManyToOne` connect only
   entities within the boundary of the same aggregate. A reference to another aggregate
@@ -1272,7 +1272,7 @@ The cost is an extra layer; the benefit is that Doctrine stops shaping the aggre
 A typical anti-pattern: a `Project` aggregate holds a `OneToMany` collection of tasks.
 With dozens of tasks it works; with thousands it does not. Every load of the aggregate hydrates
 the whole collection, and every flush then goes through the changes of all loaded tasks. Three
-ways out are available, ordered from the cleanest to the most compromised:
+ways out are available, ordered from the cleanest to the one with the most compromises:
 
 - **Split the aggregate.** `Project` and `Task` become separate aggregates,
   and `Task` carries only a `ProjectId` as a reference. The invariant “a task belongs
@@ -1349,9 +1349,10 @@ Reference by ID is a clear rule, but there are several kinds of IDs, and each af
 - **UUID v4 (random).** Random, generatable in a distributed way, unguessable.
   Drawback: the insertion order is not sorted, and with clustered indexes (MySQL/InnoDB)
   this worsens the I/O pattern.
-- **UUID v7 (or ULID).** Sorted by creation time and generated in a distributed way
+- **UUID v7.** Sorted by creation time and generated in a distributed way
   without coordination. **The recommended choice** for most new projects.
-  The `symfony/uid` package provides both `Uuid::v7()` and ULID (`Symfony\Component\Uid\Ulid`).
+  ULID has similar properties and remains an alternative; the `symfony/uid` package provides
+  both `Uuid::v7()` and ULID (`Symfony\Component\Uid\Ulid`).
 - **Sequential integer.** Short, human-readable, fast. Drawbacks: it requires
   a central generator (a DB sequence), reveals the order and count of entities, and is hard to merge
   from multiple DBs (microservices).
@@ -1387,7 +1388,7 @@ from practice on Symfony projects:
 2. **Group the invariants.** Rules that share the same entities are
    candidates for a common aggregate. Whatever is unrelated belongs elsewhere.
 3. **Identify the root.** For each group of invariants, choose one entity
-   that serves as the “entry gate.” Typically, it is the one with the highest domain authority (“Order” vs. “OrderItem”).
+   that serves as the “entry point.” Typically, it is the one with the highest domain authority (“Order” vs. “OrderItem”).
 4. **Estimate the size with pencil and paper.** Vernon demonstrates this on a backlog item:
    a twelve-day sprint, twelve tasks per backlog item, and for each task twelve
    re-estimation entries, which makes 144 nested objects. With lazy loading, one
@@ -1429,7 +1430,7 @@ and policy stickies carry over from it, and hot spots become candidates for inva
 
 - A large aggregate for ORM convenience: “Since we already have a `OneToMany`,
   let's put the order in there too.” Associations are a mapping tool, not a guide to the boundary.
-- A saga where an aggregate should be. A saga cannot hold an invariant that must hold
+- A saga where an aggregate should be. A saga cannot maintain an invariant that must hold
   immediately. The rule “an insurance policy must never be paid without a signed contract”
   cannot tolerate a few seconds of waiting, and that is why it belongs in an aggregate.
 - Domain logic in the read model. Invariants belong in the write model; the projection only reacts.
@@ -1445,7 +1446,7 @@ or modified (the exception for a single operation is described in [07.07](#refer
 and its “independent” identity belongs in the read model, not in the write model. A related
 pattern is the anemic aggregate with public setters. An aggregate with `get/set` for every property
 is a data structure. State transitions should be methods that express domain intent
-(`place()`, `ship()`, `cancel()`).
+(`confirm()`, `ship()`, `cancel()`).
 
 A variant of the same thing at a higher level is state shared through a service. A helper “`OrderService`”
 that reaches into two aggregates is a hidden transaction. As soon as the service itself calls
@@ -1483,7 +1484,7 @@ that reaches into two aggregates is a hidden transaction. As soon as the service
 - doctrine/orm, issue #3620, “OPTIMISTIC_FORCE_INCREMENT” (opened 2013) [[10]](https://github.com/doctrine/orm/issues/3620) – evidence that Doctrine does not increment the root version when a child changes.
 - ddd-crew, *Aggregate Design Canvas* (CC BY 4.0) [[11]](https://github.com/ddd-crew/aggregate-design-canvas) – a nine-field template for modeling workshops.
 - Matthias Noback, *Doctrine ORM and DDD aggregates* (2018) [[12]](https://matthiasnoback.nl/2018/06/doctrine-orm-and-ddd-aggregates/) – the most detailed list of friction points between Doctrine and the aggregate boundary in PHP.
-- In this book, the chapters [CQRS](/cqrs), [Event Sourcing](/event-sourcing), [Sagas and Process Managers](/sagy-a-process-managery), [Outbox Pattern](/outbox-pattern), and [Case Study](/pripadova-studie) follow on, where you will see the workflow applied to a concrete domain.
+- The book continues with [CQRS](/cqrs), [Event Sourcing](/event-sourcing), [Sagas and Process Managers](/sagy-a-process-managery), [Outbox Pattern](/outbox-pattern), and [Case Study](/pripadova-studie), where you will see the workflow applied to a concrete domain.
 
 :::faq{}
 - question: How large should an aggregate be?

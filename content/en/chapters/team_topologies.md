@@ -40,15 +40,15 @@ Conway supports the thesis structurally. Each node of the design corresponds to 
 
 Conway talks about communication structure, not about who reports to whom. The two coincide only where a formal hierarchy really determines who may talk to whom. He uses this to explain why militarily run organizations produce systems that resemble their org chart. Elsewhere, what matters is who works through problems with whom day to day.
 
-Throughout this chapter, “team boundary” therefore means a team that delivers and carries the on-call pager, not a box on an org chart. Team Topologies builds on the same distinction: the first chapter of the book is titled *The Problem with Org Charts*.
+Throughout this chapter, “team boundary” therefore means a team that delivers and is on call, not a box on an org chart. Team Topologies builds on the same distinction: the first chapter of the book is titled *The Problem with Org Charts*.
 
 ### Three cases from practice
 
 1. **Teams split by layer → Layered Architecture.**
-   A company with 30 developers split into a “frontend team,” a “backend team,” and a “DBA team” will produce a three-tier architecture. Each team has its own release cycle, its own CI/CD pipeline, and its own sprint review. At best, the Bounded Context is an internal matter of the backend team; frontend and DBA do not know it exists. *Consequence:* a change to a single domain requirement passes through all three teams and three sprints.
+   A company with 30 developers split into a “frontend team,” a “backend team,” and a “DBA team” will produce a three-tier architecture. Each team has its own release cycle, its own CI/CD pipeline, and its own sprint review. At best, the Bounded Context is an internal matter of the backend team; the frontend and DBA teams do not know it exists. *Consequence:* a change to a single domain requirement passes through all three teams and three sprints.
 
 2. **Teams split by product/stream → a microservice or module per BC.**
-   The same organization, reorganized into a “Catalog team,” an “Ordering team,” a “Billing team,” and a “Warehouse team,” will produce 4 microservices or 4 isolated modules in a monolith, one per Bounded Context. Each team is fully end-to-end: frontend, backend, DB, and devops. Conway's Law still applies; it only received different inputs.
+   The same organization, reorganized into a “Catalog team,” an “Ordering team,” a “Billing team,” and a “Warehouse team,” will produce 4 microservices or 4 isolated modules in a monolith, one per Bounded Context. Each team is fully end-to-end: frontend, backend, DB, and DevOps. Conway's Law still applies; it only received different inputs.
 
 3. **A team without internal boundaries → Big Ball of Mud.**
    Eight developers who all touch everything will not create any Bounded Contexts. The result is one monolith in which *Customer* in billing is the same class as *Customer* in marketing, only with more attributes. The classic consequence: after 18 months, nobody dares change anything, because “it could affect anything.”
@@ -81,7 +81,7 @@ The recommendation has two parts that are often misread as one:
 
 For management, this can be cut down to one sentence. **Every Bounded Context has exactly one owner – a team that has committed to developing it, deploying it, and fixing it at night.** Without such an owner, the BC does not exist architecturally; it is only a folder in the repo.
 
-Test: put the Team Map next to the Context Map. A BC for which you cannot name the team that deploys it and holds on-call for it is a fiction. In the repository, the test takes a machine-checkable form: every Bounded Context directory should have a rule in `CODEOWNERS`. Whatever is not in `CODEOWNERS` has no owner, even if the retro says otherwise.
+Test: put the Team Map next to the Context Map. A BC for which you cannot name the team that deploys it and is on call for it is a fiction. In the repository, the test takes a machine-checkable form: every Bounded Context directory should have a rule in `CODEOWNERS`. Whatever is not in `CODEOWNERS` has no owner, even if the retro says otherwise.
 :::
 
 For many organizations, the consequence is uncomfortable: **in a healthy state, the Context Map and the Team Map are nearly isomorphic**. With 7 BCs and 4 teams, you either have a mismatch (3 BCs have no owner) or one team owns 2+ BCs (a deliberate decision, not an oversight). The relationships on a Context Map are covered in detail in the chapter on [Context Mapping](/context-mapping).
@@ -103,7 +103,7 @@ None of these scenarios is an acute crisis. Conway's Law gives the system enough
 
 ## 05.03 Team Topologies – 4 team types (Skelton & Pais 2019) {#team-topologies-typy}
 
-In 2019, Matthew Skelton and Manuel Pais published *Team Topologies: Organizing Business and Technology Teams for Fast Flow* [[3]](https://teamtopologies.com/book). In it, they described systematically for the first time what types of teams an organization should have and how those teams should communicate. The book does not prescribe a process the way SAFe or LeSS do. It supplies a vocabulary for organizational design, which DDD lacks in Vernon's work.
+In 2019, Matthew Skelton and Manuel Pais published *Team Topologies: Organizing Business and Technology Teams for Fast Flow* [[3]](https://teamtopologies.com/book). In it, they described systematically for the first time what types of teams an organization should have and how those teams should communicate. The book does not prescribe a process the way SAFe or LeSS do. It supplies a vocabulary for organizational design, something DDD lacks even in Vernon's treatment.
 
 The second edition came out on September 23, 2025 [[4]](https://itrevolution.com/product/team-topologies-second-edition/). The subtitle changed from “business and technology teams” to “business and technology,” and the framework now also reaches beyond IT. The authors promoted cognitive load to the main design principle and, together with Dr. Laura Weis, published a model for it with more than twenty factors in four groups. The text below is based on the first edition, on which the established terminology rests.
 
@@ -126,9 +126,9 @@ Skelton and Pais distinguish 4 team types. Anything else (the classic “enterpr
 
 **Provides a self-service platform for stream-aligned teams.** A platform team runs the internal developer platform (IDP). That includes CI/CD templates, the observability stack (Prometheus, Grafana, Sentry), Kubernetes, secrets management, templates for new BCs, and the developer portal.
 
-The word that matters is **self-service**. A stream-aligned team does not file a ticket with the platform (“I need a new Postgres”) and wait a week. It clicks the database together itself in the portal or deploys it through an IaC module the platform team maintains. When the platform works as a ticket queue, it becomes a bottleneck (an anti-pattern in section 05.08).
+The word that matters is **self-service**. A stream-aligned team does not file a ticket with the platform (“I need a new Postgres”) and wait a week. It provisions the database itself through the portal or deploys it through an IaC module the platform team maintains. When the platform works as a ticket queue, it becomes a bottleneck (an anti-pattern in section 05.08).
 
-The authors do not define the platform as a single team but as a grouping of other teams that delivers a compelling internal product to stream-aligned teams. A large platform can therefore have its own stream-aligned teams inside it for individual services. The book gives no ratio of the “one platform team per hundred developers” kind.
+The authors do not define the platform as a single team but as a grouping of other teams that delivers a compelling internal product to stream-aligned teams. A large platform can therefore have its own stream-aligned teams inside it for individual services. The book gives no ratio such as “one platform team per hundred developers.”
 
 The scope of the platform is set by the concept of the **Thinnest Viable Platform**: the platform should be only as thick as necessary. The smallest working TVP is a wiki page listing approved services and how to use them. Only when that stops being enough do you add automation, and people along with it.
 
@@ -140,7 +140,7 @@ The scope of the platform is set by the concept of the **Thinnest Viable Platfor
 
 **A team of specialists that helps a stream-aligned team adopt a new technique or technology.** Classic assignments: “teach them TDD,” “introduce CQRS,” “help with the migration to K8s,” “get event sourcing going with them.”
 
-What is time-limited is the *collaboration*, not the team. The book speaks of a dependency that should end after a few weeks or months. The enabling team as a unit lives on and moves to the next stream-aligned team that is taking something on.
+What is time-limited is the *collaboration*, not the team. The book speaks of a dependency that should end after a few weeks or months. The enabling team as a unit lives on and moves to the next stream-aligned team that is currently adopting something new.
 
 An enabling team is often confused with a Center of Excellence, although the two differ substantially:
 
@@ -183,7 +183,7 @@ Alongside team types, Skelton and Pais define 3 (and only 3) permitted modes of 
 
 **Two teams work on a problem together, intensively.** They share a backlog, plan together, and review each other's code. The mode is *highly productive but expensive*: it doubles meetings, blurs responsibility, and raises the cognitive load of both teams. That is why it is explicitly **time-limited**.
 
-- **When:** when discovering a new problem (discovery), during a major refactoring, when bootstrapping a new BC.
+- **When:** during discovery of a new problem, during a major refactoring, when bootstrapping a new BC.
 - **When to end it:** as soon as the interface is clear, the teams move to X-as-a-Service.
 - **Mapping to DDD:** Partnership / Shared Kernel from the Context Map.
 - **Trap:** permanent Collaboration → the two teams are in effect *one team*, and merging them only acknowledges it.
@@ -201,7 +201,7 @@ Alongside team types, Skelton and Pais define 3 (and only 3) permitted modes of 
 
 **An enabling team helps a stream-aligned team acquire new know-how.** The mode lasts weeks to months, with an end agreed at the start. It works interactively: pair programming, code review, workshops. The goal: the stream-aligned team *will be able to do it on its own*. Then the enabling team moves on to another stream-aligned team.
 
-Facilitating has no direct equivalent on the Context Map, which deals with relationships between BCs, not skills inside a BC. Watch the time limit: Facilitating that lasts a year or longer turns, by definition, into a Center of Excellence.
+Facilitating has no direct equivalent on the Context Map, which deals with relationships between BCs, not skills inside a BC. Watch the time limit: Facilitating that lasts a year or longer in effect turns into a Center of Excellence.
 
 ### Mapping to the Context Map has limits {#mody-vs-context-map}
 
@@ -225,7 +225,7 @@ The term Inverse Conway Maneuver was coined by ThoughtWorks consultants Jonny Le
 
 1. **Define the target architecture.** Typically a Context Map from DDD, that is, a list of Bounded Contexts and the relationships between them. Without this step, there is nothing to copy. Details are in the chapter on [Context Mapping](/context-mapping).
 
-2. **Count the stream-aligned teams.** Rule of thumb: 1 BC = 1 team. Six BCs mean six stream-aligned teams. With three current teams (frontend, backend, DBA), that implies a reorganization into six vertical teams, from existing people or through hiring.
+2. **Work out how many stream-aligned teams you need.** Rule of thumb: 1 BC = 1 team. Six BCs mean six stream-aligned teams. With three current teams (frontend, backend, DBA), that implies a reorganization into six vertical teams, from existing people or through hiring.
 
 3. **Reorganize: dissolve horizontal teams, assemble vertical stream-aligned teams.**
    This is the step where the maneuver usually fails. Frontend people do not want to be “on the Catalog team”; they want to sit with the other frontend developers. Managers do not want to trade a team of 12 for a team of 7. This phase needs strong backing from the CTO/VP of Engineering.
@@ -309,7 +309,7 @@ The rubric below is a tool of this book, not a tool from Team Topologies. The au
 
 Using it takes little effort: a 30-minute workshop once a quarter. Each member rates five areas on a scale of 1–5 – domain and technical complexity (intrinsic), platform stability and documentation quality (extraneous, inverted), and room for learning (germane).
 
-High scores on items 1+2 mean the team has its intrinsic load under control. High scores on 3+4 show that the platform team works and extraneous load is low. A high score on item 5 indicates capacity for germane load.
+High scores on items 1+2 mean the team has its intrinsic load under control. High scores on items 3+4 show that the platform team works and extraneous load is low. A high score on item 5 indicates capacity for germane load.
 
 *If the average on item 5 is below 3, the team is in crisis mode: no new BCs, no new technologies. Stabilize extraneous load first.*
 
@@ -348,7 +348,7 @@ Question: “Do I have at least 2 hours every sprint for improvement / learning 
 Score 1–5: __
 Comment: ____________________________________________
 
-## Evaluation (filled in by the team lead after collecting from all team members)
+## Evaluation (filled in by the team lead after collecting responses from all team members)
 
 Average of 1+2 (intrinsic capacity): __
 Average of 3+4 (extraneous pressure): __
@@ -466,7 +466,7 @@ Two stream-aligned teams commit to the same Bounded Context because “it makes 
 1. Can you name the *single* owning team for each BC and find it in `CODEOWNERS`?
 2. Do all stream-aligned teams have *all* the roles needed to deliver independently?
 3. Is there a unit (CoE, ARB, “architecture board”) that approves the technical decisions of stream-aligned teams?
-4. When a stream-aligned team wants a new Postgres, does it click for one or file a ticket?
+4. When a stream-aligned team wants a new Postgres, does it provision one with a click, or file a ticket?
 5. Is every interaction between 2 teams explicitly Collaboration / X-as-a-Service / Facilitating?
 
 If you answer “no” / “yes (CoE)” / “file a ticket” to 2+ questions, you have work ahead of you.
@@ -476,7 +476,7 @@ If you answer “no” / “yes (CoE)” / “file a ticket” to 2+ questions, 
 
 The Inverse Conway Maneuver is a deep organizational change: teams split, managers are reassigned, and people may lose seniority or “their corner.” Without management support (CTO, VP of Engineering, People Ops), it will fail.
 
-Talk to management **in its language, not the language of DDD**. Managers do not value a “more accurate domain model” or “more clearly bounded Bounded Contexts”; they value metrics.
+Management is addressed **in its own language, not the language of DDD**. Managers do not value a “more accurate domain model” or “more clearly bounded Bounded Contexts”; they value metrics.
 
 ### Arguments that work (DORA metrics) {#dora-metriky}
 
@@ -507,9 +507,9 @@ In 2004, sociologist Ron Westrum published a typology of organizational cultures
 | Aspect | Pathological (power-oriented) | Bureaucratic (rule-oriented) | Generative (performance-oriented) |
 |---|---|---|---|
 | Cooperation | Low | Modest | High |
-| Failure | Leads to scapegoating | Leads to holding someone accountable | Leads to inquiry into causes |
-| New ideas | Crushed | Treated as a problem | Welcomed |
-| Information sharing | Hidden | Ignored | Actively encouraged |
+| Failure | Leads to scapegoating | Leads to justice | Leads to inquiry into causes |
+| New ideas | Crushed | Lead to problems | Implemented |
+| Messengers of bad news | Shot | Neglected | Trained |
 
 **Team Topologies works only in a generative culture.** In a pathological culture (the manager punishes mistakes, hierarchy is everything), stream-aligned teams will not get autonomy. Leadership wants a checkpoint, so the platform team turns into a gatekeeper. In a bureaucratic culture (precise roles, formal processes), the reorganization goes through, but the working relationships stay the same. Conway's Law returns through formal approvals.
 

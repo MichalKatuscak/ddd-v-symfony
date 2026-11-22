@@ -427,7 +427,7 @@ The *Specifications* paper contains two follow-up patterns that made it into nei
 The method belongs in the `Specification` interface, not only in the composite: `AndSpecification` calls it on its children, which it knows only as `Specification`. `CompositeSpecification` supplies a default body, so leaf specifications do not have to add anything:
 
 :::code{language="php" filename="src/SharedKernel/Domain/Specification/Specification.php + CompositeSpecification.php (extension with the remainder specification)"}
-// The interface keeps and/or/not from section 08.02; only a fifth method is added.
+// The interface keeps and/or/not from the full interface above; only a fifth method is added.
 interface Specification
 {
     /** @param T $candidate */
@@ -646,13 +646,13 @@ The combinator implements `QuerySpecification`, but its operands do not have to 
 
 Static analysis, on the other hand, is stricter than runtime. The `and()` method in `CompositeSpecification` declares the return type `Specification`, so both PHPStan and Psalm reject the composed specification as input to `match()`, even though it passes at runtime. The caller narrows the type itself, for example with `assert($promo instanceof QuerySpecification)` before calling `match()`.
 
-The parameter-name trap disappears as well: `Criteria` generates its own placeholders, so two sub-specifications with the same threshold value do not overwrite each other.
+There is also no risk of parameter-name collisions, which a manual `setParameter()` in a QueryBuilder invites: `Criteria` generates its own placeholders, so two sub-specifications with the same threshold value do not overwrite each other.
 
 The real limits lie elsewhere. `Criteria` compares strictly in `eq` and `neq`, so comparing `DateTimeImmutable` instances behaves differently than in SQL. Custom DQL functions, joins, aggregations, and subqueries cannot be expressed. Fields in the expression refer to entity properties, not columns, so a rule over an association cannot get into the expression without `addCriteria()` and a manual join. For such a query, the right choice remains a dedicated repository method (`findOrdersEligibleForPromo()`) that writes the rule directly in DQL and is tied to the in-memory specification by a contract test.
 
-The whole framework from this section also exists ready-made. `happyr/doctrine-specification` has over 900,000 installs, supports Doctrine ORM 3, and extends the repository with `match()`; rules are composed through `Spec::andX()` and `Spec::orX()`. It also separates filtering from result modifiers (ordering, hydration), which the hand-rolled skeleton in this chapter cannot do. The examples above explain what the package does internally. In a project where specifications are not the subject of teaching, the package is the cheaper choice.
+The whole framework from this section also exists ready-made. `happyr/doctrine-specification` supports Doctrine ORM 3 and extends the repository with `match()`; rules are composed through `Spec::andX()` and `Spec::orX()`. It also separates filtering from result modifiers (ordering, hydration), which the hand-rolled skeleton in this chapter cannot do. The examples above explain what the package does internally. In a project where specifications are not the subject of teaching, the package is the cheaper choice.
 
-For a deep theoretical grounding of the pattern: Evans, E., *Domain-Driven Design* (2003), chapter 9, *Making Implicit Concepts Explicit*; Evans & Fowler, the paper *Specifications* (1997), available at martinfowler.com. Practical application to aggregates: Vernon, V., *Implementing Domain-Driven Design* (2013). For the Doctrine part: Gomez, K., *On Taming Repository Classes in Doctrine… Among other things* (2015), and the `doctrine/collections` documentation on `Criteria` and `Selectable`.
+For a deep theoretical grounding of the pattern: Evans, E., *Domain-Driven Design* (2003), chapter 9, *Making Implicit Concepts Explicit*; Evans & Fowler, the paper *Specifications* (1997), available at martinfowler.com. Practical application to aggregates: Vernon, V., *Implementing Domain-Driven Design* (2013). For the Doctrine part: Eberlei, B., *On Taming Repository Classes in Doctrine* (2013); Gomez, K., *On Taming Repository Classes in Doctrine… Among other things* (2015), and the `doctrine/collections` documentation on `Criteria` and `Selectable`.
 
 ## 08.03 Domain Services {#domain-services}
 
@@ -674,11 +674,11 @@ The fourth typical case is a **coordinator of two aggregates** – an operation 
 
 Domain Service is the most frequently misused pattern in DDD. Developers used to classic layered architecture reflexively create `OrderService`, `CustomerService`, and `InvoiceService`, move the logic out of the entities into them, and produce an [anemic domain model](/anti-vzory).
 
-Before a Domain Service is created, go through three checking questions:
+Before a Domain Service is created, go through three questions:
 
 1. **Does this operation naturally belong to some entity?** (= it is behavior over a single identity, and the aggregate can perform it without outside help) – if so, it does *not* belong in a Domain Service.
 2. **Is it really a domain operation, or an application one?** A Domain Service contains domain rules. An Application Service coordinates (transactions, authorization, events). If your “domain” service would have to call `EntityManager->flush()`, it is an Application Service.
-3. **Is it rather an infrastructure detail?** Sending an e-mail, hashing a password, reading from an external API – these are not domain operations but infrastructure.
+3. **Is it rather an infrastructure detail?** Sending an email, hashing a password, reading from an external API – these are not domain operations but infrastructure.
 
 ### Example: MoneyTransferService {#ds-priklad}
 
@@ -735,9 +735,9 @@ You can recognize a “real” Domain Service by three traits:
 
 1. **No state** – the class keeps nothing of its own between calls. It works with the objects it receives as parameters.
 2. **No persistence calls** – `$from->withdraw()` and `$to->deposit()` mutate the state of the aggregates, but saving them is left to the Application Service or command handler. A Domain Service never calls `$em->flush()`.
-3. **It throws domain exceptions** – `InsufficientFundsException`, `\DomainException` – not `\RuntimeException` or HTTP status codes.
+3. **It throws domain exceptions** – `InsufficientFundsException`, or a bare `\DomainException` as an acknowledged shortcut – not `\RuntimeException` or HTTP status codes.
 
-The example follows Evans's account: the service changes both accounts, and the handler that calls it saves them in one transaction. The [Aggregate Design](/navrh-agregatu#transactional-consistency) chapter presents the same transfer as an anti-pattern because it breaks the “one aggregate per transaction” rule. It holds up where the team deliberately chooses one of the exceptions described in the section [When the guideline gets broken](/navrh-agregatu#breaking-the-rule). Otherwise, the domain service keeps only the decision (sufficient funds, matching currencies), and a saga splits the transfer itself into two transactions.
+The example follows Evans's account: the service changes both accounts, and the handler that calls it saves them in one transaction. The [Aggregate Design](/navrh-agregatu#transactional-consistency) chapter presents the same transfer as an anti-pattern because it breaks the “one aggregate per transaction” rule. It holds up where the team deliberately chooses one of the exceptions described in the section [When to break the rule](/navrh-agregatu#breaking-the-rule). Otherwise, the domain service keeps only the decision (sufficient funds, matching currencies), and a saga splits the transfer itself into two transactions.
 
 The first trait is often tightened into “a domain service must not have a repository in its constructor.” As a rule, that does not hold up, and the sources disagree on it. Vladimir Khorikov distinguishes between a *pure* and an *impure* domain service: the latter reaches into an external system because the domain decision cannot be made without it. Matthias Noback places the repository interface in the Domain layer precisely because domain code is supposed to work with it. Vernon's objection, the one most often cited in this debate, is also aimed at injecting a repository into an **aggregate**, not into a service.
 
@@ -751,11 +751,11 @@ The most common mistake: a class in `Domain/Service/` that takes `EntityManager`
 
 ### Domain Service vs. Application Service vs. Infrastructure Service {#ds-srovnani}
 
-A class with the `Service` suffix shows up in the code almost every time. What sets them apart is which of the three roles they fill. The table sums up the differences worth asking about in code review:
+Almost every codebase has classes with the `Service` suffix. What sets them apart is which of the three roles they fill. The table sums up the differences worth asking about in code review:
 
 | Aspect | Domain Service | Application Service | Infrastructure Service |
 |---|---|---|---|
-| Purpose | Domain logic without a natural owner | Use case coordination (transactions, authorization, events) | Technical integration (DB, e-mail, external API) |
+| Purpose | Domain logic without a natural owner | Use case coordination (transactions, authorization, events) | Technical integration (DB, email, external API) |
 | Layer | Domain | Application | Infrastructure |
 | Dependencies | Domain types and domain interfaces (entities, VOs, other Domain Services) | Repositories, Event Bus, Domain Services, Authorization | HTTP clients, libraries (Mailer, Stripe SDK), filesystem |
 | State | Stateless | Stateless (one-off handler) | Often stateless, but may hold a connection pool |
@@ -773,7 +773,7 @@ A uniform `*Service` suffix erases the difference between the three roles in the
 When you cannot clearly decide whether a class is a Domain or an Application Service, it usually **mixes both roles**. Split it: the domain logic goes into a Domain Service in `Domain/Service/`, the coordination into a command handler in `Application/Handler/`. Make the Domain Service test run without the Symfony kernel – if it cannot, an infrastructure leak remains.
 :::
 
-Related topics: [DDD Building Blocks – Domain services](/zakladni-koncepty#domain-services), [Anti-pattern: Anemic Domain Model](/anti-vzory), [CQRS – Application Handler](/cqrs).
+Related topics: [DDD Building Blocks – Domain Services](/zakladni-koncepty#domain-services), [Anti-pattern: Anemic Domain Model](/anti-vzory), [CQRS – Application Handler](/cqrs).
 
 Citations: Evans, E., *Domain-Driven Design* (2003), chapter 5, *A Model Expressed in Software*; Vernon, V., *Implementing Domain-Driven Design* (2013), chapter 7.
 
@@ -789,7 +789,7 @@ For most aggregates, the constructor is enough. A Factory is useful when:
 
 - Creating the aggregate requires validation that cannot be done only *after* construction (e.g., *“an order placed together with its items (`placePhysical()` below) must have at least one, otherwise it is not created”*).
 - Creation is polymorphic – different inputs produce different subtypes of the same aggregate (for example, `Order::placePhysical()` vs. `Order::placeDigital()`).
-- Creation requires an external lookup – a raw e-mail arrives from a REST API, and the Factory converts it to a `CustomerId` through `CustomerLookup`.
+- Creation requires an external lookup – a raw email arrives from a REST API, and the Factory converts it to a `CustomerId` through `CustomerLookup`.
 - Mapping from a DTO or raw payload is so convoluted that it would clutter the domain object's constructor with transport-layer details.
 
 ### When not to use it {#fac-kdy-ne}
@@ -910,7 +910,7 @@ final class Order extends AggregateRoot
 }
 :::
 
-The `placePhysical()` signature takes the list of items right away to show the invariant “an order without items is not created” enforced at creation. The canonical `Order` in this book adds items through `addItem(ProductId $productId, int $quantity, Money $unitPrice)` and allows an empty order; the invariant is then guarded by `confirm()`. The canonical factory `placeWithItems(CustomerId $customerId, array $items)` with primitive rows, introduced in the [Outbox Pattern](/outbox-pattern#order-aggregate-heading) chapter, takes the same route: it adds the items through `addItem()` and confirms the order right away. Both variants are defensible; choosing between them decides whether the aggregate may exist in a work-in-progress state.
+The `placePhysical()` signature takes the list of items right away to show the invariant “an order without items is not created” enforced at creation. The canonical `Order` in this book adds items through `addItem(ProductId $productId, int $quantity, Money $unitPrice)` and allows an empty order; the invariant is then guarded by `confirm()`. The canonical factory `placeWithItems(CustomerId $customerId, array $items)` with primitive rows, introduced in the [Outbox Pattern](/outbox-pattern#order-aggregate-heading) chapter, takes the same route: it adds the items through `addItem()` and confirms the order right away. Both variants are defensible; choosing between them decides whether the aggregate may exist in the Draft state.
 
 Three advantages of a static method factory over a separate Factory class:
 
@@ -1101,7 +1101,7 @@ The related division by feature is covered in the section [Vertical Slice Archit
 
 The Symfony skeleton and MakerBundle create folders by technical role: `src/Entity/` for entities, `src/Repository/` for repositories, `src/Controller/` for controllers. Teams add `src/Service/` for “everything else.” This division is called **type packaging**, and in non-trivial domains it does harm:
 
-- **It hides the domain**. The directories do not tell you whether this is an e-shop, a bank, or an insurance system; all you see are entities and controllers.
+- **It hides the domain**. The directories do not tell you whether this is an online store, a bank, or an insurance system; all you see are entities and controllers.
 - **It forces horizontal layers**. Changing one domain rule often means editing files in five folders instead of in one module.
 - **Modularity erodes**. `OrderEntity` and `InvoiceEntity` sit side by side, so it is not obvious that they must not communicate directly.
 
@@ -1168,11 +1168,11 @@ The modular monolith as a whole is covered in the chapter [DDD and Microservices
 
 Convention alone is not enough – developers under pressure forget that `App\Billing\` must not call `App\Ordering\`. The rule is therefore enforced by a **test** that runs in CI and breaks the build on a violation. The principle is the same for every tool: dependency rules live as versioned definitions next to the code, and the pipeline checks them on every commit. For the modular project in this chapter, there are typically three rules:
 
-1. `App\Ordering` must not depend on `App\Billing`, `App\Inventory`, or `App\Shipping` – integration between BCs happens exclusively through integration events ([Outbox](/outbox-pattern)). The exception is identifiers of other contexts (`App\*\Domain\ValueObject\*Id`): an aggregate refers to another aggregate precisely through its ID ([Aggregate Design](/navrh-agregatu#references-by-id)).
+1. `App\Ordering` must not depend on `App\Billing`, `App\Inventory`, or `App\Shipping` – integration between BCs happens exclusively through integration events ([Outbox](/outbox-pattern)). The exceptions are identifiers of other contexts (`App\*\Domain\ValueObject\*Id`): an aggregate refers to another aggregate precisely through its ID ([Aggregate Design](/navrh-agregatu#references-by-id)).
 2. `App\Ordering\Domain` must not import anything from `Symfony`, from the runtime part of Doctrine ORM (`EntityManager`, `QueryBuilder`), or from its own Application and Infrastructure layers. There are three deliberate exceptions. The `Symfony\Component\Uid` component generates identifiers (`Uuid::v7()`). The book puts the `Doctrine\ORM\Mapping` mapping attributes directly on domain classes (see [the mapping choice](/implementace-v-symfony#mapping-volba-heading)). The aggregate's collections and the `Criteria` in specifications are built on the `doctrine/collections` library.
 3. `App\Ordering\Application` must not know `App\Ordering\Infrastructure` – orchestration depends on an interface from Domain, not on the adapter.
 
-PHP has two established tools. [phparkitect](https://github.com/phparkitect/arkitect) writes rules as PHP definitions (a fluent API over a set of classes) in a `phparkitect.php` file at the project root:
+PHP has two established tools. [phparkitect](https://github.com/phparkitect/arkitect) expresses rules as PHP definitions (a fluent API over a set of classes) in a `phparkitect.php` file at the project root:
 
 :::code{language="bash" filename="Installation and running"}
 composer require --dev phparkitect/phparkitect
@@ -1186,12 +1186,12 @@ The second option is [Deptrac](https://github.com/deptrac/deptrac), which descri
 :::callout{type="pattern"}
 ### Without architecture tests, Modules is only a wish {#phparkitect-tip-heading}
 
-Without enforcement in CI, a modular organization does not last. A few sprints under hot-fix pressure are enough for the modules to become entangled again; getting back is then a refactoring of its own, not a one-file change. Introduce phparkitect or `deptrac` **from the first commit** and keep the build green. It costs one configuration file in the repository, and the boundaries hold even when the fifth new developer arrives who has not read Evans.
+Without enforcement in CI, a modular organization does not last. A few sprints under hot-fix pressure are enough for the modules to become entangled again; getting back is then a refactoring of its own, not a one-file change. Introduce phparkitect or `deptrac` **from the first commit** and keep the build green. It costs one configuration file in the repository, and the boundaries hold even when a fifth new developer who has not read Evans joins.
 
 Documentation: [github.com/phparkitect/arkitect](https://github.com/phparkitect/arkitect); alternative: [deptrac/deptrac](https://github.com/deptrac/deptrac).
 :::
 
-Related: [Horizontal vs. vertical division](/architektonicke-styly#vertical-slice), [Context Mapping](/context-mapping), [Implementation in Symfony 8](/implementace-v-symfony), [Outbox Pattern](/outbox-pattern) (communication between modules through events).
+Related: [Horizontal vs. vertical division](/architektonicke-styly#vertical-slice), [Bounded Context and Context Mapping](/context-mapping), [Implementation in Symfony 8](/implementace-v-symfony), [Outbox Pattern](/outbox-pattern) (communication between modules through events).
 
 Citations: Evans, E., *Domain-Driven Design* (2003), chapter 5, *A Model Expressed in Software*, section *Modules*; Vernon, V., *Implementing Domain-Driven Design* (2013), chapter 9, *Modules*; phparkitect documentation, [github.com/phparkitect/arkitect](https://github.com/phparkitect/arkitect).
 
@@ -1201,7 +1201,7 @@ The table sums up how the four patterns of this chapter relate to the aggregate,
 
 | Pattern | Relation to Aggregate | Relation to Domain Event | Relation to Bounded Context |
 |---|---|---|---|
-| Specification | Validates an aggregate invariant or filters a list of aggregates | A rule that triggers an event (e.g., *OrderEligibleForFreeShipping*) | The rule lives inside the BC; only the pattern skeleton is shared in the SharedKernel |
+| Specification | Validates an aggregate invariant or filters a list of aggregates | A rule that triggers an event (e.g., *OrderQualifiedForFreeShipping*) | The rule lives inside the BC; only the pattern skeleton is shared in the SharedKernel |
 | Domain Service | Coordinates 2+ aggregates without linking them by a dependency | Calls aggregates, which then emit events | Lives inside the BC; cross-BC coordination belongs in an Application Service / saga |
 | Factory | Creates an aggregate with a validated initial state | Usually records the first event on creation (*OrderPlaced*) | Lives inside the BC; there is no Factory for cross-BC objects |
 | Module | Groups all aggregates of a BC into one package | Defines the boundary that events cross (Outbox) | 1 module = 1 BC (the preferred application) |
@@ -1237,7 +1237,7 @@ Specifications, Domain Services, Factories, and Modules are four patterns from E
 - **Factories** handle complex aggregate creation. The preferred form is a named constructor (a static method on the aggregate) with a private constructor. A separate Factory class comes into play only when you need DI dependencies.
 - **Modules** organize code according to the Ubiquitous Language, not according to technical layers. In Symfony 8, the default PSR-4 mapping of `App\` to `src/` is enough. The real cost lies in the published module interface and in enforcing the boundaries in CI with phparkitect or deptrac.
 
-The list of skipped patterns does not end there. Evans's *Supple Design* chapter contains eight more patterns: Intention-Revealing Interfaces, Side-Effect-Free Functions, Assertions, Standalone Classes, Closure of Operations, Declarative Design, Drawing on Established Formalisms, and Conceptual Contours. The book does not cover them systematically, because they are patterns at the level of individual methods and signatures, not building blocks of the model. They are the next reading for continuing in tactical design.
+The list of skipped patterns does not end there. Evans's *Supple Design* chapter contains eight more patterns: Intention-Revealing Interfaces, Side-Effect-Free Functions, Assertions, Standalone Classes, Closure of Operations, Declarative Design, Drawing on Established Formalisms, and Conceptual Contours. The book does not cover them systematically, because they are patterns at the level of individual methods and signatures, not building blocks of the model. They are the natural next reading for going deeper into tactical design.
 
 Together, the four patterns of the chapter keep the aggregate at a reasonable size, the domain separate from infrastructure, and the project readable even after a year of development. They are introduced gradually. For the first iteration, *1 module = 1 BC*, a named constructor for the 2–3 main aggregates, and a Domain Service wherever there used to be an owner-less “*Service” are enough. Specifications pay off once a second or third combination of the same rule appears.
 
@@ -1247,13 +1247,13 @@ How aggregates behave at thousands of transactions per second, where DDD has ove
 - question: 'When exactly does the Specification Pattern pay off?'
   answer: 'It pays off when you need the same or a related rule in at least two places, or when you apply it both in the domain and in the repository through <code>QuerySpecification</code>. A rule used once and one line long does not need a separate class; it belongs inline. The main test: does the rule have a domain name that the team uses in discussions (<em>premium customer</em>, <em>eligible for free shipping</em>)? If so, a Specification gives that name code. A class named <code>OrderTotalGreaterThanSpec</code> is only an operator and belongs back in an inline if. Details in the <a href="#spec-kdy">Specification – When to use it section</a>.'
 - question: 'Should a Domain Service have state?'
-  answer: 'No. A Domain Service is <strong>stateless</strong> by definition – no instance variables that change between calls, no internal cache, no counter. With state, idempotence and safety under concurrency are lost. Dependencies, however, are a different topic from state, and the answer there is not categorical: a <code>Mailer</code> or an HTTP client really does push the service into the Application or Infrastructure layer, while on repositories the sources disagree. Khorikov allows an <em>impure</em> domain service, and Noback places the repository interface directly in the Domain layer. The guideline: first consider whether the caller should supply the data; when you cannot get it any other way, a dependency on a domain interface is acceptable. Details in the <a href="#ds-priklad">Example: MoneyTransferService section</a> and the <a href="#ds-srovnani">comparison table</a>.'
+  answer: 'No. A Domain Service is <strong>stateless</strong> by definition – no instance variables that change between calls, no internal cache, no counter. With state, predictability (the result depends on earlier calls) and safety under concurrency are lost. Dependencies, however, are a different topic from state, and the answer there is not categorical: a <code>Mailer</code> or an HTTP client really does push the service into the Application or Infrastructure layer, while on repositories the sources disagree. Khorikov allows an <em>impure</em> domain service, and Noback places the repository interface directly in the Domain layer. The guideline: first consider whether the caller should supply the data; when you cannot get it any other way, a dependency on a domain interface is acceptable. Details in the <a href="#ds-priklad">Example: MoneyTransferService section</a> and the <a href="#ds-srovnani">comparison table</a>.'
 - question: 'Factory method or Factory class – how to decide?'
   answer: 'The default choice is a <strong>named constructor</strong> (a static method on the aggregate). In chapter 11, <em>Factories</em>, Vernon (2013) puts the factory method on the aggregate root first and treats a separate factory only as the second option, at the service level. Mathias Verraes described the PHP form with a private constructor in <em>Named Constructors in PHP</em> (2014). A separate Factory class comes into play when creating the aggregate requires DI dependencies – typically <code>CartRepository</code>, <code>PricingService</code>, <code>ClockInterface</code>, or an external lookup. A single service can be passed to a static method as a parameter, but with several dependencies every caller would have to obtain them. A Factory class without a single DI dependency that only calls <code>new Order(...)</code> is a redundant layer and should be deleted. Details in the <a href="#fac-class">Pattern 2: Factory class section</a>.'
 - question: 'How do you enforce boundaries between Modules in a PHP project?'
-  answer: 'Convention alone does not last – a developer under “do it fast” pressure adds a cross-BC import in five minutes. Reliable enforcement requires <strong>a tool in CI</strong>: <a href="https://github.com/phparkitect/arkitect" target="_blank" rel="noopener">phparkitect</a> or <a href="https://github.com/deptrac/deptrac" target="_blank" rel="noopener">deptrac</a>. Rules such as “App\\Ordering must not depend on App\\Billing” or “App\\Ordering\\Domain must not call EntityManager” break the CI build on a violation. It costs one configuration file, and the modular organization survives even the fifth new developer. Details in the <a href="#mod-phparkitect">Architecture testing section</a>.'
+  answer: 'Convention alone does not last – a developer under “do it fast” pressure adds a cross-BC import in five minutes. Reliable enforcement requires <strong>a tool in CI</strong>: <a href="https://github.com/phparkitect/arkitect" target="_blank" rel="noopener">phparkitect</a> or <a href="https://github.com/deptrac/deptrac" target="_blank" rel="noopener">deptrac</a>. Rules such as “App\Ordering must not depend on App\Billing” or “App\Ordering\Domain must not call EntityManager” break the CI build on a violation. It costs one configuration file, and the modular organization survives even the fifth new developer. Details in the <a href="#mod-phparkitect">Architecture testing section</a>.'
 - question: 'What should the namespace of a class that sits on the boundary of two Bounded Contexts look like?'
-  answer: 'In clean DDD, <strong>no class sits on the boundary of two BCs</strong>. Such a case signals that the boundary is drawn wrong or that you need an <a href="/context-mapping">Anti-Corruption Layer</a> (ACL). The concrete solution: each BC has its <em>own</em> type with its own namespace. <code>App\\Ordering\\Domain\\ValueObject\\CustomerId</code> in the Ordering context, <code>App\\Billing\\Domain\\ValueObject\\CustomerId</code> in the Billing context, or mapping through events. If a truly universal concept exists (<code>Money</code>, <code>Currency</code>, <code>Country</code>), it belongs in the <strong>SharedKernel</strong> – but that package must be deliberately small, stable, and agreed on by all teams. Related: <a href="#mod-bc">Module as a Bounded Context</a>.'
+  answer: 'In clean DDD, <strong>no class sits on the boundary of two BCs</strong>. Such a case signals that the boundary is drawn wrong or that you need an <a href="/context-mapping">Anti-Corruption Layer</a> (ACL). The concrete solution: each BC has its <em>own</em> type with its own namespace. <code>App\Ordering\Domain\ValueObject\CustomerId</code> in the Ordering context, <code>App\Billing\Domain\ValueObject\CustomerId</code> in the Billing context, or mapping through events. If a truly universal concept exists (<code>Money</code>, <code>Currency</code>, <code>Country</code>), it belongs in the <strong>SharedKernel</strong> – but that package must be deliberately small, stable, and agreed on by all teams. Related: <a href="#mod-bc">Module as a Bounded Context</a>.'
 - question: 'Can Specification and Domain Service be combined?'
   answer: 'Yes, in practice they are combined often. A Domain Service usually coordinates 2+ aggregates, and one of the decisions along the way is carried by a Specification – typically “can this order proceed to shipping?” = the composition <code>HasBeenPaid AND ItemsInStock AND NotInBlacklist</code>. The Domain Service instantiates that specification, calls <code>isSatisfiedBy()</code>, and depending on the result calls a method on the aggregate. The patterns complement each other: the Specification is the <em>rule</em>, and the Domain Service is the <em>action</em> that applies the rule to 2+ aggregates. Details in the <a href="#vztahy">How these patterns relate to the rest of DDD section</a>.'
 :::

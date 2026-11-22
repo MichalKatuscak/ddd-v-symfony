@@ -47,7 +47,8 @@ and that then applies consistently in code, documentation, and everyday conversa
 [[2]](https://martinfowler.com/bliki/UbiquitousLanguage.html).
 Why the language emerges and how it is built is described in
 [What Is Domain-Driven Design](/co-je-ddd). Where one language ends and another begins
-is set by the context boundaries from [Context Mapping](/context-mapping).
+is set by the Bounded Context boundary; the relationships between contexts are covered in
+[Bounded Context and Context Mapping](/context-mapping).
 
 :::diagram{fig="06.2-A" title="Ubiquitous Language" src="images/diagrams/4_ubiquitous_language/diagram.svg"}
 :::
@@ -266,7 +267,7 @@ A natural identifier is acceptable too. Evans explicitly allows both options: th
 identity can come from outside, or it is an artificial value the system creates for
 itself [[3]](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf).
 Even a national ID number, an ISBN, or a company registration number is less stable than
-it looks, though: they change, and they get assigned by mistake or twice. Whoever uses
+it looks, though: they change, and they are sometimes assigned incorrectly or issued twice. Whoever uses
 one as an aggregate's primary identity inherits all of its exceptions. The safer route
 is to keep an artificial ID and carry the natural key as an ordinary attribute with a
 unique index.
@@ -274,8 +275,8 @@ unique index.
 ## 06.04 Value Objects {#value-objects}
 
 Two emails with the same text are not “two addresses” but one value.
-A value object has no identity; only its attributes matter. That is why Evans
-recommends keeping it immutable
+A value object has no identity; only its attributes matter. Because it has no identity,
+nothing prevents keeping it immutable, and Evans recommends doing so
 [[3]](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf).
 It is compared by value, not by reference.
 There is a practical argument for value objects too. Scattered primitives such as
@@ -422,13 +423,14 @@ final readonly class Money
 }
 :::
 
-The amount is an integer in the currency's smallest units (cents, or haléře for CZK).
+The amount is an integer in the currency's smallest units (cents, or hellers for CZK).
 A `float` would bring rounding errors into money, and they would surface only on the
 invoice. The currency is held by a string-backed enum, so mixing up `'czk'` and `'CZK'`
 is ruled out. Adding two different currencies ends with an exception. That is a domain
-rule, not a caller's mistake. As soon as several contexts need the same concept, `Money`
-belongs in the Shared Kernel (this variant is shown in
-[Context Mapping](/context-mapping#shared-kernel)).
+rule, not a caller's mistake. Subtracting below zero ends with the constructor's exception;
+a context that needs negative amounts (credit notes) introduces a type of its own. As soon
+as several contexts need the same concept, `Money` belongs in the Shared Kernel (this
+variant is shown in [Bounded Context and Context Mapping](/context-mapping#shared-kernel)).
 
 ### Validation: which exception where {#vo-validation}
 
@@ -456,10 +458,10 @@ requires recalculating the amount; a cancellation requires a status check. When 
 place guards these rules, they scatter across services. An aggregate is a group of
 objects that change as one unit and share one invariant boundary
 [[3]](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf).
-Access to the aggregate goes exclusively through its root (Aggregate Root). Equating this
+Access to the aggregate goes exclusively through its root, the Aggregate Root. Equating this
 boundary with the transaction boundary is Evans's recommendation, not part of the
 definition. Inside the aggregate, rules are enforced synchronously; across the boundary,
-changes propagate asynchronously. The guideline “one aggregate per transaction” is
+changes propagate asynchronously. The rule of thumb “one aggregate per transaction” is
 derived from this in [Aggregate Design](/navrh-agregatu#transactional-consistency).
 A badly chosen size is among the most common mistakes in DDD; oversized “God
 Aggregates” are covered in [Anti-Patterns and Common Mistakes](/anti-vzory).
@@ -695,7 +697,7 @@ calculations, or a composition of several values, as `Money`, `Email`, and `Date
 ## 06.06 Repositories {#repositories}
 
 The domain layer should not know whether an aggregate lives in PostgreSQL, MongoDB, or
-memory. The repository provides that ignorance: to the domain, it looks like an
+memory. The repository keeps the domain ignorant of it: to the domain, it looks like an
 in-memory collection of aggregates, while the actual storage is handled by an
 implementation in the infrastructure layer.
 The pattern comes from the *Patterns of Enterprise Application Architecture* catalog.

@@ -116,9 +116,9 @@ The teams therefore **name and formalize** the Partnership: one product manager 
 
 ### Symfony detail: monorepo and a joint release
 
-The directory layout is described in the [structure by subdomain](/subdomeny#symfony-implications). What matters for Partnership is what the two BCs additionally share in the monorepo: one `composer.json`, a common DI registration in `config/services.yaml`, and one message bus configuration in `config/messenger.yaml`.
+The directory layout is covered in the [section on structuring by subdomain](/subdomeny#symfony-implications). What matters for Partnership is what the two BCs additionally share in the monorepo: one `composer.json`, a common DI registration in `config/services.yaml`, and one message bus configuration in `config/messenger.yaml`.
 
-Both BCs still keep **their own namespaces** (`App\Catalog`, `App\Pricing`) and **their own invariants**; the infrastructure (DI container, RabbitMQ, database server) is shared. They communicate in-process through the synchronous transport of Symfony Messenger, without serialized JSON over the network.
+Both BCs still keep **their own namespaces** (`App\Catalog`, `App\Pricing`) and **their own invariants**; the infrastructure (DI container, database server) is shared. They communicate in-process through the synchronous transport of Symfony Messenger, without serialized JSON over the network.
 
 ### Anti-pattern: “Partnership as the default choice”
 
@@ -228,13 +228,13 @@ final readonly class Money
 }
 :::
 
-In a Symfony monorepo, the Shared Kernel is typically kept as a local composer package in the `shared-kernel/` directory. The constraint must be `@dev`: a path repository symlinks the working copy and takes the version from the current branch, not from git tags. `"*"` ends with the message *“found ddd/shared-kernel[dev-main] but it does not match your minimum-stability”*. Tags start to matter only once the package moves into its own repository and is added via `type: vcs`. Changes to the SK go through a **joint code review** by all participating teams; a CODEOWNERS rule assigns it automatically to pull requests touching the SK.
+In a Symfony monorepo, the Shared Kernel is typically kept as a local composer package in the `shared-kernel/` directory. The constraint must be `@dev`: a path repository symlinks the working copy and takes the version from the current branch, not from git tags. `"*"` ends with the message *“found ddd/shared-kernel[dev-main] but it does not match your minimum-stability”*. Tags start to matter only once the package moves into its own repository and is added via `type: vcs`. Changes to the SK go through a **joint code review** by all participating teams; a CODEOWNERS rule requests that review automatically on pull requests touching the SK.
 
 ### Anti-pattern: the “runaway” Shared Kernel
 
 A Shared Kernel most often fails by **growing**. A team says, “we have `Money` here, let's add `Address` – an address is the same everywhere, after all.” Then `PhoneNumber`, then `Customer`, then `Order`… and suddenly the SK has 200 classes and every change takes weeks because it needs the agreement of three teams. The kernel has turned into a *Big Ball of Shared Mud*.
 
-The rule: **the SK must be small, stable, and reviewed by both teams**. When it grows, the newly added concepts usually turn out to be *different* in the individual BCs: they only look similar and should be modeled separately. A large concept that would otherwise belong in the SK deserves its own BC with an [Open Host Service](#ohs).
+The rule: **the SK must be small, stable, and reviewed by all participating teams**. When it grows, the newly added concepts usually turn out to be *different* in the individual BCs: they only look similar and should be modeled separately. A large concept that would otherwise belong in the SK deserves its own BC with an [Open Host Service](#ohs).
 
 :::callout{type="note"}
 **Shared Kernel vs. a shared utility library.** A logging library, `HttpClient`, `Cache`, or `EventDispatcher` are *not* a Shared Kernel but ordinary technical dependencies. A Shared Kernel contains exclusively the **domain model**: VOs, domain events, and domain exceptions.
@@ -344,7 +344,7 @@ Without them, Customer/Supplier slides into [Conformist](#conformist): the downs
 
 ### A contract enforced by tests, not by agreement
 
-The rituals cover the organizational half of the pattern. Evans (2003) adds the technical half: jointly developed automated acceptance tests verify the expected upstream interface. They belong in the upstream team's test suite and run in its continuous integration. The upstream can then change the implementation without fear of side effects further down – a broken downstream contract fails its own build, not production at the customer's site.
+The rituals cover the organizational half of the pattern. Evans (2003) adds the technical half: jointly developed automated acceptance tests verify the expected upstream interface. They belong in the upstream team's test suite and run in its continuous integration. The upstream can then change the implementation without fear of side effects further down – a broken downstream contract fails the upstream's build, not production at the customer's site.
 
 Today the mechanism has a name and tooling. Ian Robinson described it in 2006 as *consumer-driven contracts* [[4]](https://martinfowler.com/articles/consumerDrivenContracts.html). The consumer formulates its expectations, and the provider keeps them green in its pipeline. In PHP, Pact from the `pact-foundation/pact-php` package serves this purpose. It pays off wherever the upstream has more than one consumer and a breaking change is better caught before a phone call reports it.
 
@@ -358,7 +358,7 @@ Evans (2003) describes the situation without embellishment: when the upstream ha
 
 - **An external vendor with no dependent domain logic** – data from a SaaS (Stripe, Shopify) is only displayed or forwarded, and fighting its model makes no sense. As soon as your own rules rest on it, such as payments within an order or user identity, an [ACL](#acl) belongs between the SaaS and the domain.
 - **A regulator** – a bank accepts ISO 20022 messages. Fighting the format would mean fighting the standard.
-- **A reporting or dashboard BC** that only takes over data and displays it.
+- **A reporting or dashboard BC** that only receives and displays data.
 - **A short-term solution** until the investment in an ACL pays off.
 
 ### Example: a Reporting BC accepts Stripe payment objects 1:1
@@ -454,9 +454,9 @@ Evans (2003) distinguishes two situations. Between well-designed contexts with c
 
 ### The three responsibilities of an ACL
 
-1. **Schema mapping** – translating data structures: a SOAP response, a REST DTO, or a CSV row into domain VOs and entities. The question is “what does the payload look like.”
-2. **Concept translation** – translating the *meaning* of the data. The upstream uses `customerNumber` as an int, the downstream `CustomerId` as a UUID. The upstream has the status `"PENDING"`, the downstream the enum `OrderState::AwaitingPayment`. The question is “what does it mean.”
-3. **Anti-corruption** – validation and filtering. Negative amounts, missing required fields, a status outside the known enum, a date in the future – the ACL must reject all of it *before* it reaches the domain. The question is “can it be trusted.”
+1. **Schema mapping** – translating data structures: a SOAP response, a REST DTO, or a CSV row into domain VOs and entities. The question is “what does the payload look like?”
+2. **Concept translation** – translating the *meaning* of the data. The upstream uses `customerNumber` as an int, the downstream `CustomerId` as a UUID. The upstream has the status `"PENDING"`, the downstream the enum `OrderState::AwaitingPayment`. The question is “what does it mean?”
+3. **Anti-corruption** – validation and filtering. Negative amounts, missing required fields, a status outside the known enum, a date in the future – the ACL must reject all of it *before* it reaches the domain. The question is “can it be trusted?”
 
 ### Code example: a complete LegacyBillingTranslator
 
@@ -670,7 +670,7 @@ An ACL most often fails when **foreign terms start leaking into the domain**. Sy
 - An Application Service checks `$soapResponse->status === 'PAID'`.
 - The ACL class grows to 1,000 lines with many public methods and shared state.
 
-The rule: **an ACL holds one responsibility.** A layer with dozens of methods and shared state is no longer an ACL. One upstream concept = one translator. Its output is *always* a domain VO, entity, or event, never a raw DTO. The Microsoft Azure Architecture Center advises the same: keep the layer focused on translation and put neither business rules nor orchestration into it [[5]](https://learn.microsoft.com/azure/architecture/patterns/anti-corruption-layer). Domain logic in a translator signals an *Application Service* hidden in the ACL. Extract it.
+The rule: **an ACL holds one responsibility.** A layer with dozens of methods and shared state is no longer an ACL. One upstream concept = one translator. Its output is *always* a domain VO, entity, or event, never a raw DTO. The Microsoft Azure Architecture Center advises the same: keep the layer focused on translation and put neither business rules nor orchestration into it [[5]](https://learn.microsoft.com/azure/architecture/patterns/anti-corruption-layer). A business rule in a translator belongs in the domain; orchestration belongs in an Application Service. Extract them.
 
 ### When not to build an ACL
 
@@ -678,7 +678,7 @@ The ACL gets more space in this chapter than anything else, which makes it tempt
 
 The first case is a negligible semantic difference. When upstream and downstream use the same terms with the same meaning, the ACL shrinks to an empty mapping layer that copies fields from a DTO into a VO with the same names. The Azure Architecture Center lists this situation as a reason why the pattern may not be suitable [[5]](https://learn.microsoft.com/azure/architecture/patterns/anti-corruption-layer). When there is nothing to translate, there is nothing to build.
 
-The second case is latency and operations. An ACL deployed as a separate service adds a network hop, another process to monitor, and another place that has to scale. Under high throughput it becomes a bottleneck, and debugging happens twice: once in the domain, once in the translation.
+The second case is latency and operations. An ACL deployed as a separate service adds a network hop, another process to monitor, and another place that has to scale. Under high throughput it becomes a bottleneck, and has to be tuned twice: once for the domain, once for the translation.
 
 The third case is about time. If the legacy system goes away in three months, the investment in a full-fledged layer with a test suite will not pay back. Whether the ACL is a permanent part of the architecture or temporary scaffolding for the migration belongs in the textual description of the relationship on the Context Map. Otherwise the scaffolding stays up forever.
 
@@ -787,7 +787,7 @@ final readonly class ProductView
 }
 :::
 
-**V1 and v2 coexist.** A published OHS v1 is a *commitment*: once some downstream uses it, it must not break. Without explicit versioning it is not an OHS, only “a REST endpoint with insufficient discipline.”
+**V1 and v2 coexist.** A published OHS v1 is a *commitment*: once some downstream uses it, it must not break. Without explicit versioning it is not an OHS, only “a REST endpoint with insufficient discipline.” Adding a field does not by itself require v2; here v2 only demonstrates versions running side by side.
 
 ### Versioning strategies
 
@@ -958,10 +958,10 @@ The Identity BC holds the master list of customers with their preferences. The M
 The marketing team does the math: 50 campaigns a year, while integration costs 200 hours of development and 8 hours of maintenance a month. The risk of a badly synchronized opt-in state stays above zero even with integration. Instead, the team adopts **Separate Ways**:
 
 - Marketing keeps *its own* mailing list in SendGrid. Consent to marketing messages is given and withdrawn only there.
-- An unsubscribe via the footer link or the `List-Unsubscribe` header is written by SendGrid to its global unsubscribe list.
+- SendGrid records an unsubscribe via the footer link or the `List-Unsubscribe` header in its global unsubscribe list.
 - Identity knows nothing about marketing consent. The preferences page in the customer account only links to the SendGrid preference center.
 
-The solution has its concessions. The customer manages email somewhere other than the rest of the account, and Marketing cannot target campaigns by data from Identity. In exchange, it is **cheap**, and an unsubscribe takes effect immediately, as required by the GDPR (Art. 7(3) and Art. 21(3)) and by national e-marketing law (in the Czech Republic, Act No. 480/2004 Coll.). The decision was made deliberately and rests on a single condition: consent lives in one place. If customers could also unsubscribe in Identity, Marketing would never find out, and every subsequent campaign would be a violation of the law, not a concession.
+The solution has its concessions. The customer manages email somewhere other than the rest of the account, and Marketing cannot target campaigns by data from Identity. In exchange, it is **cheap**, unsubscribing is as easy as subscribing, and processing for direct marketing stops at once, as required by the GDPR (Art. 7(3) and Art. 21(3)) and by national e-marketing law (in the Czech Republic, Act No. 480/2004 Coll.). The decision was made deliberately and rests on a single condition: consent lives in one place. If customers could also unsubscribe in Identity, Marketing would never find out, and every subsequent campaign would be a violation of the law, not a concession.
 
 ### When to consider Separate Ways
 
@@ -1088,7 +1088,7 @@ but with a descriptive map of how the system looks today.
 - question: How often should a Context Map be updated?
   answer: 'Immediately with every major architectural change (a new BC, a retired BC, a change of relationship type), plus a scheduled review at least once every 6 months. If you do not have time to keep the visual part up to date, keep at least the textual description (<code>docs/context-map.md</code>), which goes stale more slowly than a picture. The date of the last update in the footer is mandatory. Details in the <a href="#postup">A practical procedure – drawing a Context Map in 90 minutes section</a>.'
 - question: Can there be more than one type of relationship between two BCs?
-  answer: 'Yes, it is common and often necessary. Customer/Supplier describes the organizational relationship (who decides, who asks), Open Host Service describes the technical channel, and Published Language describes the format. These three typically combine into one composite relationship. Anti-Corruption Layer is a technique on the downstream side that protects it from the upstream model through translation. In that same position, it is the alternative to Conformist, which accepts the foreign model without translation. When drawing the map, write all the relevant stereotypes on the arrow: <code>&lt;&lt;Customer/Supplier&gt;&gt; &lt;&lt;OHS&gt;&gt; &lt;&lt;PL&gt;&gt;</code>.'
+  answer: 'Yes, it is common and often necessary. Customer/Supplier describes the organizational relationship (who decides, who asks), Open Host Service describes the technical channel, and Published Language describes the format. These three typically combine into one composite relationship. Anti-Corruption Layer is a role on the downstream side that protects it from the upstream model through translation. In that same position, it is the alternative to Conformist, which accepts the foreign model without translation. When drawing the map, it is enough to write all the relevant stereotypes on the arrow: <code>&lt;&lt;Customer/Supplier&gt;&gt; &lt;&lt;OHS&gt;&gt; &lt;&lt;PL&gt;&gt;</code>.'
 - question: ACL vs. Adapter – what is the difference?
   answer: 'An Adapter (from Hexagonal Architecture / GoF) is a technical pattern: a class that implements a port and translates calls to a specific library (Doctrine, an HTTP client, Redis). An ACL is a strategic pattern: a layer that protects your domain model from the model of a foreign Bounded Context. <em>An ACL is typically built from Adapters</em>, but not every Adapter is an ACL. It also has three specific responsibilities that an “ordinary” Adapter lacks: schema mapping, concept translation, and anti-corruption (filtering). Details in the <a href="#acl">Anti-Corruption Layer (ACL) section</a>.'
 - question: What should I do when I notice a Conformist relationship that should not be there?
