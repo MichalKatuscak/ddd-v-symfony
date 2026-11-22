@@ -47,7 +47,7 @@
     <meta property="og:url" content="{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}">
     <meta property="og:title" content="{% block og_title %}{{ title ?? 'site.name'|trans }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ block('meta_description') }}{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}{{ app.request.schemeAndHttpHost }}{{ asset('images/social.png') }}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ app.request.schemeAndHttpHost }}{{ asset(ddd_locale() == 'en' ? 'images/og/en/index.png' : 'images/social.png') }}{% endblock %}">
     <meta property="og:locale" content="{{ ddd_og_locale() }}">
     {% for _alt_locale, _alt_path in _alternates|filter((p, l) => l != ddd_locale()) %}<meta property="og:locale:alternate" content="{{ _alt_locale == 'en' ? 'en_US' : 'cs_CZ' }}">{% endfor %}
     {%- set _pub %}{% block article_published_time %}{% endblock %}{% endset -%}

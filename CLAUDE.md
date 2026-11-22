@@ -109,11 +109,13 @@ Videokurz ke knize (YouTube, playlist `PLXUtExCJdfGk`) se na webu ukazuje ve tř
 
 - **Párování verzí přes routy:** česká routa `X`, anglická `X.en` se `_canonical_route: X`. `path('X')` v anglickém kontextu sám vybere anglickou verzi, jinak spadne na českou. Mapu verzí (hreflang, přepínač jazyka, sitemapa, přepis odkazů) skládá `App\I18n\LocalizedRoutes`. V šablonách se aktuální routa čte přes `ddd_route()`, ne `app.request.attributes.get('_route')`.
 - **Kapitoly:** `content/en/chapters/<stejný název>.md`, routy generuje `ChapterRouteLoader`. Zadání a stylová pravidla překladu jsou v `docs/prompts/translate-chapter-en.md`. Kotvy `{#…}` zůstávají stejné jako v češtině a interní odkazy se píšou českými cestami – `LocalizedRoutes::rewriteLinks()` je při vykreslení přepíše na anglické, nebo označí `.xl-cs`.
-- **Stránky mimo kapitoly:** lokalizovaná routa v `DddController` (`['cs' => …, 'en' => …]`) a anglická šablona v `templates/en/<stejná cesta>`. Stránka jen s jednou cestou existuje jen česky (glosář, cheat sheet, zdroje, videokurz, security policy).
+- **Stránky mimo kapitoly:** lokalizovaná routa v `DddController` (`['cs' => …, 'en' => …]`) a anglická šablona v `templates/en/<stejná cesta>` (úvod, rozcestníky, glosář, cheat sheet, zdroje, o autorovi, security policy). Při úpravě české šablony se upravuje i anglická. Stránka jen s jednou cestou existuje jen česky (videokurz).
 - **UI texty** šablon a partials jsou v `translations/messages.{cs,en}.yaml`, texty skládané v JS v `assets/scripts/i18n.js`. Při úpravě českého UI textu se upravuje klíč v obou souborech.
 - **Katalog:** anglické názvy a popisy kapitol jsou v `Chapters::EN` – při přidání kapitoly doplnit i tam.
 - **Údržba:** frontmatter překladu má `source_modified` (= `modified` české verze, ze které vychází). `php scripts/check-translations.php` hlídá kotvy, route a path a vypíše zastaralé překlady s příkazem `git log` na změny v české kapitole od překladu.
-- Videokurz je český – anglické kapitoly ho nevkládají. Diagramy zatím zůstávají s českými popisky.
+- **Diagramy:** anglický zdroj `<název>.en.puml` vedle českého, v něm `@startuml <název>-en` (tečku PlantUML bere jako příponu a přepsal by českou SVG). Render `scripts/build-diagrams.sh '*.en.*'` (bez lokálního PlantUML přes Docker), pak `npm run diagrams:light`. `DiagramRenderer` na anglické stránce použije `<název>-en.svg`, pokud existuje; `src` v Markdownu zůstává stejný.
+- **OG obrázky:** `node scripts/generate-og-images.mjs en` (jen angličtina) – karty kapitol do `public/images/og/en/` a `og/en/index.png` pro ostatní anglické stránky.
+- Videokurz je český – anglické kapitoly ho nevkládají. E-book (`ebook/`) se zatím staví jen česky.
 
 ## Templates & SEO
 

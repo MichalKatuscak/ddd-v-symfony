@@ -44,10 +44,15 @@ const readChapters = (dir, lang) => readdirSync(dir)
   .filter((fm) => fm && fm.path && fm.title);
 
 const enDir = join(root, 'content', 'en', 'chapters');
+// Volitelně jen jeden jazyk: `node scripts/generate-og-images.mjs en`.
+const onlyLang = process.argv[2] ?? null;
 const chapters = [
   ...readChapters(join(root, 'content', 'chapters'), 'cs'),
   ...(existsSync(enDir) ? readChapters(enDir, 'en') : []),
-];
+  // Karta pro úvod a stránky mimo kapitoly v angličtině (česká verze
+  // používá ručně navržený images/social.png).
+  { lang: 'en', path: '/en/index', title: 'Domain-Driven Design in Symfony 8', category: 'Guide', chapter_number: 'DDD' },
+].filter((fm) => onlyLang === null || fm.lang === onlyLang);
 
 const LABELS = {
   cs: { chapter: 'KAPITOLA', tag: 'Kapitola' },
