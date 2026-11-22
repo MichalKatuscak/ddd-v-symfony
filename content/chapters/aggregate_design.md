@@ -157,7 +157,7 @@ pravidlo ze seznamu výše dřív, než vznikne první náčrt hranic.
 Velký agregát vypadá bezpečně: „raději víc v jedné transakci než riziko nekonzistence“.
 V praxi platí opak, a to ze tří důvodů:
 
-- **Konkurence.** Optimistický zámek hlídá verzi kořene. Doctrine ji při změně potomka
+- **Souběh.** Optimistický zámek hlídá verzi kořene. Doctrine ji při změně potomka
   sám nezvedne (viz [Co Doctrine nevymůže](#doctrine-limits)), a proto se doménová metoda
   musí při každé změně potomka dotknout i pole na kořeni. S takto vedenou verzí znamená větší
   agregát víc konfliktů. Pokud `Project` drží všechny `Task`y, dvě paralelní úpravy
@@ -615,7 +615,7 @@ final class Order extends AggregateRoot
         }
 
         // Storno je hrana grafu jako každá jiná: odeslanou ani doručenou
-        // zásilku zpátky nevrátí, tam nastupuje kompenzace v ságe.
+        // zásilku zpátky nevrátí, tam nastupuje kompenzace v sáze.
         // Výčet sedí s tabulkou přechodů OrderStatus z kapitoly Implementace v Symfony 8.
         if (in_array($this->status, [OrderStatus::Shipped, OrderStatus::Delivered], true)) {
             throw InvalidOrderStateTransitionException::cannotTransition(
@@ -651,7 +651,7 @@ final class Order extends AggregateRoot
         // Guard je nutný: kanonické place() prázdnou objednávku pustí.
         // Bez něj by součet vracel tichou nulu v natvrdo zvolené měně.
         if ($this->items->isEmpty()) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         $items = $this->items->toArray();
@@ -1348,9 +1348,10 @@ Reference přes ID je jasné pravidlo, ale typů ID je víc a každý má dopad 
 - **UUID v4 (random).** Náhodná, distribuovaně generovatelná, neuhodnutelná.
   Nevýhoda: insertion order není seřazený a u clustered indexů (MySQL/InnoDB)
   to zhoršuje I/O pattern.
-- **UUID v7 (případně ULID).** Řadí se podle času vzniku a generují se distribuovaně
+- **UUID v7.** Řadí se podle času vzniku a generují se distribuovaně
   bez koordinace. **Doporučená volba** pro většinu nových projektů.
-  `Uuid::v7()` i ULID (`Symfony\Component\Uid\Ulid`) nabízí balíček `symfony/uid`.
+  ULID má podobné vlastnosti a zůstává alternativou; `Uuid::v7()` i ULID
+  (`Symfony\Component\Uid\Ulid`) nabízí balíček `symfony/uid`.
 - **Sekvenční integer.** Krátký, lidsky čitelný, rychlý. Nevýhody: vyžaduje
   centrální generátor (DB sekvence), prozrazuje řád a počet entit, špatně se merguje
   z více DB (microservices).
@@ -1394,7 +1395,7 @@ z praxe na Symfony projektech:
    jediného z nich. Takový agregát Vernon označuje za malý. Stejný výpočet
    pro vlastní doménu zabere půl hodiny, v horším případě hodinu, a nahradí dojem
    horním odhadem růstu.
-5. **Odhadněte konkurenci.** Kolik zápisů za sekundu dopadne v peaku na *jednu* instanci
+5. **Odhadněte souběh zápisů.** Kolik zápisů za sekundu dopadne v peaku na *jednu* instanci
    agregátu a jak dlouho drží transakce stav? Součin obou čísel rozhoduje o tom, zda máte
    hot aggregate a zda sáhnete po některé z technik z 07.09.
 6. **Definujte commandy a eventy.** Pro každý use case napište command (vstup),
@@ -1444,7 +1445,7 @@ ani k modifikaci (výjimku pro jedinou operaci popisuje [07.07](#references-by-i
 a její „samostatná“ identita patří do read modelu, ne do write modelu. Příbuzným
 vzorem je anemic aggregate s public settery. Agregát s `get/set` pro každou vlastnost
 je datová struktura. Stavové přechody mají být metody vyjadřující doménový záměr
-(`place()`, `ship()`, `cancel()`).
+(`confirm()`, `ship()`, `cancel()`).
 
 Variantou téhož na vyšší úrovni je sdílený stav přes službu. Pomocná „`OrderService`“,
 která zasahuje do dvou agregátů, je skrytá transakce. Jakmile služba sama vykoná
@@ -1492,13 +1493,13 @@ která zasahuje do dvou agregátů, je skrytá transakce. Jakmile služba sama v
 - question: Co je eventual consistency a kdy ji použít?
   answer: 'Eventual consistency znamená, že stav dvou agregátů je konzistentní se zpožděním, ne okamžitě. Jak dlouhé zpoždění je přijatelné, určí doménový expert. Vernon připomíná, že experti běžně připustí sekundy, minuty, hodiny i dny. Hodí se všude, kde invariant nemusí platit v každý okamžik, například „po vystavení objednávky se zákazníkovi pošle e-mail“ nebo „při změně adresy v Customer agregátu se upraví doručovací adresa v rozpracovaných objednávkách“. Implementačně: agregát A publikuje doménovou událost, sága ji přijme a v separátní transakci změní agregát B. Pravidla, která musí platit okamžitě (například „bilance debetů a kreditů je nulová“), patří do jednoho agregátu. Detail v <a href="#eventual-consistency">sekci Eventual consistency</a>.'
 - question: Jak v Doctrine ORM 3 namapovat referenci na jiný agregát?
-  answer: 'Jako jednoduchý sloupec s vlastním Doctrine typem (<code>order_id</code>, <code>customer_id</code>), který konvertuje mezi databázovou hodnotou a Value Objectem (<code>OrderId</code>, <code>CustomerId</code>). Žádná <code>ManyToOne</code> asociace mezi agregáty. Doctrine asociace patří jen mezi entity uvnitř stejného agregátu (typicky <code>OneToMany</code> z kořene na vnitřní entity s <code>cascade: ["persist", "remove"]</code> a <code>orphanRemoval: true</code>). Hodnotové objekty s více poli (Money, Address) se mapují přes <code>#[ORM\\Embedded]</code>. Detail v <a href="#symfony-doctrine">sekci Mapování v Doctrine ORM 3</a>.'
+  answer: 'Jako jednoduchý sloupec s vlastním Doctrine typem (<code>order_id</code>, <code>customer_id</code>), který konvertuje mezi databázovou hodnotou a Value Objectem (<code>OrderId</code>, <code>CustomerId</code>). Žádná <code>ManyToOne</code> asociace mezi agregáty. Doctrine asociace patří jen mezi entity uvnitř stejného agregátu (typicky <code>OneToMany</code> z kořene na vnitřní entity s <code>cascade: ["persist", "remove"]</code> a <code>orphanRemoval: true</code>). Hodnotové objekty s více poli (Money, Address) se mapují přes <code>#[ORM\Embedded]</code>. Detail v <a href="#symfony-doctrine">sekci Mapování v Doctrine ORM 3</a>.'
 - question: Co je hot aggregate a jak poznat, že ho mám?
   answer: 'Hot aggregate je agregát, na který se souběžně sahá z mnoha transakcí (nákupní košík během Black Friday, sportovní výsledek, hra v reálném čase, čítač lajků na virálním příspěvku). Příznak v provozu: většina commandů selže s <code>OptimisticLockException</code>, retry trvá sekundy a latence stoupá. Absolutní práh v transakcích za sekundu neexistuje: riziko konfliktu určuje součin frekvence zápisů na jednu instanci a doby, po kterou transakce drží stav. Měří se proto obojí. Detail příznaků a rozhodovací logika v <a href="#hot-aggregate">sekci Hot aggregate</a>.'
 - question: Jak hot aggregate vyřešit?
   answer: 'Čtyři strategie podle povahy domény. <strong>Rozdělení na menší</strong> – místo <code>Stadium</code> s tisícem sedaček vznikne <code>Section</code> s desítkami; souběžné transakce se rozprostřou. <strong>Event Sourcing</strong> – zápis je append-only a souběh hlídá verze streamu (kapitola <a href="/event-sourcing">Event Sourcing</a>). <strong>Single-writer pattern</strong> – agregát existuje v paměti jediného procesu, v Symfony přes Messenger se směrováním konzistentním hashem. <strong>Eventual consistency uvnitř</strong> – pro nekritické hodnoty (<em>like count</em>) stačí periodická replikace. Volba závisí na povaze invariantu; vodítko v <a href="#hot-aggregate">sekci Hot aggregate</a>.'
 - question: Jaký identifikátor zvolit pro nový agregát?
-  answer: 'Pro nové Symfony projekty kniha doporučuje UUID v7 (<code>Uuid::v7()</code>, balíček <code>symfony/uid</code>). Časově řazená generace zlepšuje I/O pattern v MySQL/InnoDB oproti UUID v4, distribuované vytváření odstraňuje potřebu centrálního generátoru a formát je standardizovaný v RFC 9562. ULID (<code>Symfony\\Component\\Uid\\Ulid</code>) je alternativa se srovnatelnými vlastnostmi a kratším zápisem (26 znaků vs. 36). Sekvenční integer má smysl jen se specifickým důvodem (lidsky čitelné číslo objednávky). Přirozené klíče (e-mail, IČO) kniha <strong>nedoporučuje</strong>. Domény mění své „přirozené klíče“ častěji, než se zdá. Srovnání všech pěti strategií v <a href="#reference-strategies">sekci Strategie referencování</a>.'
+  answer: 'Pro nové Symfony projekty kniha doporučuje UUID v7 (<code>Uuid::v7()</code>, balíček <code>symfony/uid</code>). Časově řazená generace zlepšuje I/O pattern v MySQL/InnoDB oproti UUID v4, distribuované vytváření odstraňuje potřebu centrálního generátoru a formát je standardizovaný v RFC 9562. ULID (<code>Symfony\Component\Uid\Ulid</code>) je alternativa se srovnatelnými vlastnostmi a kratším zápisem (26 znaků vs. 36). Sekvenční integer má smysl jen se specifickým důvodem (lidsky čitelné číslo objednávky). Přirozené klíče (e-mail, IČO) kniha <strong>nedoporučuje</strong>. Domény mění své „přirozené klíče“ častěji, než se zdá. Srovnání všech pěti strategií v <a href="#reference-strategies">sekci Strategie referencování</a>.'
 - question: Jak rychle ověřit, že hranice agregátu je správně?
   answer: 'Tři rychlé kontroly. (1) <strong>Test invariantu</strong>: existuje pravidlo, které by se porušilo, kdybyste agregát rozdělili na dva? (2) <strong>Test velikosti</strong>: umíte spočítat horní mez počtu potomků, které instance za svůj život nasbírá? (3) <strong>Test reference</strong>: ven z agregátu se odkazujete jen přes ID, ne přes objektovou referenci? Pokud na všechny tři odpovídáte „ano“, hranice je nejspíš správná. Plný checklist s 12 body v <a href="#checklist">sekci Checklist</a>, sedmikrokový postup návrhu v <a href="#workflow">sekci Postup návrhu</a>.'
 :::

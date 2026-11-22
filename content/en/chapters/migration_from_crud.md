@@ -151,10 +151,11 @@ src/
     │   │   └── UserRepository.php # Domain interface
     │   └── Event/
     │       └── UserRegistered.php # Domain Event
-    ├── Application/
-    │   ├── Command/
-    │   │   ├── RegisterUser.php
-    │   │   └── RegisterUserHandler.php
+    ├── Registration/              # Feature: user registration
+    │   └── Command/
+    │       ├── RegisterUser.php
+    │       └── RegisterUserHandler.php
+    ├── Profile/                   # Feature: user profile
     │   └── Query/
     │       ├── GetUserProfile.php
     │       └── GetUserProfileHandler.php
@@ -201,7 +202,7 @@ Strangler Fig therefore needs a plan for moving data into the new model without 
 and with a way back. A proven procedure has four phases.
 
 **1. Dual-write with comparison.** The application starts writing to both the old and the new model at once.
-The old write stays primary; the new one runs in addition, and its failure must not bring the request down.
+The old write stays primary; the new one runs in addition, and its failure is isolated (e.g., with a savepoint) so it does not roll back the whole transaction.
 An asynchronous job compares the two sources and logs the differences. Every difference found means a bug
 in the mapping, and it has to be fixed before the switchover.
 
@@ -1508,7 +1509,8 @@ The recipes are deliberately short; the referenced chapters carry the more thoro
 2. For each invariant, find the method in `*Service` that enforces it today.
 3. Move the method into the entity, and narrow the getter/setter to `private` or remove it.
 4. The service shrinks to a thin coordinator (Application Service): it loads the entity, calls its method, and passes on the events.
-5. Related: [Anti-Patterns and Common Mistakes](/anti-vzory) (Anemic Domain Model) · [Domain Services](/mene-zname-vzory#domain-services) (vs. Application Services).
+
+Related: [Anti-pattern: anemic domain model](/anti-vzory#anemicky-domenovy-model) · [Domain Services vs. Application Services](/mene-zname-vzory#ds-srovnani).
 
 ### Recipe 2: Doctrine attributes in a domain class – when it is a problem {#recept-doctrine-anotace-heading}
 
@@ -1543,7 +1545,8 @@ a high-value core domain), the procedure is:
 1. Determine the BC that owns the table (typically Identity).
 2. The other BCs must not write to it – only read. Move the reads into read models (each BC has its own projection).
 3. Replace the writes with calls to the Identity API (sync HTTP or async event publishing with an outbox).
-4. Related: [Outbox Pattern](/outbox-pattern).
+
+Related: [Outbox Pattern](/outbox-pattern).
 
 ### Recipe 5: Domain logic in a controller {#recept-business-logika-controlleru-heading}
 
@@ -1568,7 +1571,8 @@ a high-value core domain), the procedure is:
 1. The aggregate extends `AggregateRoot` and records events by calling `record($event)`.
 2. After `repository->save()`, the application handler calls `$order->releaseEvents()` and writes the events to the outbox in the same transaction.
 3. The domain loses its dependency on the Symfony EventDispatcher, and the test runs without the framework.
-4. Related: [The aggregate publishes, the handler stores to the outbox](/outbox-pattern#aggregate-publishes).
+
+Related: [The aggregate publishes, the handler stores to the outbox](/outbox-pattern#aggregate-publishes).
 
 ### Recipe 8: The state is a `string $status` column {#recept-fields-jako-stav-heading}
 
@@ -1585,7 +1589,8 @@ a high-value core domain), the procedure is:
 1. The new model does not take ownership of the table. It reads through the [ACL translator](#acl-legacy), which translates the legacy columns into domain terms.
 2. Store the missing attributes in a separate table of the new context, linked by a foreign key. The legacy schema stays untouched.
 3. If the column names are unbearable, create a view over the table with domain naming and map the entity onto it.
-4. Related: [Mapping complex Value Objects](/ddd-v-praxi-kde-to-boli#a3-value-objects).
+
+Related: [Mapping complex Value Objects](/ddd-v-praxi-kde-to-boli#a3-value-objects).
 
 :::faq{}
 - question: What signs show that a CRUD application is ready for migration?

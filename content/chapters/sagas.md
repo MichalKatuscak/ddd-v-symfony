@@ -1145,7 +1145,6 @@ interface ShippingService
 namespace App\Warehouse\Infrastructure;
 
 use App\Warehouse\Domain\StockService;
-use Symfony\Component\Uid\Uuid;
 
 final readonly class InMemoryStockService implements StockService
 {
@@ -1652,7 +1651,8 @@ final readonly class DoctrineOrderSagaRepository implements OrderSagaRepository
 Perzistence stavu je předpokladem obnovy po selhání. Když worker spadne uprostřed
 zpracování zprávy `PaymentSucceeded` a nestihne ji potvrdit, Messenger po restartu
 tutéž zprávu doručí znovu a Process Manager si stav ságy načte z databáze.
-Ví tedy, že proces čekal na platbu (`AwaitingPayment`), a neztratil kontext.
+Spadl-li worker před uložením, sága je pořád v `AwaitingPayment`; spadl-li po něm,
+je už v `AwaitingStockReservation`. V obou případech se kontext neztratí.
 
 Samo o sobě to ale nestačí. Ukázaná metoda `onPaymentSucceeded()` nemá guard proti
 opakovanému doručení, takže po redelivery provede přechod i příkaz `ReserveStock` podruhé. Obnovu bez
@@ -1711,7 +1711,7 @@ průchod jiným transportem. Táž událost by tak prošla dvakrát – přesně
 idempotence zabránit. Duplicitu od odesílatele, třeba relay outboxu, který událost
 publikuje dvakrát, transportní id nepozná vůbec: jde o dvě různé zprávy.
 
-Krokové události z [14.05](#process-manager-heading) proto nesou `eventId`; bez něj se
+Krokové události z [14.05](#step-events-heading) proto nesou `eventId`; bez něj se
 guard nemá čeho chytit. Process Manager metodu volá místo přímého `transitionTo()`:
 
 :::code{language="php" filename="src/Ordering/Application/Saga/OrderSaga.php (výřez)"}
@@ -1849,9 +1849,10 @@ viz [Návrh agregátu](/navrh-agregatu#transactional-consistency)) databázový 
 **nastat nemůže**: každý krok ságy je samostatná transakce nad jedním agregátem.
 Možný je ale jiný typ: **logický cyklický deadlock** v sáze samotné.
 
-Příklad: sága `OrderProcess` čeká na `PaymentSucceeded`. Sága `RefundProcess` (pro
-storno) čeká na `OrderCancelled`. Když kompenzace vyvolá storno objednávky
-a zároveň zrušení refundu, čekají ságy jedna na druhou a žádná nedoběhne.
+Příklad: sága `OrderProcess` v kompenzaci čeká na `RefundSucceeded`. Sága
+`RefundProcess` (pro storno) ho vydá až po `OrderCancelled`, a tu `OrderProcess`
+pošle teprve po dokončení kompenzace. Každá sága čeká na událost, kterou vydá až ta
+druhá, a žádná nedoběhne.
 
 :::callout{type="warn"}
 ### Detekce logických deadlocků {#deadlock-detekce-heading}
@@ -1881,7 +1882,7 @@ Prvním je read-only inspekce. Příkaz `app:saga:show <id>` vypíše aktuální
 v Grafaně. Druhým je manuální přechod: `app:saga:force-transition <id> <to>`
 s povinným `--reason="..."` aktualizuje status, zapíše audit log a zneplatní čekající
 události. Patří výhradně operátorům a každé jeho použití signalizuje chybu v sáze nebo
-neošetřený doménový scénář. Třetí nástroj je replay od checkpointu: u idempotentní
+neošetřený doménový scénář. Třetí nástroj je replay od začátku: u idempotentní
 ságy stačí smazat stav a přehrát všechny její události z outboxu nebo event store.
 Podmínkou je znát správnou počáteční událost (typicky ID události `OrderPlaced`).
 
@@ -1897,8 +1898,8 @@ ságy přepíše změnu, kterou objednávková sága právě provádí) a *dirty
 
 Richardson pro tyto anomálie popisuje šest protiopatření (*countermeasures*);
 kniha rozebírá čtyři. První dvě pracují s daty. *Semantic lock* je aplikační zámek: záznam, na kterém
-sága pracuje, nese stav s příznakem `*_PENDING` a ostatní procesy ho musí
-respektovat. *Commutative updates* jsou operace navržené tak, aby na pořadí
+sága pracuje, nese příznak rozpracovanosti (u Richardsona stav `*_PENDING`) a ostatní
+procesy ho musí respektovat. *Commutative updates* jsou operace navržené tak, aby na pořadí
 nezáleželo – připsání a odepsání částky komutuje, nastavení absolutního
 zůstatku ne.
 
@@ -1912,7 +1913,7 @@ a *by value* zde rozebírané nejsou.
 Semantic lock je z nich nejčastější:
 
 :::callout{type="pattern"}
-### PHP: Semantic lock přes stav *_PENDING {#semantic-lock-heading}
+### PHP: Semantic lock jako příznak místo stavu *_PENDING {#semantic-lock-heading}
 
 :::code{language="php" filename="src/Ordering/Domain/Model/Order.php (výřez)"}
 // Příznak vedle stavu, ne nový stav. Stavový graf objednávky by se jinak
@@ -2544,7 +2545,7 @@ Klasifikace popisuje selhání kroku uvnitř ságy. Storno objednávky zvenčí 
 scénář, a proto `CancelShipment` v tabulce kompenzací ze [sekce 14.02](#kompenzacni-transakce)
 figuruje. Dorazí-li storno dřív, než Shipping ohlásí zásilku, je sága už ve stavu
 `Compensating` a vzniklou zásilku zruší `onShipmentCreated()`. Po vytvoření zásilky sága
-končí v `Completed` a zrušení odeslané objednávky už je reklamace, ne kompenzace.
+končí v `Completed` a zrušení odeslané objednávky už je vrácení zboží (odstoupení od smlouvy), ne kompenzace.
 
 Kompenzace samy patří do třetí kategorie. `RefundCustomer` nemá žádný
 doménový důvod selhat – peníze, které systém strhl, musí umět vrátit. Selhání
@@ -2580,15 +2581,21 @@ private function onPaymentSucceeded(PaymentSucceeded $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
     $state->transitionTo(OrderSagaStatus::AwaitingStockAndInvoice);
+    $state->updateContext('transactionId', $event->transactionId);
+    $state->updateContext('completedSteps', [
+        ...$state->context()['completedSteps'] ?? [],
+        'payment_charged',
+    ]);
     $state->updateContext('stockReserved', false);
     $state->updateContext('invoiceCreated', false);
     $this->sagaRepository->save($state);
 
+    $this->commandBus->dispatch(new MarkOrderPaid(orderId: $event->orderId));
     $this->commandBus->dispatch(new ReserveStock(orderId: $event->orderId));
     $this->commandBus->dispatch(new CreateInvoice(orderId: $event->orderId));
 }
@@ -2597,7 +2604,7 @@ private function onStockReserved(StockReserved $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
@@ -2615,7 +2622,7 @@ private function onInvoiceCreated(InvoiceCreated $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
@@ -2831,6 +2838,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 use App\Ordering\Application\Command\MarkOrderPaid;
 use App\Ordering\Application\Command\CheckSagaTimeout;
+use App\Ordering\Application\Command\CancelOrder;
+use App\Ordering\Application\Command\ReleaseOrderLock;
 
 final class OrderProcessManagerTest extends TestCase
 {
@@ -2889,7 +2898,7 @@ final class OrderProcessManagerTest extends TestCase
         ));
     }
 
-    /** Zkratka – integrační událost má pět polí, testy z nich mění dvě. */
+    /** Zkratka – integrační událost má šest polí, testy z nich mění tři. */
     private function orderPlaced(
         string $orderId = self::ORDER_ID,
         string $customerId = self::CUSTOMER_ID,
@@ -2950,6 +2959,11 @@ final class OrderProcessManagerTest extends TestCase
             orderId: self::ORDER_ID,
             failureReason: 'Insufficient funds',
         ));
+
+        // finish() nejdřív uvolní zámek, pak sága pošle storno.
+        self::assertCount(2, $this->steps());
+        self::assertInstanceOf(ReleaseOrderLock::class, $this->steps()[0]);
+        self::assertInstanceOf(CancelOrder::class, $this->steps()[1]);
 
         $state = $this->repository->findByCorrelationId(self::ORDER_ID);
         self::assertNotNull($state);
@@ -3032,7 +3046,7 @@ Další vzory pro testování doménové logiky, agregátů a event handlerů na
 - question: Jak implementovat kompenzační transakce v Symfony?
   answer: 'Kompenzace je samostatná operace nebo command handler, který sémanticky vrací efekt dříve dokončeného kroku – například <code>RefundCustomer</code> jako protějšek <code>ChargeCustomer</code>. V sáze nad Messengerem se kompenzace spouští, když příchozí událost signalizuje selhání některého z pozdějších kroků. Kompenzační příkazy musí být idempotentní a tolerantní k situaci, že kompenzovaný krok nikdy neproběhl. Ne každou operaci lze technicky vrátit, proto se někdy kompenzuje jiným způsobem. Praktický příklad v <a href="#kompenzacni-strategie">sekci Kompenzační strategie v praxi</a>.'
 - question: Jak zajistit idempotenci ságy při opakovaném doručení událostí?
-  answer: 'Messenger může stejnou zprávu doručit vícekrát, ať už při selhání workera, nebo při
+  answer: 'Messenger může stejnou zprávu doručit vícekrát, ať už při selhání workeru, nebo při
     přebalení na retry queue. Handler proto musí opakované zpracování bezpečně ignorovat. Standardní řešení jsou dvě: identifikátor události (ne transportní ID zprávy) uložený mezi zpracovaná ID, nebo stavový automat ságy, který u každého kroku kontroluje, zda už není ve stavu „dokončeno“. Obě techniky brání duplicitnímu publikování příkazů i duplicitním kompenzacím. Podrobný rozbor v <a href="#idempotent-saga-transitions-heading">sekci Idempotentní state transitions</a>.'
 - question: Má se sága obsluhovat přes Command Bus, nebo Event Bus?
   answer: 'Obojí, s jasně rozdělenou rolí. Události na Event Busu spouštějí reakce ságy – informují, že se něco stalo, a sága na ně navazuje. Příkazy na Command Busu sága sama vydává, aby řídila další kroky. Typická smyčka má tvar: příchozí event → Process Manager → odchozí command → handler → nový event. Role se nezaměňují: událost nic nepřikazuje, příkaz nic neoznamuje. Viz <a href="#messenger-implementace">sekci Implementace v Symfony Messenger</a>.'

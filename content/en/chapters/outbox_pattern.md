@@ -463,7 +463,6 @@ use App\SharedKernel\Domain\Currency;
 use App\SharedKernel\Domain\Money;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Symfony\Component\Uid\Uuid;
 
 // An excerpt, not the whole class: only the placeWithItems() factory and the items()
 // getter are new. The $items and $status properties and the constructor are here for context, to
@@ -747,7 +746,6 @@ declare(strict_types=1);
 
 namespace App\Outbox\Application;
 
-use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 final readonly class IntegrationEventSerializer
@@ -2003,7 +2001,7 @@ dual write is back. The cause is usually a sync transport, middleware order, or 
 :::
 
 :::callout{type="warn"}
-### Outbox without a UNIQUE constraint on `id` / inbox without UNIQUE on `(event_id, consumer)` {#anti-no-unique-heading}
+### Relying on a unique `id` in the outbox / inbox without UNIQUE on `(event_id, consumer)` {#anti-no-unique-heading}
 
 In the outbox, the primary key enforces the uniqueness of `id`. It does not, however, catch a duplicate from a retried handler,
 because every attempt generates a new UUID; only the `eventId`

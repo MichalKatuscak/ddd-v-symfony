@@ -3,7 +3,7 @@ route: outbox_pattern
 path: /outbox-pattern
 title: 'Outbox Pattern – spolehlivé publikování událostí'
 page_title: "Outbox Pattern: spolehlivé doručení eventů | DDD Symfony"
-meta_description: "Transactional Outbox a Idempotent Inbox v Symfony 8 a Doctrine: spolehlivé doručení událostí a konec dual-write problému. Podle Pata Hellanda."
+meta_description: "Transactional Outbox a Idempotent Inbox v Symfony 8 a Doctrine: spolehlivé doručení událostí a konec dual-write problému. Podle Pata Hellanda a Chrise Richardsona."
 meta_keywords: "Outbox Pattern, Transactional Outbox, Inbox Pattern, Idempotency, Dual-write problem, Pat Helland, Chris Richardson, Symfony Messenger, Doctrine, at-least-once, exactly-once, RabbitMQ, eventy, CDC, Debezium"
 og_type: article
 published: "2026-04-29"
@@ -462,7 +462,6 @@ use App\SharedKernel\Domain\Currency;
 use App\SharedKernel\Domain\Money;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Symfony\Component\Uid\Uuid;
 
 // Výřez, ne celá třída: nové jsou jen továrna placeWithItems() a getter
 // items(). Vlastnosti $items, $status a konstruktor zde stojí pro kontext, ať je
@@ -746,7 +745,6 @@ declare(strict_types=1);
 
 namespace App\Outbox\Application;
 
-use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 final readonly class IntegrationEventSerializer
@@ -1146,7 +1144,8 @@ o schématu tabulky, kterou je dobré znát dřív, než se konektor nasadí:
 - Klíčem Kafka zprávy je `aggregateid`. Právě odtud plyne pořadí uvnitř partition.
 - Sloupec `id` cestuje jako hlavička zprávy a dokumentace ho nabízí přímo
   k deduplikaci na straně konzumenta.
-- SMT automaticky odfiltruje `DELETE` operace nad outbox tabulkou. Kanonický
+- SMT (Single Message Transformation Kafka Connectu) automaticky odfiltruje
+  `DELETE` operace nad outbox tabulkou. Kanonický
   Debezium model proto řádek vloží a hned smaže; sloupec `status` v něm vůbec
   nefiguruje.
 
@@ -1596,7 +1595,7 @@ Inbox roste stejně jako outbox, jen se na to častěji zapomíná. Každá zpra
 v něm nechá řádek a nic ho nemaže. Po roce provozu se z pojistky proti duplicitám
 může stát největší tabulka v databázi subscribera.
 
-Horní hranici retence určuje doba, po kterou může broker zprávu ještě doručit:
+Minimální retenci určuje doba, po kterou může broker zprávu ještě doručit:
 maximální TTL zprávy plus nejdelší retry okno relay procesu. Řádek starší než
 tento součet už nemá co deduplikovat. Obvykle se drží 30 dní – bezpečně nad běžným nastavením obou lhůt.
 Maže se stejným batch cronem jako outbox.
@@ -2002,7 +2001,7 @@ dual-write zpět. Příčinou bývá sync transport, pořadí middleware nebo ex
 :::
 
 :::callout{type="warn"}
-### Outbox bez UNIQUE constraintu na `id` / inbox bez UNIQUE na `(event_id, consumer)` {#anti-no-unique-heading}
+### Spoléhání na unikátní `id` v outboxu / inbox bez UNIQUE na `(event_id, consumer)` {#anti-no-unique-heading}
 
 U outboxu drží unikátnost `id` primární klíč. Duplicitu z opakovaného handleru
 ale nezachytí, protože každý pokus vygeneruje nové UUID; tu odfiltruje až `eventId`
@@ -2205,5 +2204,5 @@ kap. 11 (Stream Processing);
   answer: 'Outbox jako celek je <strong>self-healing</strong>: když broker leží 30 minut, relay worker dostává timeout/connection refused, řádky zůstávají ve stavu pending, jejich počet i lag rostou – ale aplikační handlery dál zapisují události (jen do DB). Po obnovení brokera relay během několika minut vyšle backlog, lag se vrátí k normálu a subscribeři dorovnají stav. Potřeba je: (a) alert na lag &gt; 30 s, aby tým o výpadku věděl, (b) dostatek místa v DB na nahromaděné pending řádky (typicky není problém, řádky jsou
     malé), (c) kompakce, která nemaže <code>pending</code> řádky, jen <code>sent</code> starší než N dní, (d) relay, který chybu spojení s brokerem nezapočítává do pokusů řádku – jinak by výpadek přesunul zdravé zprávy do <code>failed</code> (viz <a href="#backpressure-heading">Backpressure</a>).'
 - question: 'Musím použít UUID/ULID, nebo stačí AUTO_INCREMENT?'
-  answer: 'Výchozí volbou je UUID v7 (případně ULID), ne AUTO_INCREMENT. Důvody: (1) UUID v7 je globálně unikátní napříč instancemi DB – nehrozí kolize při replikaci, restore z backupu nebo migraci. (2) Nese časovou složku, takže ID koreluje s pořadím vytvoření – užitečné pro debugging a pro indexové scany. (3) Klient ho může vygenerovat předem a poslat jako event_id v Idempotency-Key headeru. (4) AUTO_INCREMENT komplikuje sharding a multi-region nastavení. Komponenta Symfony Uid k tomu stačí: <code>Uuid::v7()</code> v entitě.'
+  answer: 'Výchozí volbou je UUID v7 (případně ULID), ne AUTO_INCREMENT. Důvody: (1) UUID v7 je globálně unikátní napříč instancemi DB – nehrozí kolize při replikaci, restore z backupu nebo migraci. (2) Nese časovou složku, takže ID koreluje s pořadím vytvoření – užitečné pro debugging a pro indexové scany. (3) Klient ho může vygenerovat předem a poslat například jako hodnotu hlavičky Idempotency-Key. (4) AUTO_INCREMENT komplikuje sharding a multi-region nastavení. Komponenta Symfony Uid k tomu stačí: <code>Uuid::v7()</code> v entitě.'
 :::

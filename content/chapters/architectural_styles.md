@@ -1110,7 +1110,7 @@ Většina příkladů v knize používá vertikální slice s těmito konvencemi
 
 ### Co Vertical Slice mění {#vs-rozdil-heading}
 
-- **Adresářová struktura** – místo `Controller/, Service/, Domain/, Infrastructure/` máte `Ordering/PlaceOrder/, Ordering/CancelOrder/, Ordering/GetOrderHistory/`.
+- **Adresářová struktura** – místo `Controller/, Service/, Domain/, Infrastructure/` na nejvyšší úrovni máte `Ordering/PlaceOrder/, Ordering/CancelOrder/, Ordering/GetOrderHistory/` vedle sdíleného `Ordering/Domain/`.
 - Závislosti mezi feature klesají na minimum. Každá feature je téměř samostatná; sdílí se jen agregáty, hodnotové objekty a sběrnice (event bus, command bus).
 - Diff jedné feature sedí většinou v jednom adresáři, takže recenzent vidí při code review celý use case na jednom místě. Mimo slice sahá, jen když mění sdílený doménový model.
 - Akceptační test pokryje celý slice najednou (HTTP request → response) bez mockování jednotlivých vrstev.

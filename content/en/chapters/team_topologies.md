@@ -38,11 +38,11 @@ Conway supports the thesis structurally. Each node of the design corresponds to 
 
 ### Communication structure is not an org chart {#komunikacni-struktura}
 
-Conway talks about communication structure, not about who reports to whom. The two coincide only where a formal hierarchy really determines who may talk to whom. He uses this to explain why militarily run organizations produce systems that resemble their org chart. Elsewhere, what matters is who works through problems with whom day to day.
+Conway talks about communication structure, not about who reports to whom. The two coincide only where a formal hierarchy really determines who may talk to whom. This explains why militarily run organizations produce systems that resemble their org chart. Elsewhere, what matters is who works through problems with whom day to day.
 
 Throughout this chapter, “team boundary” therefore means a team that delivers and is on call, not a box on an org chart. Team Topologies builds on the same distinction: the first chapter of the book is titled *The Problem with Org Charts*.
 
-### Three cases from practice
+### Three cases from practice {#tri-pripady}
 
 1. **Teams split by layer → Layered Architecture.**
    A company with 30 developers split into a “frontend team,” a “backend team,” and a “DBA team” will produce a three-tier architecture. Each team has its own release cycle, its own CI/CD pipeline, and its own sprint review. At best, the Bounded Context is an internal matter of the backend team; the frontend and DBA teams do not know it exists. *Consequence:* a change to a single domain requirement passes through all three teams and three sprints.

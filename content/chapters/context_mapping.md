@@ -117,7 +117,7 @@ Týmy proto Partnership **pojmenují a zformalizují**: jeden produktový manaž
 
 Adresářové uspořádání popisuje [struktura podle subdomén](/subdomeny#symfony-implications). Pro Partnership je podstatné, co oba BC v monorepu sdílejí navíc: jeden `composer.json`, společnou DI registraci v `config/services.yaml` a jednu konfiguraci message busu v `config/messenger.yaml`.
 
-Oba BC si přitom drží **vlastní namespacy** (`App\Catalog`, `App\Pricing`) i **vlastní invarianty**; infrastruktura (DI kontejner, RabbitMQ, databázový server) je společná. Komunikují in-process přes synchronní transport Symfony Messengeru, bez serializovaného JSON po síti.
+Oba BC si přitom drží **vlastní namespacy** (`App\Catalog`, `App\Pricing`) i **vlastní invarianty**; infrastruktura (DI kontejner, databázový server) je společná. Komunikují in-process přes synchronní transport Symfony Messengeru, bez serializovaného JSON po síti.
 
 ### Anti-vzor: „Partnership jako výchozí volba“
 
@@ -233,7 +233,7 @@ Shared Kernel se v Symfony monorepu typicky drží jako lokální composer balí
 
 Nejčastěji Shared Kernel selže tím, že **roste**. Tým si řekne: „máme tu `Money`, přidáme `Address` – vždyť adresa je taky všude stejná“. Pak `PhoneNumber`, pak `Customer`, pak `Order`… a najednou má SK 200 tříd a každá změna trvá týdny, protože vyžaduje souhlas tří týmů. Z kernelu se stal *Big Ball of Shared Mud*.
 
-Pravidlo: **SK musí být malý, stabilní a recenzovaný oběma týmy**. Když roste, bývají nově přidávané koncepty v jednotlivých BC ve skutečnosti *odlišné*: jen vypadají podobně a mají se modelovat samostatně. Velký koncept, který by jinak do SK patřil, si zaslouží samostatný BC s [Open Host Service](#ohs).
+Pravidlo: **SK musí být malý, stabilní a recenzovaný všemi zúčastněnými týmy**. Když roste, bývají nově přidávané koncepty v jednotlivých BC ve skutečnosti *odlišné*: jen vypadají podobně a mají se modelovat samostatně. Velký koncept, který by jinak do SK patřil, si zaslouží samostatný BC s [Open Host Service](#ohs).
 
 :::callout{type="note"}
 **Shared Kernel vs. sdílená utility knihovna.** Knihovna pro logování, `HttpClient`, `Cache` nebo `EventDispatcher` *nejsou* Shared Kernel, ale běžné technické závislosti. Shared Kernel obsahuje výhradně **doménový model**: VO, doménové události, doménové výjimky.
@@ -667,7 +667,7 @@ ACL nejčastěji selže tak, že **cizí pojmy začnou prosakovat do domény**. 
 - Application Service kontroluje `$soapResponse->status === 'PAID'`.
 - ACL třída se rozrůstá do 1000 řádků s mnoha veřejnými metodami a sdíleným stavem.
 
-Pravidlo: **ACL drží jednu odpovědnost.** Vrstva s desítkami metod a sdíleným stavem už ACL není. Jeden upstream koncept = jeden translátor. Jeho výstupem je *vždy* doménový VO, entita nebo událost, nikdy surové DTO. Microsoft Azure Architecture Center radí totéž: vrstvu soustředit na překlad a nedávat do ní obchodní pravidla ani orchestraci [[5]](https://learn.microsoft.com/azure/architecture/patterns/anti-corruption-layer). Doménová logika v translátoru signalizuje *Application Service* schovanou v ACL. Vyčleňte ji.
+Pravidlo: **ACL drží jednu odpovědnost.** Vrstva s desítkami metod a sdíleným stavem už ACL není. Jeden upstream koncept = jeden translátor. Jeho výstupem je *vždy* doménový VO, entita nebo událost, nikdy surové DTO. Microsoft Azure Architecture Center radí totéž: vrstvu soustředit na překlad a nedávat do ní obchodní pravidla ani orchestraci [[5]](https://learn.microsoft.com/azure/architecture/patterns/anti-corruption-layer). Obchodní pravidlo v translátoru patří do doménového modelu, orchestrace do *Application Service*. Ani jedno nemá zůstat schované v ACL.
 
 ### Kdy ACL nestavět
 
@@ -784,7 +784,7 @@ final readonly class ProductView
 }
 :::
 
-**V1 a v2 koexistují.** Zveřejněná OHS v1 je *závazek*: jakmile ji nějaký downstream používá, nesmí se rozbít. Bez explicitního verzování to není OHS, jen „REST endpoint s nedostatečnou disciplínou“.
+**V1 a v2 koexistují.** Zveřejněná OHS v1 je *závazek*: jakmile ji nějaký downstream používá, nesmí se rozbít. Bez explicitního verzování to není OHS, jen „REST endpoint s nedostatečnou disciplínou“. Přidání pole samo o sobě v2 nevyžaduje; v ukázce slouží v2 jen k předvedení souběhu verzí.
 
 ### Strategie verzování
 
@@ -1085,7 +1085,7 @@ Jako discovery workshop pro kreslení mapy slouží [Event Storming](/event-stor
 - question: Jak často aktualizovat Context Map?
   answer: 'Při každé větší architektonické změně (nový BC, zánik BC, změna typu vztahu) okamžitě, a k tomu plánovaná revize minimálně 1× za 6 měsíců. Pokud nemáte čas vizuální složku udržovat aktuální, ponechte si alespoň textový popis (<code>docs/context-map.md</code>), který zastará pomaleji než obrázek. Datum poslední aktualizace v patičce je povinné. Detail v <a href="#postup">sekci 03.11 Praktický postup</a>.'
 - question: Můžu mít více než 1 typ vztahu mezi 2 BC?
-  answer: 'Ano, je to běžné a často nutné. Customer/Supplier popisuje organizační vztah (kdo rozhoduje, kdo prosí), Open Host Service popisuje technický kanál a Published Language popisuje formát. Tyto tři se typicky kombinují do jednoho komplexního vztahu. Anti-Corruption Layer je technika downstream strany, která se před upstream modelem chrání překladem. V téže pozici je alternativou ke Conformistu, který cizí model přijímá bez překladu. Při kreslení mapy stačí na šipku napsat všechny relevantní stereotypy: <code>&lt;&lt;Customer/Supplier&gt;&gt; &lt;&lt;OHS&gt;&gt; &lt;&lt;PL&gt;&gt;</code>.'
+  answer: 'Ano, je to běžné a často nutné. Customer/Supplier popisuje organizační vztah (kdo rozhoduje, kdo prosí), Open Host Service popisuje technický kanál a Published Language popisuje formát. Tyto tři se typicky kombinují do jednoho komplexního vztahu. Anti-Corruption Layer je role downstream strany, která se před upstream modelem chrání překladem. V téže pozici je alternativou ke Conformistu, který cizí model přijímá bez překladu. Při kreslení mapy stačí na šipku napsat všechny relevantní stereotypy: <code>&lt;&lt;Customer/Supplier&gt;&gt; &lt;&lt;OHS&gt;&gt; &lt;&lt;PL&gt;&gt;</code>.'
 - question: ACL vs. Adapter – jaký je rozdíl?
   answer: 'Adapter (z Hexagonal Architecture / GoF) je technický vzor: třída, která implementuje port a překládá volání na konkrétní knihovnu (Doctrine, HTTP klient, Redis). ACL je strategický vzor: vrstva, která chrání váš doménový model před modelem cizího Bounded Contextu. <em>ACL se typicky staví z Adapterů</em>, ale ne každý Adapter je ACL. Má navíc tři specifické odpovědnosti, které „obyčejný“ Adapter nemá: schema mapping, concept translation a anti-corruption (filtraci). Detail v <a href="#acl">sekci 03.07</a>.'
 - question: Co dělat, když si všimnu Conformist vztahu, který tam neměl být?

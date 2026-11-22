@@ -1608,6 +1608,11 @@ final class EmptyOrderException extends \DomainException
     {
         return new self('Order must contain at least one item.');
     }
+
+    public static function hasNoItems(): self
+    {
+        return new self('Cannot compute the total of an order without items.');
+    }
 }
 
 final class OrderNotFoundException extends \DomainException
@@ -2306,5 +2311,5 @@ The domain models, repositories, and value objects of a specific context (includ
 - question: Should domain operations throw exceptions or return a Result type?
   answer: 'In the PHP and Symfony ecosystem, exceptions are the dominant approach. When an invariant is violated, the aggregate throws a specific domain exception (for example, <code>InsufficientFundsException</code>). The application layer translates it into an HTTP response or a message for the user. A Result/Either type is possible in PHP, but it adds complexity without a matching benefit. Controllers react only to domain subtypes (with Messenger, unwrapped from <code>HandlerFailedException</code>) and never catch a generic <code>Exception</code>. The variants are analyzed in the <a href="#error-handling">Error handling strategy in DDD section</a>.'
 - question: When should you use a Doctrine Custom Type for a Value Object?
-  answer: 'A Doctrine Custom Type fits where a value object is stored as a simple value in a single column: an email, a URL, a custom identifier. The Custom Type translates the value object into a primitive on write and reconstructs it on read. Domain code then always works with a typed object. For value objects composed of several columns, such as <code>Money</code> with an amount and a currency, <code>embeddable</code> mapping is a better fit. A detailed analysis is in the <a href="#doctrine-custom-types">Doctrine custom types for Value Objects section</a>.'
+  answer: 'A Doctrine Custom Type fits where a value object is stored as a simple value in a single column: an email, a URL, a custom identifier. The Custom Type translates the value object into a primitive on write and reconstructs it on read. Domain code then always works with a typed object. For value objects composed of several columns, such as <code>Money</code> with an amount and a currency, <code>embeddable</code> mapping is a better fit (see <a href="/navrh-agregatu#symfony-doctrine">Mapping in Doctrine</a>). A detailed analysis is in the <a href="#doctrine-custom-types">Doctrine custom types for Value Objects section</a>.'
 :::

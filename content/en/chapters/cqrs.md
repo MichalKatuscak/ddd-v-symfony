@@ -38,7 +38,7 @@ CQRS splits this responsibility into two models, each with its own job
 and its own optimization profile.
 
 :::callout{type="note"}
-### Core principles of CQRS: {#zakladni-principy-heading}
+### Core principles of CQRS {#zakladni-principy-heading}
 
 - **Commands** – Messages that change the state of the system. In strict CQS they return no data; in practice, CQRS commands often return at least the identifier of the created record.
 - **Queries** – Messages that return data but do not change the state of the system.
@@ -1193,8 +1193,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 /**
  * Projector: listens to domain events and updates the denormalized
  * order_dashboard table, optimized for the “Order overview” screen.
- * The canonical routing leaves it on the synchronous event.bus, so the row
- * is created in the same transaction as the aggregate write.
+ * OrderShipped and OrderCancelled run on the synchronous event.bus in the same
+ * transaction as the aggregate write. OrderPlacedIntegrationEvent arrives
+ * asynchronously through the outbox once the routing from chapter 15 is enabled.
  */
 // The priority is necessary: on a synchronous bus, listeners run in the order
 // of registration, and the Process Manager from the chapter on sagas subscribes to the same event.
@@ -1311,7 +1312,8 @@ Alternative approaches:
 - **Position tracking** – the projector stores the position of the last processed
   event (event ID or sequence number) and ignores events with the same or a lower position.
 - **Upsert/Merge** – `INSERT ... ON CONFLICT DO UPDATE` (PostgreSQL)
-  or `REPLACE INTO` (MySQL). Simple, but less flexible, and without a condition it is last-write-wins, as described above.
+  or `REPLACE INTO` (MySQL). Without a time or version condition, it is last-write-wins (see above);
+  with one, it is the approach from the example.
 
 Since Symfony 7.3, the component also has a ready-made tool. `DeduplicateMiddleware` builds on
 `symfony/lock`: the message carries a `DeduplicateStamp` with a key, a TTL (300 seconds by default),

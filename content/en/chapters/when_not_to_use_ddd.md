@@ -526,7 +526,7 @@ If you are introducing DDD gradually into an existing project, start with [Migra
 
 :::faq{}
 - question: Is DDD worth it for a simple CRUD admin?
-  answer: 'No. A CRUD admin that only maps a form to a database table lacks the domain logic DDD could protect. Putting aggregates, value objects, and repositories on top of plain “create/update/delete” adds complexity without matching value. In this situation, a direct CRUD implementation is the better choice, for example with EasyAdmin or Sonata Admin. More in the <a href="#crud-admin">CRUD admin and a simple back office section</a>.'
+  answer: 'No. A CRUD admin that only maps a form to a database table lacks the domain logic DDD could protect. Putting aggregates, value objects, and repositories on top of plain “create/update/delete” adds complexity without matching value. In this situation, a direct CRUD implementation is the better choice, for example with EasyAdmin or API Platform. More in the <a href="#crud-admin">CRUD admin and a simple back office section</a>.'
 - question: Does DDD make sense in a startup where the domain changes quickly?
   answer: 'Mostly not, as long as the startup is looking for product-market fit. DDD invests in precise modeling of the domain. When the domain gets overhauled every sprint, that investment is written off before it delivers any value. The more pragmatic path is to start with a simple architecture and introduce DDD selectively once the core of the product stabilizes and more use cases start sharing the same domain rules. The situation is analyzed in the <a href="#startup">Startup – the domain changes every sprint section</a>.'
 - question: What if the team has no experience with DDD?

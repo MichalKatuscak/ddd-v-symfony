@@ -37,7 +37,7 @@ CQRS tuto odpovědnost rozděluje do dvou modelů, z nichž každý má vlastní
 a vlastní optimalizační profil.
 
 :::callout{type="note"}
-### Základní principy CQRS: {#zakladni-principy-heading}
+### Základní principy CQRS {#zakladni-principy-heading}
 
 - **Commands** – Příkazy, které mění stav systému. Ve striktním pojetí CQS nevracejí žádná data, v praxi CQRS často vracejí aspoň identifikátor vytvořeného záznamu.
 - **Queries** – Dotazy, které vracejí data, ale nemění stav systému.
@@ -272,7 +272,7 @@ framework:
 Konfigurace definuje tři transporty: `async_commands` a `async_events` pro zpracování přes frontu a `sync` pro okamžité
 vykonání v témže procesu. Busy jsou také tři. `command.bus` pro příkazy má middleware
 `doctrine_transaction`, tedy automatickou transakci kolem handleru. `query.bus` má jen validaci.
-Transport `doctrine://default` dodává balíček `symfony/doctrine-messenger`; bez něj
+Transport `doctrine://` (např. `MESSENGER_TRANSPORT_DSN=doctrine://default`) dodává balíček `symfony/doctrine-messenger`; bez něj
 Messenger hlásí „No transport supports Messenger DSN“. Pro AMQP je to obdobně
 `symfony/amqp-messenger`.
 
@@ -1192,8 +1192,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 /**
  * Projektor: naslouchá doménovým událostem a aktualizuje denormalizovanou
  * tabulku order_dashboard, optimalizovanou pro obrazovku „Přehled objednávek“.
- * Kanonický routing ho nechává na synchronním event.bus, takže řádek
- * vzniká ve stejné transakci jako zápis agregátu.
+ * OrderShipped a OrderCancelled běží na synchronním event.bus ve stejné
+ * transakci jako zápis agregátu. OrderPlacedIntegrationEvent po zapnutí
+ * routingu z kapitoly 15 přichází asynchronně přes outbox.
  */
 // Priorita je nutná: na synchronní sběrnici běží posluchači v pořadí
 // registrace a Process Manager z kapitoly o ságách odebírá tutéž událost.
@@ -1286,9 +1287,9 @@ final class OrderDashboardProjector
 Při asynchronním zpracování může táž událost dorazit **více než jednou**
 (at-least-once delivery). Projektor proto musí být **idempotentní**: opakované
 zpracování téže události nesmí vést k nesprávným datům. Samotný upsert nestačí.
-`ON CONFLICT … DO UPDATE` je last-write-wins, takže opakované doručení `OrderPlaced`
-po `OrderShipped` vrátí řádek zpět na `placed` a dashboard začne lhát. Obě věty
-v ukázce proto nesou podmínku `updated_at < :updatedAt` a zápis projde jen tehdy, když je
+`ON CONFLICT … DO UPDATE` je last-write-wins, takže opakované doručení `OrderPlacedIntegrationEvent`
+po `OrderShipped` vrátí řádek zpět na `placed` a dashboard začne lhát. Všechny tři příkazy
+v ukázce proto nesou podmínku na `updated_at` a zápis projde jen tehdy, když je
 událost novější než to, co v řádku už je. Čas se do dotazu předává jako řetězec, takže na
 formátu záleží: `Y-m-d H:i:s` se sekundovou přesností podmínku obrátí proti vám. Dvě události
 téhož agregátu běžně spadnou do jedné vteřiny a `<` je pak nepravdivé i pro platný přechod:
@@ -1296,7 +1297,7 @@ objednávka se odešle, ale dashboard mlčky zůstane na `placed`. Proto `.u` ve
 a `TIMESTAMP(6)` ve sloupci.
 
 Podmínka chrání jen řádek, který už existuje. Když `OrderShipped` dorazí dřív než
-`OrderPlaced` (například proto, že zpracování `OrderPlaced` čeká na retry), `UPDATE`
+`OrderPlacedIntegrationEvent` (například proto, že její zpracování čeká na retry), `UPDATE`
 netrefí nic a pozdější upsert založí řádek ve stavu `placed`. Dashboard na něm zůstane.
 Obranu proti prohozenému pořadí rozebírá callout
 [Out-of-order doručení](/event-sourcing#out-of-order-heading).
@@ -1310,7 +1311,8 @@ Alternativní přístupy:
 - **Sledování pozice** – projektor si ukládá pozici posledního zpracovaného
   eventu (event ID nebo sequence number) a ignoruje události se stejnou nebo nižší pozicí.
 - **Upsert/Merge** – `INSERT ... ON CONFLICT DO UPDATE` (PostgreSQL)
-  nebo `REPLACE INTO` (MySQL). Jednoduchý, ale méně flexibilní.
+  nebo `REPLACE INTO` (MySQL). Bez podmínky na čas nebo verzi jde o last-write-wins (viz výše);
+  s podmínkou je to přístup z ukázky.
 
 Od Symfony 7.3 má komponenta i hotový nástroj. `DeduplicateMiddleware` staví na
 `symfony/lock`: zpráva nese `DeduplicateStamp` s klíčem, TTL (výchozích 300 sekund)
@@ -2097,9 +2099,9 @@ rozebírá kapitola [Ságy a Process Managery](/sagy-a-process-managery).
 
 :::faq{}
 - question: Co je CQRS?
-  answer: 'CQRS (Command Query Responsibility Segregation) je architektonický vzor, který rozděluje aplikaci na dva oddělené modely: write model pro změny stavu a read model pro dotazy. Write model se soustředí na doménovou logiku a validaci invariantů, read model na rychlou prezentaci dat uživateli. Každý model lze nezávisle optimalizovat i škálovat. Popsal jej Greg Young; kořeny sahají ke staršímu pravidlu CQS Bertranda Meyera, sám Young ale označuje formulaci „CQRS je rozšíření CQS“ za nepřesnou a mluví o samostatném vzoru. Viz <a href="#what-is-cqrs">úvodní sekce</a>.'
+  answer: 'CQRS (Command Query Responsibility Segregation) je architektonický vzor, který rozděluje model systému nebo Bounded Contextu na dva oddělené modely: write model pro změny stavu a read model pro dotazy. Write model se soustředí na doménovou logiku a validaci invariantů, read model na rychlou prezentaci dat uživateli. Každý model lze nezávisle optimalizovat i škálovat. Popsal jej Greg Young; kořeny sahají ke staršímu pravidlu CQS Bertranda Meyera, sám Young ale označuje formulaci „CQRS je rozšíření CQS“ za nepřesnou a mluví o samostatném vzoru. Viz <a href="#what-is-cqrs">úvodní sekce</a>.'
 - question: Jaký je rozdíl mezi CQS a CQRS?
-  answer: 'CQS (Command Query Separation) je návrhové pravidlo na úrovni metod: každá metoda by měla buď měnit stav, nebo vracet hodnotu, ne obojí. CQRS (Command Query Responsibility Segregation) posouvá tutéž myšlenku z metody na model: místo jednoho doménového modelu vznikají dva oddělené, každý s vlastními třídami, úložištěm i optimalizačním profilem. CQS je tedy princip ve třídě, CQRS rozhodnutí o podobě modelu uvnitř systému. Více v <a href="#cqs-vs-cqrs">sekci CQS vs. CQRS</a>.'
+  answer: 'CQS (Command Query Separation) je návrhové pravidlo na úrovni metod: každá metoda by měla buď měnit stav, nebo vracet hodnotu, ne obojí. CQRS (Command Query Responsibility Segregation) posouvá tutéž myšlenku z metody na model: místo jednoho doménového modelu vznikají dva oddělené, každý s vlastními třídami a optimalizačním profilem, volitelně i s vlastním úložištěm. CQS je tedy princip ve třídě, CQRS rozhodnutí o podobě modelu uvnitř systému. Více v <a href="#cqs-vs-cqrs">sekci CQS vs. CQRS</a>.'
 - question: Kdy se vyplatí CQRS nasadit?
   answer: 'CQRS se vyplatí v aplikacích, kde se požadavky na zápis a čtení výrazně liší – například doménově bohatý write model s mnoha invarianty proti výrazně převažujícím dotazům, které potřebují denormalizovaná data. Uplatní se také tam, kde má čtení nezávislý škálovací profil (repliky, cache, full-text vyhledávání) nebo kde má význam oddělený audit změn. U jednoduchých CRUD operací zvyšuje počet tříd bez odpovídajícího přínosu. Podrobný rozbor ve <a href="#benefits">Výhodách CQRS</a> a <a href="#challenges">Výzvách a omezeních</a>.'
 - question: Musím použít Event Sourcing, když používám CQRS?

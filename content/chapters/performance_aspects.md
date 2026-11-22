@@ -49,11 +49,11 @@ obojí: podmínka i pointa. Knuth optimalizaci nezakazuje, vymezuje, kde má smy
 [[1]](https://dl.acm.org/doi/10.1145/356635.356640)
 :::
 
-Kapitola má dvě poloviny, které se nesmějí plést. Sekce 16.02, 16.03, 16.06 a 16.08 mluví
+Kapitola má dvě poloviny, které se nesmějí plést. Sekce 16.02 (kromě keyset pagingu), 16.03, 16.06 a 16.08 mluví
 o **write straně**: o agregátu, Unit of Work a dávkovém zápisu. Limitem je tam konzistence,
 takže žádná optimalizace nesmí porušit invariant. Sekce 16.04, 16.07 a část 16.09 patří
 **read straně**: dotazu, projekci, cache a replice. Invariant tam nikdo nedrží, proto se data
-smějí denormalizovat, duplikovat i vracet zastaralá. Rada platná na jedné straně na druhé často škodí.
+smějí denormalizovat, duplikovat i vracet zastaralá. Sekce 16.05 a 16.10 se týkají obou stran. Rada platná na jedné straně na druhé často škodí.
 
 ## 16.02 N+1 problém a lazy loading v Doctrine {#n-plus-1-problem}
 
@@ -413,7 +413,7 @@ final class DoctrineOrderRepository
              LEFT JOIN o.items i
              WHERE o.id = :id'
         )
-            ->setParameter('id', $id->value)
+            ->setParameter('id', $id, 'order_id')
             ->getOneOrNullResult()
             ?? throw OrderNotFoundException::withId($id);
     }
@@ -627,7 +627,7 @@ systémy, event sourcing a paralelní vytváření agregátů to není volba, al
 
 - Identitu generuje doména, takže agregát je kompletní před persistencí.
 - Pro distribuované systémy se hodí právě proto, že centrální generátor ID není potřeba.
-- UUID lze bezpečně přenášet do API bez rizika enumeration útoků (na rozdíl od sekvenčních integerů).
+- UUID lze bezpečně přenášet do API bez rizika enumeration útoků (na rozdíl od sekvenčních integerů). UUID v7 ovšem prozrazuje čas vzniku záznamu; kde to vadí, patří do API UUID v4.
 - Event sourcing: událost nese ID agregátu, který ještě neexistuje v databázi.
 
 ### Výkonnostní dopady UUID
@@ -1055,7 +1055,7 @@ final class BulkUpdateOrderStatusHandler
     {
         $affectedRows = $this->em->createQuery(
             'UPDATE App\Ordering\Domain\Model\Order o
-             SET o.status = :newStatus
+             SET o.status = :newStatus, o.version = o.version + 1
              WHERE o.status = :oldStatus
                AND o.placedAt < :before'
         )
@@ -1381,9 +1381,9 @@ nepotřebuje.
 
 ## 16.10 Profiling DDD aplikací {#profiling}
 
-Úzké místo nepoznáte bez měření. Pro PHP/Symfony jsou po ruce čtyři vrstvy nástrojů:
-vývojový profiler, produkční profiling, programatický logger SQL dotazů a komponenta Stopwatch.
-Ta poslední je nejlevnější: běží bez rozšíření i v produkci a změří věci, které Profiler nevidí –
+Úzké místo nepoznáte bez měření. Pro PHP/Symfony jsou po ruce tři vrstvy nástrojů:
+vývojový profiler, produkční profiling a middleware pro počítání SQL dotazů.
+Doplňuje je komponenta Stopwatch, nejlevnější ze všech: běží bez rozšíření i v produkci a změří věci, které Profiler nevidí –
 třeba dobu jednoho běhu projektoru nebo zpracování jedné Messenger zprávy.
 
 ### Symfony Profiler (Web Debug Toolbar)

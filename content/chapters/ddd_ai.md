@@ -27,7 +27,7 @@ Kapitola mapuje, co o vztahu DDD a umělé inteligence říkají přední autori
 inženýrství: Eric Evans, Martin Fowler, Kent Beck, Vaughn Vernon, Nick Tune, Alberto Brandolini
 a DHH. Jde o přehled jejich pozic, argumentů a dat, ne o obhajobu ani kritiku
 konkrétního přístupu. Opačný směr téhož vztahu, DDD jako metoda pro stavbu systému
-s jazykovým modelem uvnitř, má vlastní sekci.
+s jazykovým modelem uvnitř, má vlastní [sekci ai.05](#llm-jako-komponenta).
 
 U každého výroku je uveden rok, kdy zazněl, a stav odpovídá září 2026. Pozice se v tomto
 tématu mění po měsících, takže část textu zestárne dřív než zbytek knihy.
@@ -38,8 +38,8 @@ Jeden z nejkonkrétnějších návrhů pochází od Erica Evanse. Na konferenci
 Explore DDD 2024 navrhl doladit (fine-tuning) model na Ubiquitous Language jednoho
 Bounded Contextu, tedy na terminologii, pravidla a výrazy, které tým denně používá
 v diskusích s doménovými experty. Doladěný model je podle něj sám o sobě Bounded Context a několik takových modelů
-vedle sebe znamená silné oddělení zodpovědností. Fine-tuning navíc dělá levný model levnějším
-a rychlejším.
+vedle sebe znamená silné oddělení zodpovědností. Doladění navíc umožní levnému modelu běžet
+levněji a rychleji než drahý model.
 
 Jde o návrh, ne o zprávu z provedeného experimentu. Evans k tomu sám přidal výhradu, že jeho
 závěry platí ke dni, kdy je vyslovil – v březnu 2024.
@@ -52,7 +52,7 @@ závěry platí ke dni, kdy je vyslovil – v březnu 2024.
 
 V téže přednášce Evans předpověděl, že úlohy zpracování přirozeného jazyka se stanou
 plnohodnotnými subdoménami DDD modelu. Klasifikace záměrů, extrakce entit nebo shrnutí
-dokumentů jsou typické příklady. Stejně jako dnes máme samostatné Bounded Contexty pro platby,
+dokumentů jsou typické příklady. Stejně jako dnes máme samostatné Bounded Contexts pro platby,
 notifikace nebo sklad, budeme mít kontext pro „rozumění textu“ nebo „extrakci strukturovaných
 dat“. Předpověď odpovídá tomu, jak velké firmy AI platformy staví. Jsou to interní služby
 s vlastními API hranicemi, ne průřezová vrstva přes celý systém.
@@ -437,7 +437,7 @@ Otevřené otázky, na které obor zatím nemá odpověď:
 Syntéza pozic vede k opatrnému, ale poměrně konzistentnímu závěru. Většina jmenovaných vidí
 mezi DDD principy a prací s AI potenciální synergii. Nejkonkrétnější je Evans, protože jako
 jediný publikoval vlastní model systému s jazykovou komponentou. Fowler a Beck jsou opatrně
-optimističtí a volají po nových nástrojích a metrikách. Brandolini AI do modelovacích
+optimističtí; Fowler volá po nových nástrojích a metrikách, Beck po disciplíně přes testy. Brandolini AI do modelovacích
 workshopů pouští a nechává účastníky zvážit, kde pomůže a kde překáží.
 
 DHH tvoří důležitý opačný hlas. Připomíná, že velká část softwarového průmyslu
@@ -456,7 +456,7 @@ komplexita, kde je chyba drahá a jestli systém bude žít pět let. Přítomno
 v toolchainu o něm nerozhoduje.
 
 :::faq{}
-- question: Proč AI nástroje generují lepší kód v projektech s Ubiquitous Language?
+- question: Proč by AI nástroje měly generovat lepší kód v projektech s Ubiquitous Language?
   answer: 'Kontrolovaná měření k tomu zatím chybějí, mechanismus je ale zřejmý. Ubiquitous Language poskytuje LLM jednoznačný slovník, který se objevuje v dokumentaci, testech i kódu. Model při generování dostává konzistentní pojmy z kontextu a produkuje výstup, který zapadá do existujícího modelu bez překladu. Bez Ubiquitous Language AI často zavádí vlastní pojmenování, které se rozchází s doménou, a tým pak tráví čas jeho přepisováním. Evans na tom v roce 2024 postavil návrh doladit LLM přímo na slovníku jednoho Bounded Contextu. Podrobný rozbor v <a href="#ubiquitous-language">sekci Ubiquitous Language jako rozhraní pro LLM</a>.'
 - question: Jak Bounded Contexts ovlivňují kvalitu kódu generovaného AI?
   answer: 'Bounded Context vymezuje srozumitelný rozsah, ve kterém se AI pohybuje. Místo „celé aplikace“ pracuje s jedním modelem, jednou sadou pravidel a jedním slovníkem. Menší, dobře ohraničený kontext znamená méně protichůdných informací v promptu a menší prostor pro halucinace. Podobný perimetr vymezují i konfigurační soubory agentů (Cursor rules, CLAUDE.md), praxe ale ukazuje, že popsané pravidlo agent dodrží hůř než pravidlo vynucené nástrojem. Rozbor v <a href="#bounded-contexts">sekci Bounded Contexts a kvalita generovaného kódu</a>.'
@@ -473,7 +473,7 @@ v toolchainu o něm nerozhoduje.
 
 - **Evans, E. – Domain Language, srpen 2025:**
   <a href="https://www.domainlanguage.com/articles/ai-components-deterministic-system/" target="_blank" rel="noopener noreferrer">AI Components for a Deterministic System</a>.
-  Evansův vlastní text: aplikace Domain Navigator a rozlišení klasifikační vs. modelovací
+  Evansův vlastní text: aplikace (později pojmenovaná Domain Navigator) a rozlišení klasifikační vs. modelovací
   úlohy.
 - **Evans, E. – Domain Language, leden 2026:**
   <a href="https://www.domainlanguage.com/articles/context-mapping-an-ai-based-component/" target="_blank" rel="noopener noreferrer">Context Mapping with an AI-based Component</a>.

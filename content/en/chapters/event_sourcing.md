@@ -388,6 +388,8 @@ it would be a bug.
 The Event Store is append-only, which is why sensitive data (passwords, tokens,
 national ID numbers) does not belong in an event payload in plain form. How the reference approach and crypto-shredding
 handle the right to erasure is covered in the [GDPR and an immutable Event Store](#gdpr-event-store-heading) section.
+The `UserRegistered` example above carries the email and name directly only for simplicity. In production,
+following that section, the event would carry only the subject's identifier.
 :::
 
 For `eventType()`, the format `<bounded_context>.<noun>_<past_tense_verb>` has proven itself,
@@ -657,6 +659,9 @@ The `typeMap` has to be registered, otherwise deserialization ends on an unknown
 :::code{language="yaml" filename="config/services.yaml (excerpt: event type map)"}
 services:
     # Autowiring cannot build an array of upcasters; they have to be listed.
+    # The upcaster assumes UserRegistered in version 2 (firstName, lastName)
+    # from section 13.11. With the version 1 class above, fromPayload() would
+    # fail on the missing fullName – register it together with the move to v2.
     App\Infrastructure\EventSourcing\Versioning\UpcasterChain:
         arguments:
             $upcasters:
@@ -1461,7 +1466,8 @@ the one number that really tells you about the health of the read side; it belon
 
 The [Practical problems with projections](#prakticke-problemy-projekci) section uses a checkpoint
 table for idempotence, that is, to answer the question “have I already processed this event?”.
-That is a derived role of the checkpoint. The primary one is the position. Sagas and Process Managers
+That is a derived role of the checkpoint. The primary one is the position. The table in the example
+holds no position; it serves only for deduplication. Sagas and Process Managers
 use the same model of a position in the stream too. On top of the event stream, though, they maintain
 a process in progress rather than a read model (chapter [Sagas and Process Managers](/sagy-a-process-managery)).
 
@@ -2506,7 +2512,7 @@ upcasters. The `fromPayload()` method of the current event class then receives o
 
 There are two approaches to the shape of the payload, and in practice they get mixed:
 
-- **Weak schema** – The payload is stored as free-form JSON without a formal definition. Upcasters transform the data ad hoc. The advantage is flexibility and development speed; the disadvantage is that errors in the transformation show up only at runtime, and consistency across versions is hard to verify.
+- **Weak schema** – The payload is mapped onto the event class tolerantly: matching fields are copied, missing ones stay unset (or get a default value), and extra ones are ignored. Adding or removing an optional field therefore needs no upcaster. The advantage is flexibility and development speed; the disadvantage is that errors in the mapping show up only at runtime, and consistency across versions is hard to verify.
 - **Strong schema** – Each version of an event has an explicitly defined schema (e.g., using JSON Schema or a PHP class with validation). The upcaster then transforms between two well-defined structures. The advantage is greater safety and the possibility of automated compatibility testing; the disadvantage is higher overhead with every schema change.
 
 For most projects, a **combination of both approaches** works well. Critical events in the Core Domain
@@ -2535,7 +2541,7 @@ Some changes lack this property:
   the old model, but that model was wrong. A replay through the fixed code
   throws exceptions.
 
-Four possible paths, ordered by severity:
+Four possible paths, from the most invasive to the least (the last one concerns published events):
 
 :::callout{type="pattern"}
 ### Strategy 1: Copy-and-replace stream {#copy-replace-heading}

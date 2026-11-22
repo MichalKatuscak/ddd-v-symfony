@@ -2,7 +2,7 @@
 
 {% block title %}Bezpečnostní zásady | DDD Symfony{% endblock %}
 
-{% block meta_description %}Bezpečnostní zásady webu o Domain-Driven Design v Symfony 8. Informace o tom, jak nahlásit bezpečnostní problémy a jak s nimi nakládáme.{% endblock %}
+{% block meta_description %}Bezpečnostní zásady webu o Domain-Driven Design v Symfony 8. Informace o tom, jak nahlásit bezpečnostní problémy a jak se s nimi nakládá.{% endblock %}
 
 {% block meta_keywords %}bezpečnostní zásady, security policy, bezpečnost, security.txt, nahlášení problémů, Symfony 8, DDD{% endblock %}
 
@@ -40,15 +40,15 @@
         <p>
             Web <strong>ddd-v-symfony.katuscak.cz</strong> je statická obsahová stránka – bez uživatelských účtů,
             formulářů s citlivými daty a zákaznických dat. Přesto je smysluplné mít zveřejněný způsob,
-            jak nahlásit bezpečnostní problém: chyby v kódu šablon, problematickou závislost,
-            či konfiguraci serveru.
+            jak nahlásit bezpečnostní problém: chyby v kódu šablon, problematickou závislost
+            nebo chybnou konfiguraci serveru.
         </p>
 
         {% set _contact %}
             <p>
                 Bezpečnostní zranitelnosti hlaste prosím e-mailem na
                 <a href="mailto:michal@katuscak.cz"><strong>michal@katuscak.cz</strong></a>.
-                Veřejné zveřejnění (issue, blogpost) prosím odložte do té doby, než bude problém opraven.
+                Veřejné zveřejnění (issue, blogpost) odložte do doby, než bude problém opraven.
             </p>
         {% endset %}
         {% include '_partials/callout.html.twig' with {

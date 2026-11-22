@@ -227,7 +227,7 @@ tedy opak toho, k čemu DDD slouží. Vaughn Vernon v *Implementing Domain-Drive
 zdůrazňuje, že bez spolupráce s doménovými experty se Ubiquitous Language stává jen technickým žargonem.
 
 **Zásadní rozdíl oproti bodu 7:** Zde doménové experty nemáte v týmu (malý tým = vývojáři
-dělají všechno). V bodě 7 experti existují, ale doména samotná je nejasná a nikdo neví, co modelovat.
+dělají všechno). V bodě 7 je hlavní problém jinde: nejasná je doména sama a nikdo neví, co modelovat, ani potenciální experti.
 Řešení je odlišné: zde potřebujete lidi, tam potřebujete znalosti.
 
 :::callout{type="note"}
@@ -443,7 +443,7 @@ Projekt nemusí mít žádnou Core subdoménu, a pak se plný doménový model n
 :::callout{type="warn"}
 ### Migration cost paradox {#migration-paradox-heading}
 
-Standardní rozhodnutí je „nový projekt → DDD od začátku, legacy → nech být“.
+Standardní rozhodnutí je „nový projekt → DDD od začátku, legacy → nechat být“.
 Reálný kontext bývá složitější: legacy CRUD kód přerůstá v komplexní doménu,
 ale migrace celého kódu na DDD je nereálná. Nastává **migration cost paradox**:
 
@@ -525,7 +525,7 @@ Kdo DDD zavádí postupně v existujícím projektu, začne [migrací z CRUD](/m
 
 :::faq{}
 - question: Vyplatí se DDD pro jednoduchý CRUD admin?
-  answer: 'Ne. CRUD administrace, která pouze mapuje formulář na databázovou tabulku, postrádá doménovou logiku, kterou by DDD mohlo chránit. Nasazení agregátů, hodnotových objektů a repozitářů nad prostým „create/update/delete“ přináší komplexitu bez odpovídající hodnoty. V této situaci je lepší volbou přímá CRUD implementace, například přes EasyAdmin nebo Sonata Admin. Podrobněji v <a href="#crud-admin">sekci CRUD admin a jednoduchý backoffice</a>.'
+  answer: 'Ne. CRUD administrace, která pouze mapuje formulář na databázovou tabulku, postrádá doménovou logiku, kterou by DDD mohlo chránit. Nasazení agregátů, hodnotových objektů a repozitářů nad prostým „create/update/delete“ přináší komplexitu bez odpovídající hodnoty. V této situaci je lepší volbou přímá CRUD implementace, například přes EasyAdmin nebo API Platform. Podrobněji v <a href="#crud-admin">sekci CRUD admin a jednoduchý backoffice</a>.'
 - question: Má smysl DDD ve startupu, kde se doména rychle mění?
   answer: 'Spíše ne, dokud startup hledá product-market fit. DDD investuje do přesného modelování domény. Když se doména s každým sprintem překopává, tato investice se odepisuje dřív, než přinese hodnotu. Pragmatičtější je začít s jednoduchou architekturou a DDD zavádět selektivně, až se jádro produktu stabilizuje a stejná doménová pravidla začne sdílet víc případů užití. Rozbor situace v <a href="#startup">sekci Startup – doména se mění každý sprint</a>.'
 - question: Co když tým nemá s DDD zkušenosti?

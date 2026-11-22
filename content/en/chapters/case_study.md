@@ -274,7 +274,8 @@ src/
 │   │   │   └── ProjectStatus.php
 │   │   ├── Event/
 │   │   │   ├── ProjectCreated.php
-│   │   │   └── MemberAdded.php
+│   │   │   ├── MemberAdded.php
+│   │   │   └── MemberRemoved.php
 │   │   ├── Exception/         # Named domain exceptions
 │   │   │   └── ProjectOwnerCannotBeRemovedException.php
 │   │   └── Repository/
@@ -312,7 +313,9 @@ src/
 │   │   ├── Port/              # Ports to other contexts
 │   │   │   └── ProjectChecker.php
 │   │   ├── Exception/
+│   │   │   ├── AssigneeNotProjectMemberException.php
 │   │   │   ├── InvalidTaskStateTransitionException.php
+│   │   │   ├── ProjectNotFoundException.php
 │   │   │   └── TaskNotFoundException.php
 │   │   └── Repository/
 │   │       └── TaskRepository.php
@@ -382,8 +385,6 @@ src/
 └── SharedKernel/              # Shared components
     ├── Domain/                # Shared domain logic
     │   ├── AggregateRoot.php  # Aggregate base class (record/releaseEvents)
-    │   ├── Exception/         # Exceptions
-    │   │   └── DomainException.php  # Base domain exception
     │   └── Bus/               # Message bus interfaces
     │       ├── CommandBus.php   # Command bus interface
     │       └── QueryBus.php     # Query bus interface

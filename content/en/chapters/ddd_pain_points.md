@@ -829,7 +829,7 @@ final class Order extends AggregateRoot
 {
     private OrderStatus $status = OrderStatus::Draft;
 
-    public function __construct(
+    private function __construct(
         public readonly OrderId $id,
         public readonly CustomerId $customerId,
     ) {
@@ -917,7 +917,7 @@ final class StripePaymentGateway implements PaymentGateway
                 'confirm'                  => true,
                 'error_on_requires_action' => true,
             ]);
-        } catch (\Stripe\Exception\CardException $e) {
+        } catch (\Stripe\Exception\ApiErrorException $e) {
             throw new PaymentFailedException($e->getMessage(), previous: $e);
         }
 
@@ -930,10 +930,14 @@ final class StripePaymentGateway implements PaymentGateway
 
     public function refund(PaymentId $id, Money $amount): void
     {
-        $this->stripe->refunds->create([
-            'payment_intent' => $id->value,
-            'amount'         => $amount->amountInCents,
-        ]);
+        try {
+            $this->stripe->refunds->create([
+                'payment_intent' => $id->value,
+                'amount'         => $amount->amountInCents,
+            ]);
+        } catch (\Stripe\Exception\ApiErrorException $e) {
+            throw new RefundFailedException($e->getMessage(), previous: $e);
+        }
     }
 }
 :::
@@ -1018,11 +1022,16 @@ if ($form->isSubmitted() && $form->isValid()) {
 
     // 3. The controller builds the Command – immutable, with domain types
     $command = new PlaceOrder(
+        // The PlaceOrder variant with its own orderId, see section D2.
         // The application assigns the identity, not the database – see section A5.
         orderId: OrderId::generate(),
         customerId: CustomerId::fromString($data->customerId),
         items: array_map(
-            fn($i) => new OrderItemDto($i['productId'], (int) $i['quantity']),
+            fn(array $i) => [
+                'productId'        => $i['productId'],
+                'quantity'         => (int) $i['quantity'],
+                'unitPriceInCents' => (int) $i['unitPriceInCents'],
+            ],
             $data->items,
         ),
     );
@@ -1065,6 +1074,9 @@ use App\Ordering\Domain\ValueObject\OrderId;
  */
 final readonly class PlaceOrder
 {
+    /**
+     * @param list<array{productId: string, quantity: int, unitPriceInCents: int}> $items
+     */
     public function __construct(
         public OrderId $orderId,
         public CustomerId $customerId,

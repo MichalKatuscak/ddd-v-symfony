@@ -245,7 +245,7 @@ Po šesti měsících má tým 40 agregátů, 80 doménových událostí a 200 c
 
 Po dvou měsících provozu zjistí logistický ředitel, že systém umožňuje dvojí rezervaci a že z ní plynou časté reklamace. Žádá okamžitou opravu. Refaktor 40 agregátů a 80 událostí trvá čtyři měsíce. Po roce vývoje a provozu pokrývá projekt 30 % funkcionality, kterou původní CRUD aplikace zvládala.
 
-Lekce: **DDD bez doménového experta v týmu nefunguje.** Pravidla, která doménový expert nezná, nemůže nikdo modelovat. Žádný senior vývojář nedokáže odvodit, jak skutečně funguje sklad, jen z wireframů business analytika. Pokud nemáte přístup k expertovi, kapitola [Kdy DDD nepoužívat](/kdy-nepouzivat-ddd) doporučuje začít s jednodušší architekturou a investici do doménového modelování odložit.
+Lekce: **DDD bez doménového experta v týmu nefunguje.** Pravidla, která zná jen doménový expert, tým bez něj nenamodeluje. Žádný senior vývojář nedokáže odvodit, jak skutečně funguje sklad, jen z wireframů business analytika. Pokud nemáte přístup k expertovi, kapitola [Kdy DDD nepoužívat](/kdy-nepouzivat-ddd) doporučuje začít s jednodušší architekturou a investici do doménového modelování odložit.
 :::
 
 ## 01.09 DDD vs. jiné přístupy {#ddd-vs-other}

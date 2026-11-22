@@ -174,15 +174,13 @@ final class EmailTest extends TestCase
         $this->assertFalse($email1->equals($email2));
     }
 
-    public function testImmutabilityViaNewInstance(): void
+    public function testValueCannotBeModified(): void
     {
-        $original = new Email('jan@example.com');
-        // Value objects are immutable – a change requires a new instance
-        $different = new Email('petr@example.com');
+        $email = new Email('jan@example.com');
 
-        $this->assertSame('jan@example.com', $original->value);
-        $this->assertSame('petr@example.com', $different->value);
-        $this->assertFalse($original->equals($different));
+        // Value objects are immutable – a change requires a new instance
+        $this->expectException(\Error::class);
+        $email->value = 'petr@example.com';
     }
 }
 :::
@@ -511,13 +509,13 @@ final class OrderEventsTest extends \PHPUnit\Framework\TestCase
         $order      = Order::place($orderId, $customerId);
         $order->addItem(ProductId::generate(), 3, new Money(25000, Currency::CZK));
 
-        $events       = $order->releaseEvents();
-        $createdEvent = $this->assertSingleEventOfType(OrderPlaced::class, $events);
+        $events      = $order->releaseEvents();
+        $placedEvent = $this->assertSingleEventOfType(OrderPlaced::class, $events);
 
         // Verifying the event data
-        $this->assertTrue($orderId->equals($createdEvent->orderId));
-        $this->assertTrue($customerId->equals($createdEvent->customerId));
-        $this->assertNotNull($createdEvent->occurredAt);
+        $this->assertTrue($orderId->equals($placedEvent->orderId));
+        $this->assertTrue($customerId->equals($placedEvent->customerId));
+        $this->assertNotNull($placedEvent->occurredAt);
     }
 
     public function testNoOrderConfirmedEventWhenOrderNotConfirmed(): void
@@ -1334,7 +1332,7 @@ framework:
 :::
 
 The examples in this section assume a `UserRegistered` listener that dispatches the `SendWelcomeEmail` command on `command.bus`.
-The command is routed by the line `App\UserManagement\Application\Message\SendWelcomeEmail: async_commands`
+The command is routed by the line `App\UserManagement\Application\Command\SendWelcomeEmail: async_commands`
 added to `framework.messenger.routing` from the [CQRS](/cqrs#messenger-config-heading) chapter.
 
 The transport exposes `getSent()`, `getAcknowledged()`, and `reset()`. The cleanup, however, is handled by the framework:
@@ -1354,7 +1352,7 @@ declare(strict_types=1);
 
 namespace App\Tests\UserManagement\Functional;
 
-use App\UserManagement\Application\Message\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class RegisterUserDispatchTest extends WebTestCase
@@ -1418,7 +1416,7 @@ declare(strict_types=1);
 
 namespace App\Tests\UserManagement\Functional;
 
-use App\UserManagement\Application\Message\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Messenger\Test\InteractsWithMessenger;
 
@@ -1471,8 +1469,8 @@ namespace App\Tests\UserManagement\Application;
 
 use App\Tests\Double\InMemoryInboxRepository;
 use App\Tests\Double\SpyMailer;
-use App\UserManagement\Application\Message\SendWelcomeEmail;
-use App\UserManagement\Application\MessageHandler\SendWelcomeEmailHandler;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmailHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -1808,6 +1806,8 @@ from the [section on integration tests](#integracni-testy) is registered in the 
         </testsuite>
         <testsuite name="Application">
             <directory>tests/*/Application</directory>
+            <!-- A feature slice keeps its handler tests next to it, not under Application/ -->
+            <directory>tests/*/*/Command</directory>
         </testsuite>
         <testsuite name="Integration">
             <directory>tests/*/Infrastructure</directory>

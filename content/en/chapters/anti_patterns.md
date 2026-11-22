@@ -603,7 +603,7 @@ final class Order extends AggregateRoot
         $rest = $this->items;
         $first = array_shift($rest);
         if ($first === null) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         return array_reduce(
@@ -672,7 +672,6 @@ declare(strict_types=1);
 namespace App\Ordering\Infrastructure\Repository;
 
 use App\Ordering\Domain\ValueObject\CustomerId;
-use App\Ordering\Domain\ValueObject\OrderId;
 use Doctrine\DBAL\Connection;
 
 class DoctrineOrderRepository
@@ -1082,7 +1081,7 @@ class UserController extends AbstractController
 :::
 :::
 
-The handler dispatches domain events straight to `MessageBusInterface`. This is where a boundary runs that is easy to overlook, and it is not the bus that forms it. The book sends domain and integration events over a single `event.bus`. The difference lies in the class and its contract: a domain event is an internal matter of the context, while an integration event is a public contract toward the outside. When another context hooks a handler directly onto a domain event, the event's shape becomes a public API that can no longer change. Separating the two kinds of events and publishing them reliably to the outside is covered in [Outbox Pattern](/outbox-pattern).
+The handler dispatches domain events straight to `MessageBusInterface`. This is where a boundary runs that is easy to overlook. It is formed not by the bus but by the event class and its contract. The book sends domain and integration events over a single `event.bus`. A domain event is an internal matter of the context, while an integration event is a public contract toward the outside. When another context hooks a handler directly onto a domain event, the event's shape becomes a public API that can no longer change. Separating the two kinds of events and publishing them reliably to the outside is covered in [Outbox Pattern](/outbox-pattern).
 
 Layer boundaries can also be enforced by a tool, not only by agreement in code review. `deptrac` [[9]](https://packagist.org/packages/deptrac/deptrac) and PHPArkitect [[10]](https://packagist.org/packages/phparkitect/phparkitect) read the static structure of the code and stop a CI build that violates it. A useful minimum is a single rule: `App\*\Domain` must not reference `Symfony\*` or the Doctrine runtime (`EntityManager`, `QueryBuilder`). The rule has deliberate exceptions. The domain needs `Symfony\Component\Uid` for `Uuid::v7()` in identifiers. The book allows the `Doctrine\ORM\Mapping` attributes and `Doctrine\Common\Collections` in the domain (see [Mapping choice: attributes as the default approach](/implementace-v-symfony#mapping-volba-heading)). If the rule also guards dependencies between contexts, it additionally lets through the identifiers of other contexts (`App\*\Domain\ValueObject\*Id`), because aggregates refer to each other by ID. One line of configuration replaces the same discussion repeated on every pull request. Watch out for the package name: the original `qossmic/deptrac` has been abandoned in favor of `deptrac/deptrac`.
 

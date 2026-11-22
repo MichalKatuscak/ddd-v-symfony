@@ -1146,7 +1146,6 @@ interface ShippingService
 namespace App\Warehouse\Infrastructure;
 
 use App\Warehouse\Domain\StockService;
-use Symfony\Component\Uid\Uuid;
 
 final readonly class InMemoryStockService implements StockService
 {
@@ -1653,7 +1652,8 @@ final readonly class DoctrineOrderSagaRepository implements OrderSagaRepository
 Persisting the state is a precondition for recovery after a failure. When a worker crashes in the middle of
 processing a `PaymentSucceeded` message and does not manage to acknowledge it, Messenger delivers
 the same message again after the restart, and the Process Manager loads the saga's state from the database.
-If the crash came before the state was saved, the Process Manager therefore knows that the process was waiting for payment (`AwaitingPayment`), and it has not lost its context.
+If the worker crashed before the save, the saga is still in `AwaitingPayment`; if it crashed after it,
+the saga is already in `AwaitingStockReservation`. Either way, the context is not lost.
 
 That alone is not enough, though. The `onPaymentSucceeded()` method shown above has no guard against
 repeated delivery, so after a redelivery it performs the transition and the `ReserveStock` command a second time. Recovery without
@@ -1712,7 +1712,7 @@ passing through a different transport. The same event would thus be processed tw
 idempotence is supposed to prevent. A duplicate from the sender, such as an outbox relay that
 publishes an event twice, is invisible to the transport id altogether: those are two different messages.
 
-That is why the step events from [14.05](#process-manager-heading) carry `eventId`; without it,
+That is why the step events from [14.05](#step-events-heading) carry `eventId`; without it,
 the guard has nothing to hold on to. The Process Manager calls the method instead of calling `transitionTo()` directly:
 
 :::code{language="php" filename="src/Ordering/Application/Saga/OrderSaga.php (excerpt)"}
@@ -1850,9 +1850,10 @@ see [Aggregate Design](/navrh-agregatu#transactional-consistency)), a database d
 **cannot occur**: each saga step is a separate transaction on one aggregate.
 A different kind is possible, though: a **logical cyclic deadlock** within the sagas themselves.
 
-An example: the `OrderProcess` saga waits for `PaymentSucceeded`. The `RefundProcess` saga (for
-cancellations) waits for `OrderCancelled`. If a compensation triggers the order cancellation
-and, at the same time, the cancellation of the refund, the sagas wait for each other and neither finishes.
+An example: during compensation, the `OrderProcess` saga waits for `RefundSucceeded`. The
+`RefundProcess` saga (for cancellations) emits it only after `OrderCancelled`, and `OrderProcess`
+sends that only once its compensation finishes. Each saga waits for an event that only the other
+one emits, and neither finishes.
 
 :::callout{type="warn"}
 ### Detecting logical deadlocks {#deadlock-detekce-heading}
@@ -1898,7 +1899,7 @@ saga overwrites a change the order saga is in the middle of making) and a *dirty
 
 Richardson describes six countermeasures for these anomalies;
 the book examines four. The first two work with the data. A *semantic lock* is an application-level lock: the record
-the saga is working on carries a state with a `*_PENDING` flag, and other processes must
+the saga is working on carries an in-progress flag (in Richardson's terms, a `*_PENDING` state), and other processes must
 respect it. *Commutative updates* are operations designed so that order does not
 matter – crediting and debiting an amount commute, while setting an absolute
 balance does not.
@@ -2544,7 +2545,7 @@ The classification describes the failure of a step inside the saga. An order can
 scenario, which is why `CancelShipment` appears in the table of compensations in [section 14.02](#kompenzacni-transakce).
 If the cancellation arrives before Shipping announces the shipment, the saga is already in the
 `Compensating` state, and `onShipmentCreated()` cancels the resulting shipment. Once the shipment is created, the saga
-ends in `Completed`, and cancelling an order that has already shipped is a return, not a compensation.
+ends in `Completed`, and cancelling an order that has already shipped is a return of goods (a withdrawal from the contract), not a compensation.
 
 Compensations themselves belong in the third category. `RefundCustomer` has no
 domain reason to fail – money the system has taken, it must be able to give back. A failure
@@ -2580,15 +2581,21 @@ private function onPaymentSucceeded(PaymentSucceeded $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
     $state->transitionTo(OrderSagaStatus::AwaitingStockAndInvoice);
+    $state->updateContext('transactionId', $event->transactionId);
+    $state->updateContext('completedSteps', [
+        ...$state->context()['completedSteps'] ?? [],
+        'payment_charged',
+    ]);
     $state->updateContext('stockReserved', false);
     $state->updateContext('invoiceCreated', false);
     $this->sagaRepository->save($state);
 
+    $this->commandBus->dispatch(new MarkOrderPaid(orderId: $event->orderId));
     $this->commandBus->dispatch(new ReserveStock(orderId: $event->orderId));
     $this->commandBus->dispatch(new CreateInvoice(orderId: $event->orderId));
 }
@@ -2597,7 +2604,7 @@ private function onStockReserved(StockReserved $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
@@ -2615,7 +2622,7 @@ private function onInvoiceCreated(InvoiceCreated $event): void
 {
     $state = $this->sagaRepository->findByCorrelationId($event->orderId);
 
-    if ($state === null) {
+    if ($state === null || $state->status()->isTerminal()) {
         return;
     }
 
@@ -2831,6 +2838,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Uid\Uuid;
 use App\Ordering\Application\Command\MarkOrderPaid;
 use App\Ordering\Application\Command\CheckSagaTimeout;
+use App\Ordering\Application\Command\CancelOrder;
+use App\Ordering\Application\Command\ReleaseOrderLock;
 
 final class OrderProcessManagerTest extends TestCase
 {
@@ -2950,6 +2959,11 @@ final class OrderProcessManagerTest extends TestCase
             orderId: self::ORDER_ID,
             failureReason: 'Insufficient funds',
         ));
+
+        // finish() releases the lock first, then the saga sends the cancellation.
+        self::assertCount(2, $this->steps());
+        self::assertInstanceOf(ReleaseOrderLock::class, $this->steps()[0]);
+        self::assertInstanceOf(CancelOrder::class, $this->steps()[1]);
 
         $state = $this->repository->findByCorrelationId(self::ORDER_ID);
         self::assertNotNull($state);

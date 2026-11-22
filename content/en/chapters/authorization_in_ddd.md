@@ -34,7 +34,7 @@ The three patterns below share one cause: there is no decision framework for whe
 
 The most common pattern. The controller receives an HTTP request, loads the entity from the repository, and compares the user's attributes with the entity's attributes inline:
 
-:::code{language="php" filename="src/Controller/OrderController.php (anti-pattern)" highlights="18,19,20,21,22,23,24"}
+:::code{language="php" filename="src/Controller/OrderController.php (anti-pattern)" highlights="19,20,21,22,23,24,25"}
 <?php
 
 // src/Controller/OrderController.php (anti-pattern)
@@ -42,6 +42,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 use App\Ordering\Domain\Repository\OrderRepository;
 
 final class OrderController extends AbstractController
@@ -1185,7 +1186,7 @@ The simplest, but with *data leakage*: everything is loaded from the database, a
     <dt>Total</dt>    <dd>{{ (order.totalAmount / 100)|number_format(2, ',', ' ') }} CZK</dd>
     <dt>Status</dt>   <dd>{{ order.status }}</dd>
 
-    {% if is_granted('order.audit_log', order) %}
+    {% if is_granted('ROLE_ADMIN') %}
         <dt>Audit log</dt>
         <dd>
             <ul class="audit">
@@ -1890,7 +1891,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Ordering\Infrastructure\Security;
 
-use App\Identity\Infrastructure\Security\SecurityUser;
 use App\Ordering\Domain\ValueObject\CustomerId;
 use App\Ordering\Infrastructure\Security\OrderVoter;
 use App\Tests\Identity\SecurityUserFixture;
@@ -1898,7 +1898,6 @@ use App\Tests\Ordering\Domain\OrderFactory;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
-use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 final class OrderVoterTest extends TestCase
@@ -2191,7 +2190,7 @@ Authorization in a DDD application on Symfony 8 sits on four layers, each with i
 
 - **Edge** – Symfony firewall + `access_control`. Anonymous vs. logged in, a coarse split by roles. No domain knowledge.
 - **Use Case** – Symfony Voter. “May Petr cancel order #42?” The application handler checks the permission before the domain operation: synchronously through `isGranted()`, in the worker against the `actorId` from the command. The domain does not know the Security component.
-- **Aggregate** – a domain invariant + a domain exception. “An order cannot be cancelled after it has shipped or later than 24 h after confirmation.” The aggregate throws `InvalidOrderStateTransitionException` or `CancellationWindowExpiredException`; the HTTP layer maps them to HTTP 409.
+- **Aggregate** – a domain invariant + a domain exception. “An order cannot be cancelled after it has shipped or later than 24 h after confirmation.” The aggregate throws `InvalidOrderStateTransitionException` or `CancellationWindowExpiredException`; the HTTP layer maps them to 409 Conflict.
 - **Field** – Twig `is_granted` in the view (with the risk of data leakage), or a query filter / read model for sensitive data (PII, audit log). Lists need a filter in the query, not a Voter over every row.
 
 RBAC covers coarse permissions. As soon as the rules depend on relationships between entities, thinking in ABAC terms takes over, implemented, however, from Voters, not from a custom policy layer. Multi-tenancy is handled by a Doctrine SQLFilter with a kernel listener, set up fail-closed, and in PostgreSQL also by RLS as a safety net beneath the application. A domain state rule belongs in the aggregate; the actor's relationship to the aggregate (ownership) is also defined by the aggregate, and the Voter asks it.

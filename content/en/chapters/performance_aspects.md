@@ -50,11 +50,11 @@ both the condition and the point. Knuth does not forbid optimization; he marks o
 [[1]](https://dl.acm.org/doi/10.1145/356635.356640)
 :::
 
-The chapter has two halves that must not be confused. Sections 16.02, 16.03, 16.06, and 16.08 deal
+The chapter has two halves that must not be confused. Sections 16.02 (except keyset paging), 16.03, 16.06, and 16.08 deal
 with the **write side**: the aggregate, the Unit of Work, and batch writes. The limit there is consistency,
 so no optimization may break an invariant. Sections 16.04, 16.07, and part of 16.09 belong to the
 **read side**: the query, the projection, the cache, and the replica. Nobody holds an invariant there, so the data
-may be denormalized, duplicated, and even returned stale. Advice that holds on one side often does harm on the other.
+may be denormalized, duplicated, and even returned stale. Sections 16.05 and 16.10 concern both sides. Advice that holds on one side often does harm on the other.
 
 ## 16.02 The N+1 problem and lazy loading in Doctrine {#n-plus-1-problem}
 
@@ -414,7 +414,7 @@ final class DoctrineOrderRepository
              LEFT JOIN o.items i
              WHERE o.id = :id'
         )
-            ->setParameter('id', $id->value)
+            ->setParameter('id', $id, 'order_id')
             ->getOneOrNullResult()
             ?? throw OrderNotFoundException::withId($id);
     }
@@ -628,7 +628,7 @@ systems, event sourcing, and parallel creation of aggregates, this is not an opt
 
 - The domain generates the identity, so the aggregate is complete before persistence.
 - They suit distributed systems precisely because no central ID generator is needed.
-- UUIDs can be exposed in an API without the risk of enumeration attacks (unlike sequential integers). A UUID v7 does, however, reveal its creation time.
+- UUIDs can be exposed in an API without the risk of enumeration attacks (unlike sequential integers). A UUID v7 does, however, reveal its creation time; where that matters, a UUID v4 belongs in the API.
 - Event sourcing: an event carries the ID of an aggregate that does not exist in the database yet.
 
 ### Performance impact of UUIDs
@@ -1056,7 +1056,7 @@ final class BulkUpdateOrderStatusHandler
     {
         $affectedRows = $this->em->createQuery(
             'UPDATE App\Ordering\Domain\Model\Order o
-             SET o.status = :newStatus
+             SET o.status = :newStatus, o.version = o.version + 1
              WHERE o.status = :oldStatus
                AND o.placedAt < :before'
         )
@@ -1382,9 +1382,9 @@ snapshotting.
 
 ## 16.10 Profiling DDD applications {#profiling}
 
-You cannot find a bottleneck without measuring. For PHP/Symfony there are four layers of tools at hand:
-a development profiler, production profiling, a programmatic SQL query logger, and the Stopwatch component.
-The last one is the cheapest: it runs without an extension even in production and measures things the Profiler does not see –
+You cannot find a bottleneck without measuring. For PHP/Symfony there are three layers of tools at hand:
+a development profiler, production profiling, and a middleware that counts SQL queries.
+The Stopwatch component complements them and is the cheapest of all: it runs without an extension even in production and measures things the Profiler does not see –
 such as the duration of one projector run or of processing one Messenger message.
 
 ### Symfony Profiler (Web Debug Toolbar)

@@ -568,7 +568,7 @@ final class Order
     public function totalAmount(): Money
     {
         if ($this->items === []) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         $total = $this->items[0]->unitPrice->multiply($this->items[0]->quantity);

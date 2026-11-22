@@ -150,10 +150,11 @@ src/
     │   │   └── UserRepository.php # Doménové rozhraní
     │   └── Event/
     │       └── UserRegistered.php # Domain Event
-    ├── Application/
-    │   ├── Command/
-    │   │   ├── RegisterUser.php
-    │   │   └── RegisterUserHandler.php
+    ├── Registration/              # Feature: registrace uživatelů
+    │   └── Command/
+    │       ├── RegisterUser.php
+    │       └── RegisterUserHandler.php
+    ├── Profile/                   # Feature: profil uživatele
     │   └── Query/
     │       ├── GetUserProfile.php
     │       └── GetUserProfileHandler.php
@@ -200,7 +201,7 @@ Strangler Fig proto potřebuje plán, jak data převést do nového modelu bez v
 a s možností návratu. Osvědčený postup má čtyři fáze.
 
 **1. Dual-write s porovnáním.** Aplikace začne zapisovat do starého i nového modelu současně.
-Primární zůstává starý zápis; nový běží navíc a jeho chyba nesmí shodit požadavek.
+Primární zůstává starý zápis; nový běží navíc a jeho chyba se izoluje (např. savepointem), aby nestrhla celou transakci.
 Asynchronní job oba zdroje porovnává a rozdíly loguje. Každý nalezený rozdíl znamená chybu
 v mapování; opravit se musí ještě před přepnutím.
 
@@ -356,8 +357,8 @@ zápis vypne, zmizí obojí a doménový kód se nezmění ani o řádek.
 
 Hranici je rozumné hlídat i staticky: pravidlo, které zakáže jmennému prostoru
 `App\<BC>\Domain\*` odkazovat na `App\<BC>\Infrastructure\Legacy\*`, odhalí prosáknutí
-dřív než code review. Postup je v kapitole
-[Architektonické testy](/testovani-ddd#architektonicke-testy).
+dřív než code review. Postup popisuje sekce
+[Architektonické testy](/testovani-ddd#architektonicke-testy) kapitoly Testování DDD.
 
 ## 18.04 Techniky bezpečné postupné změny {#bezpecne-zmeny}
 
@@ -1436,7 +1437,7 @@ final class UserTest extends TestCase
 
 - **Anémický doménový model** – Nejčastější past. Třídy dostanou názvy jako v DDD (`User`, `Order`), obsahují ale jen gettery a settery a logika zůstane v service třídách. Vznikne DDD terminologie s CRUD implementací.
 - **Přílišná granularita Bounded Contexts** – Příliš mnoho malých kontextů vede k distribuované komplexitě, protože každá integrace mezi nimi něco stojí. Bezpečnější start jsou větší kontexty; dělí se, až když je důvod jasný.
-- **ORM diktující tvar modelu** – Anti-vzorem není atributové mapování samo o sobě; [sekce 18.06](#extrakce-domainove-vrstvy) i Recept 2 ho přijímají jako pragmatickou volbu. Problém začíná, když ORM určuje tvar modelu: public settery kvůli hydrataci, anémická entita, `flush()` volaný z kontroleru. Projekty, které potřebují striktní oddělení domény od persistence, řeší tutéž potřebu přes [Persisted Object Pattern](/implementace-v-symfony#persisted-object-pattern).
+- **ORM diktující tvar modelu** – Anti-vzorem není atributové mapování samo o sobě; sekce [Krok 2: Extrakce doménové vrstvy](#extrakce-domainove-vrstvy) i Recept 2 ho přijímají jako pragmatickou volbu. Problém začíná, když ORM určuje tvar modelu: public settery kvůli hydrataci, anémická entita, `flush()` volaný z kontroleru. Projekty, které potřebují striktní oddělení domény od persistence, řeší tutéž potřebu přes [Persisted Object Pattern](/implementace-v-symfony#persisted-object-pattern).
 - **CQRS bez doménového modelu** – Zavedení CommandBusu a QueryBusu bez refaktorovaného doménového modelu přidá vrstvy komplexity bez přínosu. CQRS je amplifikátor: zesílí jak výhody, tak problémy stávající architektury.
 - **Chybějící Anti-Corruption Layer** – Integrace nové DDD vrstvy se starým CRUD kódem potřebuje překladovou vrstvu. Bez ní pronikají pojmy starého modelu do nového.
 
@@ -1507,7 +1508,8 @@ Recepty jsou záměrně krátké, důkladnější rozbor nesou odkazované kapit
 2. Pro každý invariant najděte metodu v `*Service`, která ho dnes drží.
 3. Přesuňte metodu do entity, getter/setter zúžte na `private` nebo zrušte.
 4. Service se zúží na tenký koordinátor (Application Service): načte entitu, zavolá její metodu a předá události.
-5. Souvisí: [Anti-vzor: Anemic Domain Model](/anti-vzory) · [Domain Services vs. Application Services](/mene-zname-vzory#domain-services).
+
+Souvisí: [Anti-vzor: Anemic Domain Model](/anti-vzory#anemicky-domenovy-model) · [Domain Services vs. Application Services](/mene-zname-vzory#ds-srovnani).
 
 ### Recept 2: Doctrine atributy v doménové třídě – kdy je to problém {#recept-doctrine-anotace-heading}
 
@@ -1522,7 +1524,7 @@ core doména s vysokou hodnotou), postup je:
    doménová třída zůstane POPO, persistence model + mapper jdou do
    `App\<BC>\Infrastructure\Persistence\Doctrine\`.
 2. Mapper hydratujte z perzistence přes rekonstituční továrnu (jako `User::reconstitute()`
-   v [sekci 18.06](#extrakce-domainove-vrstvy)), která neemituje doménové události.
+   v sekci [Krok 2: Extrakce doménové vrstvy](#extrakce-domainove-vrstvy)), která neemituje doménové události.
 3. Hlídejte hranici staticky: `composer require --dev phparkitect/phparkitect` + pravidlo
    `App\<BC>\Domain\* nesmí závisět na Doctrine\*` (kniha používá phparkitect ve více
    kapitolách, alternativou je `deptrac`).
@@ -1542,13 +1544,14 @@ core doména s vysokou hodnotou), postup je:
 1. Určete BC, kterému tabulka patří (typicky Identity).
 2. Ostatní BC do ní nesmí zapisovat – jen číst. Čtení přesuňte do read modelů (každý BC má vlastní projekci).
 3. Zápisy nahraďte voláním Identity API (sync HTTP nebo async event publishing s outboxem).
-4. Souvisí: [Outbox Pattern](/outbox-pattern).
+
+Souvisí: [Outbox Pattern](/outbox-pattern).
 
 ### Recept 5: Doménová logika v kontroleru {#recept-business-logika-controlleru-heading}
 
 **Symptomy:** 200řádkový kontroler s if-else stromem doménových rozhodnutí.
 
-1. Vytvořte `Command` DTO + `CommandHandler` v Application vrstvě.
+1. Vytvořte DTO commandu (např. `CancelOrder`) a jeho handler (`CancelOrderHandler`) v Application vrstvě.
 2. Kontroler se zúží na tři kroky: validace vstupu → dispatch commandu → odpověď.
 3. Autorizaci přesuňte do Voteru (souvisí [Autorizace](/autorizace-v-ddd)).
 
@@ -1567,7 +1570,8 @@ core doména s vysokou hodnotou), postup je:
 1. Agregát dědí z `AggregateRoot` a eventy zaznamenává voláním `record($event)`.
 2. Aplikační handler po `repository->save()` volá `$order->releaseEvents()` a události zapíše do outboxu ve stejné transakci.
 3. Doména ztratí závislost na Symfony EventDispatcheru a test se obejde bez frameworku.
-4. Souvisí: [Outbox – Aggregate publikuje](/outbox-pattern#aggregate-publishes).
+
+Souvisí: [Outbox – Aggregate publikuje](/outbox-pattern#aggregate-publishes).
 
 ### Recept 8: Stav je sloupec `string $status` {#recept-fields-jako-stav-heading}
 
@@ -1584,7 +1588,8 @@ core doména s vysokou hodnotou), postup je:
 1. Nový model si tabulku nepřivlastňuje. Čte přes [ACL translator](#acl-legacy), který legacy sloupce překládá na doménové pojmy.
 2. Chybějící atributy uložte do vlastní tabulky nového kontextu, spojené cizím klíčem. Legacy schéma zůstává nedotčené.
 3. Pokud jsou názvy sloupců neúnosné, vytvořte nad tabulkou pohled (view) s doménovým pojmenováním a mapujte entitu na něj.
-4. Souvisí: [Mapping složitých Value Objects](/ddd-v-praxi-kde-to-boli#a3-value-objects).
+
+Souvisí: [Mapping složitých Value Objects](/ddd-v-praxi-kde-to-boli#a3-value-objects).
 
 :::faq{}
 - question: Jaké příznaky ukazují, že CRUD aplikace je zralá na migraci?

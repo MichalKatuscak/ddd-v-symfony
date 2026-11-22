@@ -11,7 +11,12 @@ Všechny nálezy nezávisle ověřil druhý recenzent proti aktuálnímu textu, 
 a u věcných tvrzení proti primárním zdrojům. Verdikt a relevance jsou
 u každého nálezu v odstavci **Ověření**.
 
-## Potvrzené (145)
+## Potvrzené (145) – opravené
+
+Všechny potvrzené nálezy jsou v české verzi opravené (u kódu zároveň v anglické).
+E002 a E022 (`EmptyOrderException::cannotBePlaced()` v `totalAmount()`) řeší nová
+továrna `hasNoItems()` ve všech kapitolách. Po opravách proběhla kontrola celých
+kapitol na regrese. Změny kódu je potřeba přenést i do repozitáře ddd-symfony-examples.
 
 Skutečné chyby, seřazené podle relevance (vysoká = věcná chyba, rozbitý kód/odkaz/zobrazení nebo zavádějící text).
 

@@ -184,7 +184,7 @@ src/
 │   │   ├── ValueObject/CartId.php, ProductId.php, UserId.php
 │   │   ├── Event/ItemAddedToCart.php, CartCheckedOut.php, CheckedOutItem.php
 │   │   ├── Exception/EmptyCartException.php, CartAlreadyCheckedOutException.php
-│   │   └── Repository/CartRepository.php
+│   │   └── Repository/CartRepository.php, ProductRepository.php
 │   ├── Infrastructure/Repository/DoctrineCartRepository.php
 │   ├── AddItem/{Command, Controller}/  # Feature slice
 │   ├── GetCart/{Query, ViewModel}/     # Feature slice
@@ -206,8 +206,9 @@ the namespace.
 
 ### The Cart aggregate {#cart-aggregate}
 
-The `Cart` aggregate guards, among other things, this rule: for the same `productId`, it increases the quantity of the existing
-item instead of adding a new one. Both methods that carry an invariant have a full body; the rest
+The `Cart` aggregate guards three rules: for the same `productId`, it increases the quantity of the existing
+item instead of adding a new one, an empty cart never becomes an order, and a cart is checked out
+only once. Both methods that carry invariants have a full body; the rest
 stays a skeleton:
 
 :::code{language="php" filename="src/Cart/Domain/Model/Cart.php (skeleton)"}
@@ -293,8 +294,8 @@ final readonly class AddItemToCartHandler
 }
 :::
 
-`ProductRepository` is deliberately absent from the project structure above: in the Cart context it exists
-only as an interface (a port), and the implementation comes from the Catalog context, which the example leaves out.
+The `ProductRepository` interface exists in the Cart context only as a port. Its implementation is deliberately
+absent from the structure: it comes from the Catalog context, which the example leaves out.
 
 The full CQRS implementation with validation, authorization, and the outbox is shown in the [CQRS](/cqrs) and
 [Outbox Pattern](/outbox-pattern) chapters.

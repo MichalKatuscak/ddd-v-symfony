@@ -302,7 +302,7 @@ final class Order extends AggregateRoot
         $this->items[] = new OrderItem($productId, $quantity, $unitPrice);
     }
 
-    public function confirm(): void
+    public function confirm(?\DateTimeImmutable $at = null): void
     {
         // Invariant from the workshop: confirm only from the Draft state
         if ($this->status !== OrderStatus::Draft) {
@@ -318,7 +318,7 @@ final class Order extends AggregateRoot
         }
 
         $this->status = OrderStatus::Confirmed;
-        $this->record(new OrderConfirmed($this->id, $this->customerId, new \DateTimeImmutable()));
+        $this->record(new OrderConfirmed($this->id, $this->customerId, $at ?? new \DateTimeImmutable()));
     }
 
     // Workshop sketch without the saga lock; for the canonical transition see Aggregate Design.
@@ -332,6 +332,11 @@ final class Order extends AggregateRoot
             );
         }
 
+        // A repeated cancellation is not the caller's error; there is nothing left to do.
+        if ($this->status === OrderStatus::Cancelled) {
+            return;
+        }
+
         $this->status = OrderStatus::Cancelled;
         $this->record(new OrderCancelled($this->id, $this->customerId, $reason, $when));
     }
@@ -339,7 +344,7 @@ final class Order extends AggregateRoot
     public function totalAmount(): Money
     {
         if ($this->items === []) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         $total = Money::zero($this->items[0]->unitPrice->currency);
@@ -451,7 +456,7 @@ Seven sentences, seven numbers. Steps 3, 6, and 7 are drawn with two arrows (fro
 
 | Criterion | Event Storming | Domain Storytelling |
 |---|---|---|
-| Group size | 15–30 for Big Picture, 4–8 (5–15 online) for Process Modelling | Small: storyteller, listeners, moderator with a modeler |
+| Group size | 15–30 for Big Picture, 5–15 for Process Modelling | Small: storyteller, listeners, moderator with a modeler |
 | Duration | 2–8 h | One shorter session per story |
 | Breadth | The whole system / a substantial part | One specific process |
 | Depth | Shallow but wide | Deep but narrow |
@@ -840,7 +845,7 @@ The first Event Storming is typically followed by implementing the first Bounded
 
 :::faq{}
 - question: How many people should attend an Event Storming workshop?
-  answer: 'Primary sources give 15–30 people for Big Picture, typically 25–30. A large group is not a mistake: at a long enough wall, it breaks up on its own into clusters that work in parallel, and the facilitator keeps pulling them back to the whole. A smaller group of around ten (2–4 domain experts, 3–5 developers, a PM, and a facilitator) is easier to manage, but it is a compromise: some perspectives on the domain are missing from the room. For Process Modelling and Software Design, 4–8 people are enough; there the focus is the detail of one BC. A detailed breakdown is in the <a href="#big-picture">Big Picture workshop – a step-by-step guide section</a>.'
+  answer: 'Primary sources give 15–30 people for Big Picture, typically 25–30. A large group is not a mistake: at a long enough wall, it breaks up on its own into clusters that work in parallel, and the facilitator keeps pulling them back to the whole. A smaller group of around ten (2–4 domain experts, 3–5 developers, a PM, and a facilitator) is easier to manage, but it is a compromise: some perspectives on the domain are missing from the room. For Process Modelling, Brandolini gives 5–15 people depending on the complexity of the process, and for Software Design 4–8 are enough; both focus on the detail of one BC. A detailed breakdown is in the <a href="#big-picture">Big Picture workshop – a step-by-step guide section</a>.'
 - question: Can Event Storming be done online?
   answer: 'It depends on the format, and the author of the technique has firm views on it. In his text <em>Remote EventStorming</em> (2020), Brandolini considers Software Design online quite feasible, Process Modelling conditionally feasible (half a day, 5–15 people, every third session in person), and about Big Picture he writes, verbatim, “Don&#39;t even try.” Online, you lose the parallel conversations at different parts of the wall, body language, and the all-day immersion. When you have no other option, run an online Big Picture as a conscious compromise: breakout rooms for parallel discussions, shorter blocks, and breaks every hour. The procedure is in the <a href="#bp-online">Online variant – Miro/Mural setup section</a>.'
 - question: How should hot spots be handled during the workshop?
