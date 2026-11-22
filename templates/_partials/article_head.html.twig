@@ -12,7 +12,7 @@
 {%- set _has_mod = last_updated is defined and last_updated and (last_updated|trim) -%}
 <header class="art-head">
     <div class="art-crumb">
-        {% if chapter_number is defined and chapter_number %}<span>Kapitola {{ chapter_number }}</span>{% endif %}
+        {% if chapter_number is defined and chapter_number %}<span>{{ 'chapter.number'|trans({'%n%': chapter_number}) }}</span>{% endif %}
         {% if chapter_number is defined and chapter_number and category is defined and category %}<span class="crumb-sep">·</span>{% endif %}
         {% if category is defined and category %}<span>{{ category }}</span>{% endif %}
         {% if (chapter_number is defined and chapter_number) or (category is defined and category) %}<span class="crumb-sep">·</span>{% endif %}
@@ -28,26 +28,25 @@
     {% if reading_time is defined or difficulty is defined or _has_pub or _has_mod %}
     <div class="art-meta">
         <div class="art-meta-row">
-            <span class="art-meta-k">Autor</span>
+            <span class="art-meta-k">{{ 'chapter.author'|trans }}</span>
             <span class="art-meta-v">{{ author|default('M. Katuščák') }}</span>
         </div>
         {% if reading_time is defined and reading_time %}
         <div class="art-meta-row">
-            <span class="art-meta-k">Doba čtení</span>
+            <span class="art-meta-k">{{ 'chapter.reading_time'|trans }}</span>
             <span class="art-meta-v">≈ {{ reading_time }} min</span>
         </div>
         {% endif %}
         {% if difficulty is defined and difficulty %}
         <div class="art-meta-row">
-            <span class="art-meta-k">Náročnost</span>
+            <span class="art-meta-k">{{ 'chapter.difficulty'|trans }}</span>
             <span class="art-meta-v">
                 {# Vizuální indikátor pro vidící uživatele; samotný text obtížnosti je dál
                    pro screen-reader. Bez aria-hidden by SR četl 4 prázdné <i> elementy. #}
                 <span class="diff-bar" aria-hidden="true">
                     {% for i in 1..4 %}<i class="{{ i <= difficulty ? 'on' : '' }}"></i>{% endfor %}
                 </span>
-                {% set diff_label = ['základní', 'mírně pokročilá', 'pokročilá', 'náročná'] %}
-                {{ diff_label[difficulty - 1] }}
+                {{ ('chapter.difficulty_' ~ difficulty)|trans }}
             </span>
         </div>
         {% endif %}
@@ -55,17 +54,17 @@
         <div class="art-meta-row art-meta-row-dates">
             <span class="art-meta-k">
                 {%- if _has_pub and _has_mod -%}
-                    Publikováno · Aktualizováno
+                    {{ 'chapter.published_updated'|trans }}
                 {%- elseif _has_pub -%}
-                    Publikováno
+                    {{ 'chapter.published'|trans }}
                 {%- else -%}
-                    Aktualizace
+                    {{ 'chapter.updated'|trans }}
                 {%- endif -%}
             </span>
             <span class="art-meta-v">
-                {%- if _has_pub %}<time datetime="{{ published|trim }}">{{ published|trim|date("j. n. Y") }}</time>{% endif -%}
+                {%- if _has_pub %}<time datetime="{{ published|trim }}">{{ published|trim|date('chapter.date_format'|trans) }}</time>{% endif -%}
                 {%- if _has_pub and _has_mod %} <span class="art-meta-sep">·</span> {% endif -%}
-                {%- if _has_mod %}<time datetime="{{ last_updated|trim }}">{{ last_updated|trim|date("j. n. Y") }}</time>{% endif -%}
+                {%- if _has_mod %}<time datetime="{{ last_updated|trim }}">{{ last_updated|trim|date('chapter.date_format'|trans) }}</time>{% endif -%}
             </span>
         </div>
         {% endif %}

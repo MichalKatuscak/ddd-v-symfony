@@ -1,6 +1,7 @@
 // ──────────────────────────────────────────────────────────────────────────
 // Diagram viewer — zoom, pan, fullscreen pro inline SVG/img diagramy
 // ──────────────────────────────────────────────────────────────────────────
+import { t } from './i18n.js';
 
 const INLINE_MIN_SCALE = 0.5;
 const INLINE_MAX_SCALE = 4;
@@ -282,22 +283,22 @@ class DiagramViewer {
     modal.className = 'diagram-modal';
     modal.setAttribute('role', 'dialog');
     modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Diagram — celá obrazovka');
+    modal.setAttribute('aria-label', t('diagram.modal'));
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'diagram-modal-close';
-    closeBtn.setAttribute('aria-label', 'Zavřít');
+    closeBtn.setAttribute('aria-label', t('diagram.close'));
     closeBtn.textContent = '×';
 
     const toolbar = document.createElement('div');
     toolbar.className = 'diagram-modal-toolbar';
     toolbar.setAttribute('role', 'toolbar');
-    toolbar.setAttribute('aria-label', 'Ovládání diagramu');
+    toolbar.setAttribute('aria-label', t('diagram.toolbar'));
     toolbar.innerHTML = `
-      <button type="button" class="mv-btn" data-action="zoom-in"  aria-label="Přiblížit">+</button>
-      <button type="button" class="mv-btn" data-action="zoom-out" aria-label="Oddálit">−</button>
-      <button type="button" class="mv-btn" data-action="fit"      aria-label="Přizpůsobit">⤢</button>
+      <button type="button" class="mv-btn" data-action="zoom-in"  aria-label="${t('diagram.zoomIn')}">+</button>
+      <button type="button" class="mv-btn" data-action="zoom-out" aria-label="${t('diagram.zoomOut')}">−</button>
+      <button type="button" class="mv-btn" data-action="fit"      aria-label="${t('diagram.fit')}">⤢</button>
     `;
 
     const stage = document.createElement('div');

@@ -22,10 +22,16 @@ php bin/console cache:clear
 php bin/console lint:twig templates/
 
 # Syntax-check all PHP code samples in chapters (php -l per block)
-php scripts/lint-php-snippets.php            # add -v for per-block output, or chapter filenames to limit scope
+php scripts/lint-php-snippets.php            # add -v for per-block output, or chapter filenames to limit scope (en/<name>.md for translations)
+
+# Check English translations (anchors, route/path, stale translations)
+php scripts/check-translations.php
+
+# Tests (smoke tests render every CZ and EN page)
+php bin/phpunit
 ```
 
-Frontend assets go through Vite (`vite-plugin-symfony`, see `package.json`); `highlight.js` for code blocks. There is no test suite.
+Frontend assets go through Vite (`vite-plugin-symfony`, see `package.json`); `highlight.js` for code blocks.
 
 ## Architecture
 
@@ -93,6 +99,18 @@ Videokurz ke knize (YouTube, playlist `PLXUtExCJdfGk`) se na webu ukazuje ve tř
 - **Zveřejnění dílu:** do `content/videokurz.yaml` doplnit `youtube` (ID videa) a `published` (datum, u dílu naplánovaného na YouTube i s časem: `2026-10-02T07:00:00+02:00`). Dokud ten okamžik nenastane, díl je jen „připravuje se“ a jeho stránka vrací 404 (soukromé video by se v přehrávači nespustilo); pak se ukáže sám, bez deploye. Pozor: HTML stránek drží Cloudflare v cache i několik dní.
 - Přehrávač je fasáda: YouTube (`youtube-nocookie.com`) se načte až po kliknutí (`assets/scripts/video-player.js`). CSP v `public/.htaccess` proto povoluje jen tenhle `frame-src`.
 - Stránky dílů mají `noindex, follow` a nejsou v sitemapě – téma ve vyhledávání zastupuje kapitola, kde je video vložené i se strukturovanými daty `VideoObject`. Nekonkurují tak článku se stejným tématem.
+
+## Anglická verze (/en)
+
+Čeština je primární jazyk bez prefixu, angličtina běží pod `/en` (`App\I18n\Locale`). Překlad postupuje po kapitolách; nepřeložená stránka v anglické navigaci vede na češtinu a nese značku „CZ“.
+
+- **Párování verzí přes routy:** česká routa `X`, anglická `X.en` se `_canonical_route: X`. `path('X')` v anglickém kontextu sám vybere anglickou verzi, jinak spadne na českou. Mapu verzí (hreflang, přepínač jazyka, sitemapa, přepis odkazů) skládá `App\I18n\LocalizedRoutes`. V šablonách se aktuální routa čte přes `ddd_route()`, ne `app.request.attributes.get('_route')`.
+- **Kapitoly:** `content/en/chapters/<stejný název>.md`, routy generuje `ChapterRouteLoader`. Zadání a stylová pravidla překladu jsou v `docs/prompts/translate-chapter-en.md`. Kotvy `{#…}` zůstávají stejné jako v češtině a interní odkazy se píšou českými cestami – `LocalizedRoutes::rewriteLinks()` je při vykreslení přepíše na anglické, nebo označí `.xl-cs`.
+- **Stránky mimo kapitoly:** lokalizovaná routa v `DddController` (`['cs' => …, 'en' => …]`) a anglická šablona v `templates/en/<stejná cesta>`. Stránka jen s jednou cestou existuje jen česky (glosář, cheat sheet, zdroje, videokurz, security policy).
+- **UI texty** šablon a partials jsou v `translations/messages.{cs,en}.yaml`, texty skládané v JS v `assets/scripts/i18n.js`. Při úpravě českého UI textu se upravuje klíč v obou souborech.
+- **Katalog:** anglické názvy a popisy kapitol jsou v `Chapters::EN` – při přidání kapitoly doplnit i tam.
+- **Údržba:** frontmatter překladu má `source_modified` (= `modified` české verze, ze které vychází). `php scripts/check-translations.php` hlídá kotvy, route a path a vypíše zastaralé překlady s příkazem `git log` na změny v české kapitole od překladu.
+- Videokurz je český – anglické kapitoly ho nevkládají. Diagramy zatím zůstávají s českými popisky.
 
 ## Templates & SEO
 

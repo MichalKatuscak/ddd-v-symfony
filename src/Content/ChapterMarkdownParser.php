@@ -16,16 +16,20 @@ use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 use Symfony\Component\Yaml\Yaml;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ChapterMarkdownParser
 {
     private MarkdownConverter $converter;
+
+    private ChapterHeadingRenderer $headingRenderer;
 
     public function __construct(
         private readonly CalloutRenderer $callout,
         private readonly DiagramRenderer $diagram,
         private readonly CodeBlockRenderer $code,
         private readonly FaqRenderer $faq,
+        private readonly TranslatorInterface $translator,
     ) {
         // Externí odkazy sjednotí ExternalLinkExtension: každý odkaz mimo vlastní
         // doménu (relativní interní odkazy jsou vždy „internal") dostane shodně
@@ -47,12 +51,15 @@ final class ChapterMarkdownParser
         $env->addExtension(new AttributesExtension());
         $env->addExtension(new TableExtension());
         $env->addExtension(new ExternalLinkExtension());
-        $env->addRenderer(Heading::class, new ChapterHeadingRenderer());
+        $this->headingRenderer = new ChapterHeadingRenderer();
+        $env->addRenderer(Heading::class, $this->headingRenderer);
         $this->converter = new MarkdownConverter($env);
     }
 
-    public function parse(string $filePath): ParsedChapter
+    public function parse(string $filePath, ?string $locale = null): ParsedChapter
     {
+        $this->headingRenderer->anchorLabel = $this->translator->trans('chapter.copy_section_link', [], null, $locale);
+
         $raw = file_get_contents($filePath);
         if ($raw === false) {
             throw new \RuntimeException("Cannot read: {$filePath}");

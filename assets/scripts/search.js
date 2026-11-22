@@ -3,6 +3,7 @@
 // Spouští se přes Ctrl/⌘+K, klávesu „/" nebo tlačítko v hlavičce. Index se načte
 // líně při prvním otevření a drží v paměti. Bez backendu, bez analytiky.
 // ──────────────────────────────────────────────────────────────────────────
+import { lang, t } from './i18n.js';
 
 (function () {
   const overlay = document.querySelector('[data-search-overlay]');
@@ -28,7 +29,7 @@
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (loading) return loading;
-    loading = fetch('/search-index.json', { headers: { Accept: 'application/json' } })
+    loading = fetch(lang === 'en' ? '/en/search-index.json' : '/search-index.json', { headers: { Accept: 'application/json' } })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (data) {
         index = (Array.isArray(data) ? data : []).map(function (e) {
@@ -93,12 +94,12 @@
     active = items.length ? 0 : -1;
 
     if (!q.trim()) {
-      emptyEl.textContent = 'Začněte psát – prohledá kapitoly, sekce i glosář.';
+      emptyEl.textContent = t('search.hint');
       emptyEl.hidden = false;
       return;
     }
     if (items.length === 0) {
-      emptyEl.textContent = 'Nic nenalezeno. Zkuste jiné slovo.';
+      emptyEl.textContent = t('search.none');
       emptyEl.hidden = false;
       return;
     }

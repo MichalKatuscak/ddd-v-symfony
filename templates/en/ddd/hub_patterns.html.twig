@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Advanced DDD Patterns | DDD Symfony 8{% endblock %}
+{% block meta_description %}Five chapters on advanced patterns and infrastructure: CQRS, Event Sourcing, sagas, the Outbox Pattern and read-model and projection optimization in Symfony 8.{% endblock %}
+{% block breadcrumb_name %}Patterns{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "Advanced DDD Patterns",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · ADVANCED PATTERNS',
+        hub_h_main: 'Advanced patterns,',
+        hub_h_em: 'where DDD meets the framework.',
+        hub_deck: 'The layer where the model shapes the infrastructure. <strong>CQRS</strong> separates reads and writes with Messenger. <strong>Event Sourcing</strong> stores state as a sequence of domain events. <strong>Sagas</strong> coordinate long-running processes with compensation. The <strong>Outbox Pattern</strong> publishes events without the dual-write risk. <strong>Read models and projections</strong> decide whether the architecture holds up in production.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Stack', v: 'Symfony Messenger · Doctrine ORM 3' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART IV',
+        hub_part_title: 'CQRS · ES · Sagas · Outbox · projections',
+        hub_part_sub: 'advanced patterns in Symfony 8',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

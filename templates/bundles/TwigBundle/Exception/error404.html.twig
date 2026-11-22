@@ -1,13 +1,11 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Stránka nenalezena | Architektura DDD v Symfony 8{% endblock %}
-{% block meta_description %}Stránka nenalezena. Vraťte se na úvod, nebo si vyberte kapitolu z rozcestníku.{% endblock %}
-
+{% block title %}{{ 'error.e404_page'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+{% block meta_description %}{{ 'error.e404_meta'|trans }}{% endblock %}
 {% block body %}
     {% include '_partials/error.html.twig' with {
         code: '404',
-        eyebrow: 'Stránka nenalezena',
-        title: 'Tato stránka tu není',
-        description: 'Adresa, na kterou jste přišli, neexistuje – mohla být přesunuta, smazána, nebo nikdy neexistovala. Vraťte se na úvod nebo si vyberte kapitolu z rozcestníku v hlavní navigaci.'
+        eyebrow: 'error.e404_page'|trans,
+        title: 'error.e404_title'|trans,
+        description: 'error.e404_desc'|trans
     } only %}
 {% endblock %}

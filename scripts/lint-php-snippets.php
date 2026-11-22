@@ -32,7 +32,11 @@ $ignore = [
 $verbose = in_array('-v', $argv, true);
 $files = array_values(array_filter(array_slice($argv, 1), fn ($a) => $a !== '-v'));
 if ($files === []) {
-    $files = array_map('basename', glob($chaptersDir . '/*.md') ?: []);
+    $files = [
+        ...array_map('basename', glob($chaptersDir . '/*.md') ?: []),
+        // Překlady: content/en/chapters/<name>.md → argument „en/<name>.md“.
+        ...array_map(fn ($f) => 'en/' . basename($f), glob(dirname($chaptersDir) . '/en/chapters/*.md') ?: []),
+    ];
 }
 
 $total = 0;
@@ -41,7 +45,9 @@ $skipped = 0;
 $tmp = tempnam(sys_get_temp_dir(), 'snippet');
 
 foreach ($files as $file) {
-    $path = $chaptersDir . '/' . basename($file);
+    $path = preg_match('#^([a-z]{2})/#', $file, $lm)
+        ? dirname($chaptersDir) . '/' . $lm[1] . '/chapters/' . basename($file)
+        : $chaptersDir . '/' . basename($file);
     if (!is_file($path)) {
         fwrite(STDERR, "Soubor nenalezen: $path\n");
         exit(2);

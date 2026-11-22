@@ -1,0 +1,9 @@
+framework:
+    # Čeština je primární jazyk knihy; angličtina běží pod prefixem /en
+    # (viz App\I18n\Locale). Chybějící anglický řetězec spadne na český.
+    default_locale: cs
+    enabled_locales: [cs, en]
+    set_content_language_from_locale: true
+    translator:
+        default_path: '%kernel.project_dir%/translations'
+        fallbacks: [cs]

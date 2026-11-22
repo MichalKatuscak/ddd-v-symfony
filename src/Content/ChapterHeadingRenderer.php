@@ -11,6 +11,9 @@ use League\CommonMark\Renderer\NodeRendererInterface;
 
 final class ChapterHeadingRenderer implements NodeRendererInterface
 {
+    /** aria-label kotvy u nadpisu sekce; parser ho nastaví podle jazyka kapitoly. */
+    public string $anchorLabel = 'Kopírovat odkaz na tuto sekci';
+
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): \Stringable|string
     {
         assert($node instanceof Heading);
@@ -40,7 +43,7 @@ final class ChapterHeadingRenderer implements NodeRendererInterface
         // Kotvící odkaz míří na id obalující <section> (kanonická kotva pro
         // odkazy mezi kapitolami), ne na -heading. JS na kliknutí zkopíruje URL.
         $anchor = '<a class="h-anchor" href="#' . htmlspecialchars($sectionId)
-            . '" aria-label="Kopírovat odkaz na tuto sekci">#</a>';
+            . '" aria-label="' . htmlspecialchars($this->anchorLabel) . '">#</a>';
 
         return '<h2 id="' . $headingId . '" class="h-section">' . $text . $anchor . "</h2>\n";
     }

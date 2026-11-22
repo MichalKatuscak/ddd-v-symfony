@@ -12,7 +12,8 @@
 {% block article_modified_time %}{{ fm.modified }}{% endblock %}
 {% block breadcrumb_name %}{{ fm.breadcrumbName|raw }}{% endblock %}
 
-{% set chapter_videos = ddd_chapter_videos(fm.route) %}
+{# Videokurz je český – anglické kapitoly ho nevkládají. #}
+{% set chapter_videos = ddd_locale() == 'cs' ? ddd_chapter_videos(fm.route) : [] %}
 
 {% block structured_data %}
     {% for v in chapter_videos|filter(v => v.released) %}
@@ -25,6 +26,7 @@
       "headline": {{ fm.schemaHeadline|json_encode|raw }},
       "description": {{ fm.metaDescription|json_encode|raw }},
       "keywords": {{ fm.metaKeywords|json_encode|raw }},
+      "inLanguage": "{{ ddd_schema_lang() }}",
       "author": {
         "@type": "Person",
         "name": "Michal Katuščák",
@@ -50,7 +52,7 @@
 {% endblock %}
 
 {% block body %}
-<article class="article" data-chapter-route="{{ app.request.attributes.get('_route') }}">
+<article class="article" data-chapter-route="{{ ddd_route() }}">
     {% include '_partials/article_head.html.twig' with {
         chapter_number: fm.chapterNumber,
         category:       fm.category,

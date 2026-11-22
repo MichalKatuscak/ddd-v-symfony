@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="{{ ddd_locale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,8 +15,8 @@
         document.documentElement.setAttribute('data-theme', t);
     })();
     </script>
-    <meta name="description" content="{% block meta_description %}Podrobný průvodce Domain-Driven Design v Symfony 8. Naučte se implementovat DDD architekturu ve svých Symfony projektech.{% endblock %}">
-    <meta name="keywords" content="{% block meta_keywords %}Domain-Driven Design, DDD, Symfony, PHP, architektura, vývoj, CQRS, Event Sourcing{% endblock %}">
+    <meta name="description" content="{% block meta_description %}{{ 'site.description'|trans }}{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}{{ 'site.keywords'|trans }}{% endblock %}">
     <meta name="author" content="Michal Katuščák">
     <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     {# content přepisuje theme-toggle.js podle aktivního tématu #}
@@ -24,6 +24,14 @@
     <meta name="generator" content="Symfony 8">
 
     <link rel="canonical" href="{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}" />
+    {# Jazykové verze stránky (jen když existují obě). x-default = česká verze. #}
+    {%- set _alternates = ddd_alternates() -%}
+    {%- for _alt_locale, _alt_path in _alternates %}
+    <link rel="alternate" hreflang="{{ _alt_locale }}" href="{{ app.request.schemeAndHttpHost }}{{ _alt_path }}" />
+    {%- endfor %}
+    {%- if _alternates.cs is defined %}
+    <link rel="alternate" hreflang="x-default" href="{{ app.request.schemeAndHttpHost }}{{ _alternates.cs }}" />
+    {%- endif %}
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
@@ -37,10 +45,11 @@
 
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:url" content="{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}">
-    <meta property="og:title" content="{% block og_title %}{{ title ?? 'Architektura DDD v Symfony 8' }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ title ?? 'site.name'|trans }}{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ block('meta_description') }}{% endblock %}">
     <meta property="og:image" content="{% block og_image %}{{ app.request.schemeAndHttpHost }}{{ asset('images/social.png') }}{% endblock %}">
-    <meta property="og:locale" content="cs_CZ">
+    <meta property="og:locale" content="{{ ddd_og_locale() }}">
+    {% for _alt_locale, _alt_path in _alternates|filter((p, l) => l != ddd_locale()) %}<meta property="og:locale:alternate" content="{{ _alt_locale == 'en' ? 'en_US' : 'cs_CZ' }}">{% endfor %}
     {%- set _pub %}{% block article_published_time %}{% endblock %}{% endset -%}
     {%- set _mod %}{% block article_modified_time %}{% endblock %}{% endset -%}
     {%- set _pub = _pub|trim -%}
@@ -55,14 +64,14 @@
     <meta property="twitter:description" content="{% block twitter_description %}{{ block('og_description') }}{% endblock %}">
     <meta property="twitter:image" content="{{ block('og_image') }}">
 
-    <title>{% block title %}{{ title ?? 'Architektura DDD v Symfony 8' }} | DDD Symfony{% endblock %}</title>
+    <title>{% block title %}{{ title ?? 'site.name'|trans }} | DDD Symfony{% endblock %}</title>
 
     {% block stylesheets %}
         {{ vite_entry_link_tags('app') }}
     {% endblock %}
 </head>
 <body>
-    {%- set _route = app.request.attributes.get('_route') -%}
+    {%- set _route = ddd_route() -%}
     {%- set _basics_routes = ['hub_basics', 'what_is_ddd', 'subdomains', 'context_mapping', 'event_storming', 'team_topologies'] -%}
     {%- set _tactics_routes = ['hub_tactics', 'basic_concepts', 'aggregate_design', 'lesser_known_patterns'] -%}
     {%- set _architecture_routes = ['hub_architecture', 'architectural_styles', 'implementation_in_symfony', 'authorization_in_ddd'] -%}
@@ -72,10 +81,10 @@
     {%- set _reference_routes = ['hub_reference', 'ddd_ai', 'glossary', 'resources', 'cheat_sheet'] -%}
     {%- set _video_routes = ['video_course', 'video_episode'] -%}
 
-    <a href="#content" class="skip-link">Přejít na obsah</a>
+    <a href="#content" class="skip-link">{{ 'nav.skip'|trans }}</a>
 
     <header>
-        <nav class="topnav" aria-label="Hlavní navigace">
+        <nav class="topnav" aria-label="{{ 'nav.main'|trans }}">
             <div class="topnav-left">
                 <a class="brand" href="{{ path('homepage') }}">
                     <svg width="28" height="28" viewBox="0 0 28 28" class="brand-mark" aria-hidden="true">
@@ -87,30 +96,32 @@
                     </svg>
                     <div class="brand-text">
                         <div class="brand-title">DDD<span class="brand-dot">·</span>Symfony 8</div>
-                        <div class="brand-sub">Domain-Driven Design pro pokročilé</div>
+                        <div class="brand-sub">{{ 'site.brand_sub'|trans }}</div>
                     </div>
                 </a>
             </div>
             <div class="topnav-center">
-                <a class="navlink {% if _route in _basics_routes %}active{% endif %}" href="{{ path('hub_basics') }}"{% if _route == 'hub_basics' %} aria-current="page"{% elseif _route in _basics_routes %} aria-current="true"{% endif %}>Úvod</a>
-                <a class="navlink {% if _route in _tactics_routes %}active{% endif %}" href="{{ path('hub_tactics') }}"{% if _route == 'hub_tactics' %} aria-current="page"{% elseif _route in _tactics_routes %} aria-current="true"{% endif %}>Taktika</a>
-                <a class="navlink {% if _route in _architecture_routes %}active{% endif %}" href="{{ path('hub_architecture') }}"{% if _route == 'hub_architecture' %} aria-current="page"{% elseif _route in _architecture_routes %} aria-current="true"{% endif %}>Architektura</a>
-                <a class="navlink {% if _route in _patterns_routes %}active{% endif %}" href="{{ path('hub_patterns') }}"{% if _route == 'hub_patterns' %} aria-current="page"{% elseif _route in _patterns_routes %} aria-current="true"{% endif %}>Vzory</a>
-                <a class="navlink {% if _route in _practice_routes %}active{% endif %}" href="{{ path('hub_practice') }}"{% if _route == 'hub_practice' %} aria-current="page"{% elseif _route in _practice_routes %} aria-current="true"{% endif %}>Praxe</a>
-                <a class="navlink {% if _route in _synthesis_routes %}active{% endif %}" href="{{ path('hub_synthesis') }}"{% if _route == 'hub_synthesis' %} aria-current="page"{% elseif _route in _synthesis_routes %} aria-current="true"{% endif %}>Syntéza</a>
-                <a class="navlink {% if _route in _reference_routes %}active{% endif %}" href="{{ path('hub_reference') }}"{% if _route == 'hub_reference' %} aria-current="page"{% elseif _route in _reference_routes %} aria-current="true"{% endif %}>Reference</a>
-                <a class="navlink navlink-video {% if _route in _video_routes %}active{% endif %}" href="{{ path('video_course') }}"{% if _route == 'video_course' %} aria-current="page"{% elseif _route in _video_routes %} aria-current="true"{% endif %}><svg class="navlink-video-mark" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 0.5v7l6-3.5z"/></svg>Videokurz</a>
+                <a class="navlink {% if _route in _basics_routes %}active{% endif %}" href="{{ path('hub_basics') }}"{% if _route == 'hub_basics' %} aria-current="page"{% elseif _route in _basics_routes %} aria-current="true"{% endif %}>{{ 'nav.basics'|trans }}</a>
+                <a class="navlink {% if _route in _tactics_routes %}active{% endif %}" href="{{ path('hub_tactics') }}"{% if _route == 'hub_tactics' %} aria-current="page"{% elseif _route in _tactics_routes %} aria-current="true"{% endif %}>{{ 'nav.tactics'|trans }}</a>
+                <a class="navlink {% if _route in _architecture_routes %}active{% endif %}" href="{{ path('hub_architecture') }}"{% if _route == 'hub_architecture' %} aria-current="page"{% elseif _route in _architecture_routes %} aria-current="true"{% endif %}>{{ 'nav.architecture'|trans }}</a>
+                <a class="navlink {% if _route in _patterns_routes %}active{% endif %}" href="{{ path('hub_patterns') }}"{% if _route == 'hub_patterns' %} aria-current="page"{% elseif _route in _patterns_routes %} aria-current="true"{% endif %}>{{ 'nav.patterns'|trans }}</a>
+                <a class="navlink {% if _route in _practice_routes %}active{% endif %}" href="{{ path('hub_practice') }}"{% if _route == 'hub_practice' %} aria-current="page"{% elseif _route in _practice_routes %} aria-current="true"{% endif %}>{{ 'nav.practice'|trans }}</a>
+                <a class="navlink {% if _route in _synthesis_routes %}active{% endif %}" href="{{ path('hub_synthesis') }}"{% if _route == 'hub_synthesis' %} aria-current="page"{% elseif _route in _synthesis_routes %} aria-current="true"{% endif %}>{{ 'nav.synthesis'|trans }}</a>
+                <a class="navlink {% if _route in _reference_routes %}active{% endif %}" href="{{ path('hub_reference') }}"{% if _route == 'hub_reference' %} aria-current="page"{% elseif _route in _reference_routes %} aria-current="true"{% endif %}>{{ 'nav.reference'|trans }}</a>
+                <a class="navlink navlink-video {% if _route in _video_routes %}active{% endif %}" href="{{ path('video_course') }}"{% if _route == 'video_course' %} aria-current="page"{% elseif _route in _video_routes %} aria-current="true"{% endif %}><svg class="navlink-video-mark" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 0.5v7l6-3.5z"/></svg>{{ 'nav.video'|trans }}</a>
             </div>
             <div class="topnav-right">
-                <button class="nav-search" type="button" data-search-open aria-label="Hledat v knize" aria-keyshortcuts="Control+K">
+                {%- set _switch = ddd_switch() %}
+                <a class="nav-lang" href="{{ _switch.path }}" hreflang="{{ _switch.locale }}" lang="{{ _switch.locale }}" aria-label="{{ _switch.exact ? 'nav.lang_switch_label'|trans : 'nav.lang_switch_label_home'|trans }}">{{ 'nav.lang_switch'|trans }}</a>
+                <button class="nav-search" type="button" data-search-open aria-label="{{ 'nav.search_label'|trans }}" aria-keyshortcuts="Control+K">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <circle cx="11" cy="11" r="6"/>
                         <line x1="20" y1="20" x2="15.5" y2="15.5"/>
                     </svg>
-                    <span class="nav-search-label">Hledat</span>
+                    <span class="nav-search-label">{{ 'nav.search'|trans }}</span>
                     <kbd class="nav-search-kbd" aria-hidden="true">⌘K</kbd>
                 </button>
-                <button class="nav-theme" type="button" data-theme-toggle aria-label="Přepnout na světlý motiv">
+                <button class="nav-theme" type="button" data-theme-toggle aria-label="{{ 'nav.theme_to_light'|trans }}">
                     {# Slunce — zobrazené v tmavém motivu (nabízí přepnutí na světlý) #}
                     <svg class="nav-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <circle cx="12" cy="12" r="4"/>
@@ -124,7 +135,7 @@
                         <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>
                     </svg>
                 </button>
-                <button class="nav-toggle" aria-label="Otevřít navigaci" aria-expanded="false">
+                <button class="nav-toggle" aria-label="{{ 'nav.open'|trans }}" aria-expanded="false">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                         <line x1="4" y1="7" x2="20" y2="7"/>
                         <line x1="4" y1="12" x2="20" y2="12"/>
@@ -139,23 +150,24 @@
     <div class="reading-bar" data-reading-bar aria-hidden="true"></div>
 
     <div class="nav-drawer-backdrop" aria-hidden="true"></div>
-    <aside class="nav-drawer" aria-label="Mobilní navigace">
+    <aside class="nav-drawer" aria-label="{{ 'nav.mobile'|trans }}">
         <ul class="nav-drawer-list">
-            <li><a class="{% if _route in _basics_routes %}active{% endif %}" href="{{ path('hub_basics') }}"{% if _route == 'hub_basics' %} aria-current="page"{% elseif _route in _basics_routes %} aria-current="true"{% endif %}>Úvod a strategie</a></li>
-            <li><a class="{% if _route in _tactics_routes %}active{% endif %}" href="{{ path('hub_tactics') }}"{% if _route == 'hub_tactics' %} aria-current="page"{% elseif _route in _tactics_routes %} aria-current="true"{% endif %}>Taktika</a></li>
-            <li><a class="{% if _route in _architecture_routes %}active{% endif %}" href="{{ path('hub_architecture') }}"{% if _route == 'hub_architecture' %} aria-current="page"{% elseif _route in _architecture_routes %} aria-current="true"{% endif %}>Architektura</a></li>
-            <li><a class="{% if _route in _patterns_routes %}active{% endif %}" href="{{ path('hub_patterns') }}"{% if _route == 'hub_patterns' %} aria-current="page"{% elseif _route in _patterns_routes %} aria-current="true"{% endif %}>Vzory</a></li>
-            <li><a class="{% if _route in _practice_routes %}active{% endif %}" href="{{ path('hub_practice') }}"{% if _route == 'hub_practice' %} aria-current="page"{% elseif _route in _practice_routes %} aria-current="true"{% endif %}>Praxe</a></li>
-            <li><a class="{% if _route in _synthesis_routes %}active{% endif %}" href="{{ path('hub_synthesis') }}"{% if _route == 'hub_synthesis' %} aria-current="page"{% elseif _route in _synthesis_routes %} aria-current="true"{% endif %}>Syntéza</a></li>
-            <li><a class="{% if _route in _reference_routes %}active{% endif %}" href="{{ path('hub_reference') }}"{% if _route == 'hub_reference' %} aria-current="page"{% elseif _route in _reference_routes %} aria-current="true"{% endif %}>Reference</a></li>
-            <li><a class="{% if _route in _video_routes %}active{% endif %}" href="{{ path('video_course') }}"{% if _route == 'video_course' %} aria-current="page"{% elseif _route in _video_routes %} aria-current="true"{% endif %}>Videokurz</a></li>
-            <li><a href="{{ path('about') }}"{% if _route == 'about' %} aria-current="page"{% endif %}>O autorovi</a></li>
+            <li><a class="{% if _route in _basics_routes %}active{% endif %}" href="{{ path('hub_basics') }}"{% if _route == 'hub_basics' %} aria-current="page"{% elseif _route in _basics_routes %} aria-current="true"{% endif %}>{{ 'nav.basics_long'|trans }}</a></li>
+            <li><a class="{% if _route in _tactics_routes %}active{% endif %}" href="{{ path('hub_tactics') }}"{% if _route == 'hub_tactics' %} aria-current="page"{% elseif _route in _tactics_routes %} aria-current="true"{% endif %}>{{ 'nav.tactics'|trans }}</a></li>
+            <li><a class="{% if _route in _architecture_routes %}active{% endif %}" href="{{ path('hub_architecture') }}"{% if _route == 'hub_architecture' %} aria-current="page"{% elseif _route in _architecture_routes %} aria-current="true"{% endif %}>{{ 'nav.architecture'|trans }}</a></li>
+            <li><a class="{% if _route in _patterns_routes %}active{% endif %}" href="{{ path('hub_patterns') }}"{% if _route == 'hub_patterns' %} aria-current="page"{% elseif _route in _patterns_routes %} aria-current="true"{% endif %}>{{ 'nav.patterns'|trans }}</a></li>
+            <li><a class="{% if _route in _practice_routes %}active{% endif %}" href="{{ path('hub_practice') }}"{% if _route == 'hub_practice' %} aria-current="page"{% elseif _route in _practice_routes %} aria-current="true"{% endif %}>{{ 'nav.practice'|trans }}</a></li>
+            <li><a class="{% if _route in _synthesis_routes %}active{% endif %}" href="{{ path('hub_synthesis') }}"{% if _route == 'hub_synthesis' %} aria-current="page"{% elseif _route in _synthesis_routes %} aria-current="true"{% endif %}>{{ 'nav.synthesis'|trans }}</a></li>
+            <li><a class="{% if _route in _reference_routes %}active{% endif %}" href="{{ path('hub_reference') }}"{% if _route == 'hub_reference' %} aria-current="page"{% elseif _route in _reference_routes %} aria-current="true"{% endif %}>{{ 'nav.reference'|trans }}</a></li>
+            <li><a class="{% if _route in _video_routes %}active{% endif %}" href="{{ path('video_course') }}"{% if _route == 'video_course' %} aria-current="page"{% elseif _route in _video_routes %} aria-current="true"{% endif %}>{{ 'nav.video'|trans }}</a></li>
+            <li><a href="{{ path('about') }}"{% if _route == 'about' %} aria-current="page"{% endif %}>{{ 'nav.about'|trans }}</a></li>
+            <li><a href="{{ _switch.path }}" hreflang="{{ _switch.locale }}" lang="{{ _switch.locale }}">{{ _switch.exact ? 'nav.lang_switch_label'|trans : 'nav.lang_switch_label_home'|trans }}</a></li>
         </ul>
     </aside>
 
     <div class="search-overlay" data-search-overlay data-open="false">
         <div class="search-backdrop" data-search-backdrop aria-hidden="true"></div>
-        <div class="search-panel" role="dialog" aria-modal="true" aria-label="Hledat v knize">
+        <div class="search-panel" role="dialog" aria-modal="true" aria-label="{{ 'nav.search_label'|trans }}">
             <div class="search-field">
                 <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                     <circle cx="11" cy="11" r="6"/>
@@ -165,8 +177,8 @@
                     type="search"
                     class="search-input"
                     data-search-input
-                    placeholder="Hledat kapitolu, sekci nebo pojem…"
-                    aria-label="Hledat v knize"
+                    placeholder="{{ 'search.placeholder'|trans }}"
+                    aria-label="{{ 'nav.search_label'|trans }}"
                     role="combobox"
                     aria-expanded="true"
                     aria-controls="search-results"
@@ -175,7 +187,7 @@
                     spellcheck="false">
                 <kbd class="search-esc" aria-hidden="true">Esc</kbd>
             </div>
-            <div class="search-results" id="search-results" data-search-results role="listbox" aria-label="Výsledky hledání"></div>
+            <div class="search-results" id="search-results" data-search-results role="listbox" aria-label="{{ 'search.results'|trans }}"></div>
             <p class="search-empty" data-search-empty></p>
         </div>
     </div>
@@ -192,78 +204,78 @@
     {%- set _foot_synthesis    = ddd_chapters_by_group('synthesis') -%}
     {%- set _foot_extras       = ddd_extras() -%}
     {%- set _foot_total        = ddd_chapters()|length -%}
-    <footer class="foot-a" aria-label="Patička webu">
+    <footer class="foot-a" aria-label="{{ 'footer.label'|trans }}">
         <div class="foot-a-inner">
             <div class="foot-a-head">
                 <div>
-                    <div class="foot-a-imprint">TIRÁŽ</div>
+                    <div class="foot-a-imprint">{{ 'footer.imprint'|trans }}</div>
                     <h2 class="foot-a-h">
                         Domain-Driven Design<br>
-                        <em>v Symfony 8.</em>
+                        <em>{{ 'footer.title_em'|trans }}</em>
                     </h2>
-                    <div class="foot-a-sub">{{ _foot_total }} kapitol · průvodce pro seniorní vývojáře a architekty</div>
+                    <div class="foot-a-sub">{{ 'footer.sub'|trans({'%count%': _foot_total}) }}</div>
                 </div>
                 <dl class="foot-a-spec">
-                    <div><dt>Vydáno</dt><dd>duben 2025</dd></div>
-                    <div><dt>Aktualizováno</dt><dd>{{ ddd_last_modified() }}</dd></div>
+                    <div><dt>{{ 'footer.published'|trans }}</dt><dd>{{ 'footer.published_value'|trans }}</dd></div>
+                    <div><dt>{{ 'footer.updated'|trans }}</dt><dd>{{ ddd_last_modified() }}</dd></div>
                     <div><dt>Stack</dt><dd>PHP 8.4 · Symfony 8</dd></div>
-                    <div><dt>Sazba</dt><dd>Inter · JetBrains Mono</dd></div>
-                    <div><dt>Licence</dt><dd>obsah CC BY-NC 4.0 · ukázky kódu MIT</dd></div>
-                    <div><dt>Autor</dt><dd><a href="{{ path('about') }}">Michal Katuščák</a> · <a href="https://www.katuscak.cz/" rel="author">katuscak.cz ↗</a></dd></div>
+                    <div><dt>{{ 'footer.typeset'|trans }}</dt><dd>Inter · JetBrains Mono</dd></div>
+                    <div><dt>{{ 'footer.license'|trans }}</dt><dd>{{ 'footer.license_value'|trans }}</dd></div>
+                    <div><dt>{{ 'footer.author'|trans }}</dt><dd><a href="{{ path('about') }}">Michal Katuščák</a> · <a href="https://www.katuscak.cz/" rel="author">katuscak.cz ↗</a></dd></div>
                 </dl>
             </div>
 
             <div class="foot-a-cols">
                 <div class="foot-a-col">
-                    <h3><a href="{{ path('hub_basics') }}">Úvod a strategie</a></h3>
+                    <h3><a href="{{ path('hub_basics') }}">{{ 'nav.basics_long'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_basics %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
-                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_tactics') }}">Taktika</a></h3>
+                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_tactics') }}">{{ 'nav.tactics'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_tactics %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
                 </div>
                 <div class="foot-a-col">
-                    <h3><a href="{{ path('hub_architecture') }}">Architektura</a></h3>
+                    <h3><a href="{{ path('hub_architecture') }}">{{ 'nav.architecture'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_architecture %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
-                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_patterns') }}">Vzory</a></h3>
+                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_patterns') }}">{{ 'nav.patterns'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_patterns %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
                 </div>
                 <div class="foot-a-col">
-                    <h3><a href="{{ path('hub_practice') }}">Praxe</a></h3>
+                    <h3><a href="{{ path('hub_practice') }}">{{ 'nav.practice'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_practice %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
-                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_synthesis') }}">Syntéza</a></h3>
+                    <h3 style="margin-top:1.5rem"><a href="{{ path('hub_synthesis') }}">{{ 'nav.synthesis'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for c in _foot_synthesis %}
-                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}</span></a></li>
+                            <li><a href="{{ path(c.route) }}"><span class="foot-a-num">{{ c.n }}</span><span>{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
                     </ul>
                 </div>
                 <div class="foot-a-col">
-                    <h3><a href="{{ path('hub_reference') }}">Reference</a></h3>
+                    <h3><a href="{{ path('hub_reference') }}">{{ 'nav.reference'|trans }}</a></h3>
                     <ul class="foot-a-list">
                         {% for e in _foot_extras %}
-                            <li><a href="{{ path(e.route) }}"><span class="foot-a-num">–</span><span>{{ e.t }}</span></a></li>
+                            <li><a href="{{ path(e.route) }}"><span class="foot-a-num">–</span><span>{{ e.t }}{% if not ddd_has_locale(e.route) %} <span class="cs-mark">CZ</span>{% endif %}</span></a></li>
                         {% endfor %}
-                        <li><a href="{{ path('video_course') }}"><span class="foot-a-num">▶</span><span>Videokurz</span></a></li>
-                        <li><a href="{{ path('about') }}"><span class="foot-a-num">–</span><span>O autorovi</span></a></li>
+                        <li><a href="{{ path('video_course') }}"><span class="foot-a-num">▶</span><span>{{ 'nav.video'|trans }}</span></a></li>
+                        <li><a href="{{ path('about') }}"><span class="foot-a-num">–</span><span>{{ 'nav.about'|trans }}</span></a></li>
                     </ul>
                 </div>
             </div>
@@ -275,7 +287,7 @@
                 </div>
                 <div class="foot-a-rights">
                     <span>© {{ "now"|date("Y") }} Michal Katuščák</span>
-                    <a href="{{ path('security_policy') }}">Bezpečnost</a>
+                    <a href="{{ path('security_policy') }}">{{ 'footer.security'|trans }}</a>
                 </div>
             </div>
         </div>
@@ -289,9 +301,9 @@
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "name": "Architektura DDD v Symfony 8",
-        "url": "{{ app.request.schemeAndHttpHost }}",
-        "description": "Podrobný průvodce Domain-Driven Design v Symfony 8",
+        "name": "{{ 'site.name'|trans }}",
+        "url": "{{ app.request.schemeAndHttpHost }}{{ ddd_locale() == 'en' ? '/en' : '' }}",
+        "description": "{{ 'site.description_short'|trans }}",
         "author": {
             "@type": "Person",
             "name": "Michal Katuščák",
@@ -310,7 +322,7 @@
                 "https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/"
             ]
         },
-        "inLanguage": "cs-CZ"
+        "inLanguage": "{{ ddd_schema_lang() }}"
     }
     </script>
 
@@ -322,7 +334,7 @@
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Úvod", "item": "{{ url('homepage') }}" },
+            { "@type": "ListItem", "position": 1, "name": "{{ 'nav.home'|trans }}", "item": "{{ url('homepage') }}" },
             { "@type": "ListItem", "position": 2, "name": "{{ _breadcrumb }}", "item": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}" }
         ]
     }

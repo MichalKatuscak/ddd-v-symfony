@@ -22,6 +22,8 @@ final class PagesTest extends WebTestCase
             '/zaklady', '/takticke-vzory', '/architektura', '/vzory', '/praxe', '/synteza', '/reference',
             '/glosar', '/cheat-sheet', '/zdroje', '/o-autorovi', '/security-policy',
             '/videokurz', '/videokurz/00', '/videokurz/01', '/videokurz/02a',
+            '/en', '/en/foundations', '/en/tactical-design', '/en/architecture', '/en/patterns',
+            '/en/practice', '/en/synthesis', '/en/reference', '/en/about',
         ];
         foreach ($paths as $path) {
             yield $path => [$path];
@@ -89,6 +91,73 @@ final class PagesTest extends WebTestCase
         self::assertSame('noindex, follow', $crawler->filter('meta[name="robots"]')->attr('content'));
     }
 
+    public function testEnglishChapterLinksHreflangAndRewritesLinks(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/en/what-is-ddd');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('en', $crawler->filter('html')->attr('lang'));
+        self::assertSame('/co-je-ddd', parse_url((string) $crawler->filter('link[hreflang="cs"]')->attr('href'), PHP_URL_PATH));
+        self::assertSame('/en/what-is-ddd', parse_url((string) $crawler->filter('link[hreflang="en"]')->attr('href'), PHP_URL_PATH));
+        self::assertSame('/co-je-ddd', $crawler->filter('a.nav-lang')->attr('href'));
+        // Český videokurz se do anglické kapitoly nevkládá.
+        self::assertCount(0, $crawler->filter('[data-vchap]'));
+
+        // Odkazy na nepřeložené kapitoly vedou na češtinu a nesou značku,
+        // odkazy na přeložené míří na anglickou verzi.
+        $body = $crawler->filter('.art-body');
+        self::assertGreaterThan(0, $body->filter('a.xl-cs[hreflang="cs"]')->count());
+        foreach ($body->filter('a[href^="/"]') as $a) {
+            $href = (string) $a->getAttribute('href');
+            self::assertFalse(str_starts_with($href, '/predmluva'), "odkaz {$href} měl být přepsán na /en/preface");
+        }
+    }
+
+    public function testCzechChapterOffersEnglishVersion(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/co-je-ddd');
+
+        self::assertSame('cs', $crawler->filter('html')->attr('lang'));
+        self::assertSame('/en/what-is-ddd', $crawler->filter('a.nav-lang')->attr('href'));
+        self::assertCount(0, $crawler->filter('.art-body a.xl-cs'));
+    }
+
+    public function testCzechOnlyPageSwitchesToEnglishHome(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/glosar');
+
+        self::assertCount(0, $crawler->filter('link[rel="alternate"][hreflang]'));
+        self::assertSame('/en', $crawler->filter('a.nav-lang')->attr('href'));
+    }
+
+    public function testUnknownEnglishPathRendersEnglish404(): void
+    {
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/en/does-not-exist');
+
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame('en', $crawler->filter('html')->attr('lang'));
+    }
+
+    public function testEnglishSearchIndexHasOnlyEnglishOrMarkedEntries(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/en/search-index.json');
+
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        self::assertIsArray($data);
+        foreach ($data as $entry) {
+            self::assertTrue(
+                str_starts_with($entry['u'], '/en/') || str_ends_with($entry['t'], '(CZ)'),
+                "položka {$entry['u']} není anglická ani označená CZ",
+            );
+        }
+    }
+
     public function testLegacyUrlsRedirectPermanently(): void
     {
         $client = self::createClient();
@@ -132,6 +201,13 @@ final class PagesTest extends WebTestCase
             self::assertContains($path, $locs, "kapitola {$path} chybí v sitemapě");
         }
 
+        // Anglická verze nese hreflang protějšek.
+        $doc->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $doc->registerXPathNamespace('xhtml', 'http://www.w3.org/1999/xhtml');
+        $links = $doc->xpath('//s:url[contains(s:loc, "/en/what-is-ddd")]/xhtml:link[@hreflang="cs"]/@href');
+        self::assertNotEmpty($links);
+        self::assertStringEndsWith('/co-je-ddd', (string) $links[0]);
+
         // 301 redirecty do sitemapy nepatří.
         foreach (['/strategie', '/vertikalni-slice', '/horizontalni-vs-vertikalni'] as $legacy) {
             self::assertNotContains($legacy, $locs);
@@ -142,7 +218,8 @@ final class PagesTest extends WebTestCase
     private static function chapterPathsFromContent(): array
     {
         $paths = [];
-        foreach (glob(dirname(__DIR__, 2) . '/content/chapters/*.md') ?: [] as $file) {
+        $root = dirname(__DIR__, 2);
+        foreach ([...glob($root . '/content/chapters/*.md') ?: [], ...glob($root . '/content/en/chapters/*.md') ?: []] as $file) {
             $raw = (string) file_get_contents($file);
             if (preg_match('/^path:\s*"?(\/[^"\s]*)"?/m', $raw, $m)) {
                 $paths[] = $m[1];

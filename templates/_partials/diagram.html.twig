@@ -14,11 +14,11 @@
     <header class="diagram-head">
         {% if fig is defined and fig %}<span class="diagram-num">FIG. {{ fig }}</span>{% endif %}
         {% if title is defined and title %}<span class="diagram-title">{{ title }}</span>{% endif %}
-        <div class="diagram-toolbar" role="toolbar" aria-label="Ovládání diagramu">
-            <button type="button" class="mv-btn" data-action="zoom-in"    aria-label="Přiblížit">+</button>
-            <button type="button" class="mv-btn" data-action="zoom-out"   aria-label="Oddálit">−</button>
-            <button type="button" class="mv-btn" data-action="fit"        aria-label="Přizpůsobit">⤢</button>
-            <button type="button" class="mv-btn" data-action="fullscreen" aria-label="Celá obrazovka">⛶</button>
+        <div class="diagram-toolbar" role="toolbar" aria-label="{{ 'diagram.toolbar'|trans }}">
+            <button type="button" class="mv-btn" data-action="zoom-in"    aria-label="{{ 'diagram.zoom_in'|trans }}">+</button>
+            <button type="button" class="mv-btn" data-action="zoom-out"   aria-label="{{ 'diagram.zoom_out'|trans }}">−</button>
+            <button type="button" class="mv-btn" data-action="fit"        aria-label="{{ 'diagram.fit'|trans }}">⤢</button>
+            <button type="button" class="mv-btn" data-action="fullscreen" aria-label="{{ 'diagram.fullscreen'|trans }}">⛶</button>
         </div>
     </header>
     <div class="diagram-stage" role="img" aria-label="{{ alt|default(title|default('Diagram')) }}">

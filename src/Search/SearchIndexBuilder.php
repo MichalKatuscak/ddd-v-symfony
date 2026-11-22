@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Catalog\Chapters;
+use App\I18n\Locale;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
 
@@ -15,6 +16,9 @@ use Symfony\Component\Yaml\Yaml;
  * jako JSON a klient filtruje na straně prohlížeče.
  *
  * Položka: {t: titulek, x: kontext, u: URL, g: skupina}.
+ *
+ * Každý jazyk má vlastní index. Anglický obsahuje přeložené kapitoly
+ * se sekcemi a nepřeložené kapitoly jen názvem (vedou na českou verzi).
  */
 final class SearchIndexBuilder
 {
@@ -26,17 +30,19 @@ final class SearchIndexBuilder
     /**
      * @return list<array{t:string, x:string, u:string, g:string}>
      */
-    public function build(): array
+    public function build(string $locale = Locale::DEFAULT): array
     {
+        $locale  = Locale::normalize($locale);
         $entries = [];
+        $covered = [];
 
         // Route → kategorie (tag) z katalogu, pro označení skupiny ve výsledcích.
         $tagByRoute = [];
-        foreach ([...Chapters::all(), ...Chapters::extras()] as $c) {
+        foreach ([...Chapters::all($locale), ...Chapters::extras($locale)] as $c) {
             $tagByRoute[$c['route']] = $c['tag'];
         }
 
-        foreach (glob($this->projectDir . '/content/chapters/*.md') ?: [] as $file) {
+        foreach (glob($this->projectDir . '/' . Locale::chapterDir($locale) . '/*.md') ?: [] as $file) {
             $raw = (string) file_get_contents($file);
             [$yamlStr, $markdown] = $this->splitFrontmatter($raw);
             if ($yamlStr === '') {
@@ -50,7 +56,8 @@ final class SearchIndexBuilder
                 continue;
             }
 
-            $group = $tagByRoute[$route] ?? 'Kapitola';
+            $group = $tagByRoute[$route] ?? ($locale === Locale::EN ? 'Chapter' : 'Kapitola');
+            $covered[$route] = true;
 
             // Kapitola jako celek.
             $deck = trim(strip_tags((string) ($fm['deck'] ?? $fm['meta_description'] ?? '')));
@@ -75,9 +82,47 @@ final class SearchIndexBuilder
             }
         }
 
+        if ($locale !== Locale::DEFAULT) {
+            return [...$entries, ...$this->untranslatedChapters($locale, $covered)];
+        }
+
         // Glosářové termíny ze statického markupu glossary.html.twig.
         foreach ($this->glossaryTerms() as $term) {
             $entries[] = $term;
+        }
+
+        return $entries;
+    }
+
+    /**
+     * Kapitoly, které v daném jazyce ještě nejsou: přeložený název z katalogu,
+     * odkaz na českou verzi.
+     *
+     * @param array<string, true> $covered
+     * @return list<array{t:string, x:string, u:string, g:string}>
+     */
+    private function untranslatedChapters(string $locale, array $covered): array
+    {
+        $csPaths = [];
+        foreach (glob($this->projectDir . '/' . Locale::chapterDir(Locale::DEFAULT) . '/*.md') ?: [] as $file) {
+            [$yamlStr] = $this->splitFrontmatter((string) file_get_contents($file));
+            $fm = $yamlStr !== '' ? Yaml::parse($yamlStr) : [];
+            if (isset($fm['route'], $fm['path'])) {
+                $csPaths[$fm['route']] = $fm['path'];
+            }
+        }
+
+        $entries = [];
+        foreach ([...Chapters::all($locale), ...Chapters::extras($locale)] as $c) {
+            if (isset($covered[$c['route']]) || !isset($csPaths[$c['route']])) {
+                continue;
+            }
+            $entries[] = [
+                't' => $c['t'] . ' (CZ)',
+                'x' => $c['d'],
+                'u' => $csPaths[$c['route']],
+                'g' => $c['tag'],
+            ];
         }
 
         return $entries;
@@ -120,6 +165,7 @@ final class SearchIndexBuilder
      */
     private function splitFrontmatter(string $content): array
     {
+        $content = str_replace(["\r\n", "\r"], "\n", $content);
         if (!str_starts_with($content, '---')) {
             return ['', $content];
         }

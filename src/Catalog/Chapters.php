@@ -6,10 +6,81 @@ namespace App\Catalog;
 
 final class Chapters
 {
+    /** Anglické názvy štítků (tag) – klíč je český štítek. */
+    private const TAGS_EN = [
+        'Úvod' => 'Preface', 'Základy' => 'Foundations', 'Taktika' => 'Tactics',
+        'Architektura' => 'Architecture', 'Vzory' => 'Patterns', 'Praxe' => 'Practice',
+        'Syntéza' => 'Synthesis', 'Reference' => 'Reference',
+    ];
+
+    /**
+     * Anglické názvy a popisy kapitol (route → [t, d]). Katalog je přeložený
+     * celý, i když text kapitoly anglicky ještě není – navigace tak zůstává
+     * anglická a nepřeložená kapitola se jen označí „CZ“.
+     */
+    private const EN = [
+        'preface'                   => ['Preface', 'Who the book is for, what it covers, how to read it by role'],
+        'what_is_ddd'               => ['What Is Domain-Driven Design', 'Philosophy, Ubiquitous Language, Bounded Context'],
+        'subdomains'                => ['Subdomains: Core, Supporting, Generic', 'Where to invest modeling effort, what to buy, what to outsource'],
+        'context_mapping'           => ['Bounded Context and Context Mapping', 'Partnership · Customer/Supplier · Conformist · ACL · OHS · PL · SK'],
+        'event_storming'            => ['Event Storming and Domain Storytelling', 'Workshops for discovering the domain before the first line of code'],
+        'team_topologies'           => ["Conway's Law and Team Topologies", 'Inverse Conway Maneuver – team structure as a design decision'],
+        'basic_concepts'            => ['Core DDD Building Blocks', 'Entities · Value Objects · Aggregates · Repositories · Events'],
+        'aggregate_design'          => ['Aggregate Design', 'Aggregate boundaries, transactional consistency, invariants, eventual consistency'],
+        'lesser_known_patterns'     => ['Supporting Tactical Patterns', 'Specification · Domain Service · Factory · Module'],
+        'architectural_styles'      => ['Architectural Styles', 'Hexagonal · Onion · Clean Architecture · Vertical Slice'],
+        'implementation_in_symfony' => ['Implementation in Symfony 8', 'Project structure, Messenger, DI, Doctrine'],
+        'authorization_in_ddd'      => ['Authorization in DDD', 'Voters · aggregate-level ACL · policy-based · ABAC in Symfony 8'],
+        'cqrs'                      => ['CQRS', 'Separating reads and writes with the Messenger component'],
+        'event_sourcing'            => ['Event Sourcing', 'Application state as a sequence of domain events'],
+        'sagas'                     => ['Sagas and Process Managers', 'Long-running processes, compensation, eventual consistency'],
+        'outbox_pattern'            => ['Outbox Pattern', 'Reliable event publishing without dual writes'],
+        'performance_aspects'       => ['Read Models, Projections and Performance', 'Snapshots, projections, caching, read-model optimization'],
+        'testing_ddd'               => ['Testing DDD', 'Unit · integration · async Messenger · architecture tests'],
+        'migration_from_crud'       => ['Migrating from CRUD to DDD', 'Strangler Fig Pattern – a gradual transition'],
+        'microservices_and_ddd'     => ['DDD and Microservices', 'BC as a service boundary · modular monolith · distributed monolith'],
+        'ddd_pain_points'           => ['DDD in Practice – Where It Hurts', '20 real problems: Doctrine, ACL, strangler fig…'],
+        'anti_patterns'             => ['Anti-Patterns and Common Mistakes', 'Anemic model, God Aggregate, primitive obsession…'],
+        'when_not_to_use_ddd'       => ['When Not to Use DDD', '7 situations where DDD does more harm than good'],
+        'practical_examples'        => ['Practical Examples', 'E-shop, blog and user management – three minimal slices'],
+        'case_study'                => ['Case Study', 'A project management system in DDD and CQRS, step by step'],
+        // extras
+        'glossary'                  => ['Glossary', 'Definitions of key DDD terms'],
+        'cheat_sheet'               => ['Cheat Sheet', 'Pattern decision tree, Symfony ↔ DDD mapping, reading paths'],
+        'resources'                 => ['Resources', 'Books, blogs, videos, courses, repos'],
+        'ddd_ai'                    => ['DDD and Artificial Intelligence', 'Eric Evans · Fowler · Beck · DHH on DDD and AI'],
+    ];
+
     /**
      * @return list<array{n:string, route:string, t:string, d:string, time:int, lvl:int, tag:string, group:string}>
      */
-    public static function all(): array
+    public static function all(string $locale = 'cs'): array
+    {
+        return self::localize(self::catalog(), $locale);
+    }
+
+    /**
+     * @template T of array{route:string, t:string, d:string, tag:string}
+     * @param list<T> $items
+     * @return list<T>
+     */
+    private static function localize(array $items, string $locale): array
+    {
+        if ($locale !== 'en') {
+            return $items;
+        }
+
+        return array_map(static function (array $c): array {
+            [$t, $d] = self::EN[$c['route']] ?? [$c['t'], $c['d']];
+
+            return ['t' => $t, 'd' => $d, 'tag' => self::TAGS_EN[$c['tag']] ?? $c['tag']] + $c;
+        }, $items);
+    }
+
+    /**
+     * @return list<array{n:string, route:string, t:string, d:string, time:int, lvl:int, tag:string, group:string}>
+     */
+    private static function catalog(): array
     {
         return [
             // Předmluva
@@ -56,30 +127,30 @@ final class Chapters
     /**
      * @return list<array{route:string, t:string, d:string, tag:string}>
      */
-    public static function extras(): array
+    public static function extras(string $locale = 'cs'): array
     {
-        return [
+        return self::localize([
             ['route' => 'glossary',    't' => 'Glosář',                    'd' => 'Definice klíčových DDD termínů',                          'tag' => 'Reference'],
             ['route' => 'cheat_sheet', 't' => 'Cheat sheet',               'd' => 'Rozhodovací strom vzorů, mapování Symfony ↔ DDD, cesty knihou', 'tag' => 'Reference'],
             ['route' => 'resources',   't' => 'Zdroje',                    'd' => 'Knihy, blogy, videa, kurzy, repos',                       'tag' => 'Reference'],
             ['route' => 'ddd_ai',      't' => 'DDD a umělá inteligence',   'd' => 'Eric Evans · Fowler · Beck · DHH o vztahu DDD a AI',      'tag' => 'Reference'],
-        ];
+        ], $locale);
     }
 
     /**
      * @return list<array{n:string, route:string, t:string, d:string, time:int, lvl:int, tag:string, group:string}>
      */
-    public static function byGroup(string $group): array
+    public static function byGroup(string $group, string $locale = 'cs'): array
     {
-        return array_values(array_filter(self::all(), static fn(array $c): bool => $c['group'] === $group));
+        return array_values(array_filter(self::all($locale), static fn(array $c): bool => $c['group'] === $group));
     }
 
     /**
      * @return array{prev:?array{n:string,route:string,t:string,tag:string},next:?array{n:string,route:string,t:string,tag:string}}
      */
-    public static function neighbors(string $route): array
+    public static function neighbors(string $route, string $locale = 'cs'): array
     {
-        $all = self::all();
+        $all = self::all($locale);
         $idx = null;
         foreach ($all as $i => $c) {
             if ($c['route'] === $route) {

@@ -6,7 +6,7 @@
                answer může obsahovat inline HTML (<a>, <em>, <strong>, <code>)
     heading  – (volitelné) nadpis sekce, default "Časté otázky"
 #}
-{% set faq_heading = heading|default('Časté otázky') %}
+{% set faq_heading = heading|default('faq.heading'|trans) %}
 
 <section class="faq" aria-labelledby="faq-heading">
     <h2 id="faq-heading">{{ faq_heading }}</h2>

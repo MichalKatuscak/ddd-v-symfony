@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Synthesis | DDD Symfony 8{% endblock %}
+{% block meta_description %}End-to-end DDD examples in Symfony 8: practical examples and a complete case study of a project management system with CQRS and projections.{% endblock %}
+{% block breadcrumb_name %}Synthesis{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "Synthesis",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · SYNTHESIS',
+        hub_h_main: 'Synthesis,',
+        hub_h_em: 'what the earlier chapters covered separately.',
+        hub_deck: 'The closing part of the guide, where the individual concepts come together in runnable examples. <strong>Practical examples</strong> show three minimal end-to-end implementations: an e-shop, a blog and user management. The <strong>case study</strong> goes from domain analysis through bounded contexts, aggregates and CQRS to projections with reconciliation – a complete project management system.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Prerequisites', v: 'Everything else' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART VI',
+        hub_part_title: 'Examples · case study',
+        hub_part_sub: 'putting it all together',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

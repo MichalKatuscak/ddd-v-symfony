@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tactical Design | DDD Symfony 8{% endblock %}
+{% block meta_description %}The tactical layer of Domain-Driven Design: the building blocks of a domain model, aggregate design and supporting patterns (Specification, Domain Service, Factory, Module).{% endblock %}
+{% block breadcrumb_name %}Tactics{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "Tactical Design",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · TACTICS',
+        hub_h_main: 'Tactical design,',
+        hub_h_em: 'where the domain takes shape.',
+        hub_deck: 'This section covers <strong>how</strong> the model looks in code: building blocks, aggregate boundaries and supporting patterns. <strong>Entities, value objects, repositories and domain events</strong> make up the basic vocabulary. <strong>Aggregate design</strong> decides transactional consistency. <strong>Specification, Domain Service, Factory and Module</strong> add the patterns that keep domain logic from migrating into service classes.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Prerequisites', v: 'Foundations and strategy' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART II',
+        hub_part_title: 'Building blocks · aggregates · supporting patterns',
+        hub_part_sub: 'how the domain lives in code',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Architecture and Implementation | DDD Symfony 8{% endblock %}
+{% block meta_description %}The architectural side of Domain-Driven Design in Symfony 8: layering vs. Hexagonal/Onion/Clean, vertical slices, project structure, authorization.{% endblock %}
+{% block breadcrumb_name %}Architecture{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "Architecture and Implementation",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · ARCHITECTURE',
+        hub_h_main: 'Architecture and implementation,',
+        hub_h_em: 'where it goes in the project.',
+        hub_deck: 'This section is about the shape of the project. <strong>Architectural styles</strong> compare Hexagonal, Onion and Clean Architecture with traditional layering and show vertical slices as an alternative to horizontal splitting. <strong>Implementation in Symfony 8</strong> maps DDD concepts onto Messenger, DI and Doctrine. <strong>Authorization in DDD</strong> decides where permission checks belong – in the aggregate, in a voter, or outside the domain.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Stack', v: 'Symfony 8 · Doctrine · Security' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART III',
+        hub_part_title: 'Layers · slicing · Symfony · authorization',
+        hub_part_sub: 'how to put the project together',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

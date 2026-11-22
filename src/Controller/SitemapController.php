@@ -22,7 +22,7 @@ final class SitemapController extends AbstractController
     #[Route('/sitemap.xml', name: 'sitemap', methods: ['GET'])]
     public function __invoke(Request $request): Response
     {
-        $urls = $this->cache->get('sitemap_v1', function (ItemInterface $item): array {
+        $urls = $this->cache->get('sitemap_v2', function (ItemInterface $item): array {
             $item->expiresAfter(86400);
 
             return $this->builder->build();
@@ -31,7 +31,7 @@ final class SitemapController extends AbstractController
         $base = $request->getSchemeAndHttpHost();
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
         foreach ($urls as $url) {
             $xml .= "    <url>\n";
             $xml .= '        <loc>' . htmlspecialchars($base . $url['loc'], ENT_XML1) . "</loc>\n";
@@ -40,6 +40,10 @@ final class SitemapController extends AbstractController
             }
             $xml .= '        <changefreq>' . $url['changefreq'] . "</changefreq>\n";
             $xml .= '        <priority>' . $url['priority'] . "</priority>\n";
+            foreach ($url['alternates'] ?? [] as $locale => $path) {
+                $xml .= '        <xhtml:link rel="alternate" hreflang="' . $locale . '" href="'
+                    . htmlspecialchars($base . $path, ENT_XML1) . "\"/>\n";
+            }
             $xml .= "    </url>\n";
         }
         $xml .= '</urlset>' . "\n";

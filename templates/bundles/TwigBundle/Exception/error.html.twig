@@ -1,25 +1,23 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Chyba | Architektura DDD v Symfony 8{% endblock %}
-{% block meta_description %}Při zpracování požadavku došlo k chybě.{% endblock %}
-
+{% block title %}{{ 'error.eyebrow'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+{% block meta_description %}{{ 'error.generic_meta'|trans }}{% endblock %}
 {% block body %}
-    {% set _code = status_code|default('Chyba') %}
+    {% set _code = status_code|default('error.eyebrow'|trans) %}
     {% set _desc -%}
         {%- if status_code == 403 -%}
-            K této stránce nemáte oprávnění.
+            {{ 'error.generic_403'|trans }}
         {%- elseif status_code == 500 -%}
-            Na serveru došlo k interní chybě. Zkuste to prosím za chvíli.
+            {{ 'error.generic_500'|trans }}
         {%- elseif status_code == 503 -%}
-            Služba je dočasně nedostupná. Zkuste to prosím za chvíli.
+            {{ 'error.generic_503'|trans }}
         {%- else -%}
-            Při zpracování požadavku došlo k chybě. Vraťte se na úvod a zkuste to znovu.
+            {{ 'error.generic_desc'|trans }}
         {%- endif -%}
     {% endset %}
     {% include '_partials/error.html.twig' with {
         code: _code,
-        eyebrow: 'Chyba',
-        title: 'Něco se pokazilo',
+        eyebrow: 'error.eyebrow'|trans,
+        title: 'error.generic_title'|trans,
         description: _desc
     } only %}
 {% endblock %}

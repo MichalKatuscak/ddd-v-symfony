@@ -8,6 +8,7 @@
 //   3) Na homepage z poslední pozice vykreslí kartu „Pokračovat ve čtení“.
 // Stav je per-prohlížeč (localStorage), bez backendu, bez analytics.
 // ──────────────────────────────────────────────────────────────────────────
+import { t } from './i18n.js';
 
 (function () {
   const STORAGE_KEY = 'ddd:read';
@@ -127,7 +128,7 @@
     const pctEl = card.querySelector('[data-resume-pct]');
     if (link) link.href = last.url;
     if (titleEl) titleEl.textContent = last.title;
-    if (numEl) numEl.textContent = last.num ? ('Kapitola ' + last.num) : 'Rozečteno';
+    if (numEl) numEl.textContent = last.num ? (t('resume.chapter') + last.num) : t('resume.started');
     if (pctEl) pctEl.textContent = (last.pct || 0) + ' %';
     const fill = card.querySelector('[data-resume-fill]');
     if (fill) fill.style.width = (last.pct || 0) + '%';
