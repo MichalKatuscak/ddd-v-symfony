@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Architecture and Implementation | DDD Symfony 8{% endblock %}
-{% block meta_description %}The architectural side of Domain-Driven Design in Symfony 8: layering vs. Hexagonal/Onion/Clean, vertical slices, project structure, authorization.{% endblock %}
+{% block meta_description %}The architectural side of Domain-Driven Design in Symfony 8: layering vs. Hexagonal/Onion/Clean, vertical slices, project structure, and authorization.{% endblock %}
 {% block breadcrumb_name %}Architecture{% endblock %}
 
 {% block structured_data %}
@@ -31,7 +31,7 @@
         hub_eyebrow: 'GUIDE · SECTION · ARCHITECTURE',
         hub_h_main: 'Architecture and implementation,',
         hub_h_em: 'where it goes in the project.',
-        hub_deck: 'This section is about the shape of the project. <strong>Architectural styles</strong> compare Hexagonal, Onion and Clean Architecture with traditional layering and show vertical slices as an alternative to horizontal splitting. <strong>Implementation in Symfony 8</strong> maps DDD concepts onto Messenger, DI and Doctrine. <strong>Authorization in DDD</strong> decides where permission checks belong – in the aggregate, in a voter, or outside the domain.',
+        hub_deck: 'This section is about the shape of the project. <strong>Architectural styles</strong> compare Hexagonal, Onion, and Clean Architecture with traditional layering and show vertical slices as an alternative to horizontal splitting. <strong>Implementation in Symfony 8</strong> maps DDD concepts onto Messenger, DI, and Doctrine. <strong>Authorization in DDD</strong> decides where permission checks belong – in the aggregate, in a voter, or outside the domain.',
         hub_meta: [
             { k: 'Chapters', v: hub_chapters|length },
             { k: 'Reading', v: '~' ~ total_time ~ ' min' },

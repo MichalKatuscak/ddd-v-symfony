@@ -22,7 +22,7 @@ github_examples: null
 
 This book grew out of a situation that keeps repeating itself. A developer opens Eric Evans's *Domain-Driven Design: Tackling Complexity in the Heart of Software*, reads 560 pages without a single line of PHP, and closes it with two questions. Where do I start? And how do I actually do this in Symfony? Between a text from 2003 and a PHP project in 2026 lies a layer of implementation detail that Evans could not cover. Vaughn Vernon worked through it in *Implementing Domain-Driven Design* (2013), with examples in Java.
 
-PHP literature on DDD does exist, and this book does not replace it. *Domain-Driven Design in PHP* (Buenosvinos, Soronellas, Akbary) came out in 2017, and its second edition lives on at Leanpub. In *Advanced Web Application Architecture* (2020), Matthias Noback covers application architecture as a whole. Both titles aim elsewhere. The first goes deep on tactical patterns and hexagonal architecture, but gives strategic design little room and does not work with Symfony 8 in any consistent way. Noback is concerned with how to build an application, not with DDD. And nothing on the subject had been published in Czech, the language this book was originally written in.
+PHP literature on DDD does exist, and this book does not replace it. *Domain-Driven Design in PHP* (Buenosvinos, Soronellas, Akbary) came out in 2017, and its second edition lives on at Leanpub. In *Advanced Web Application Architecture* (2020), Matthias Noback covers application architecture as a whole. Both titles aim elsewhere. The first goes deep on tactical patterns and hexagonal architecture, but gives strategic design little room and does not work with Symfony 8 in any consistent way. Noback is concerned with how to build an application, not with DDD.
 
 That leaves a narrower gap: DDD from strategic decisions all the way down to code that runs on current Symfony. The book opens with the question of when DDD pays off at all. From there it moves through strategic and tactical design to concrete examples with Doctrine ORM 3, Symfony Messenger, and PHP 8.4. The examples are working code, not pseudocode.
 
@@ -58,11 +58,11 @@ Starting knowledge:
 - **Design patterns:** Repository, Factory, Strategy, Observer. Formal knowledge is not required; recognizing them in code is enough.
 - **Relational databases:** ACID, transactions, indexes, JOINs, optimistic and pessimistic locking.
 
-One more note on the stack, for anyone starting a new project. Symfony ships a minor version every six months and supports each one for a short time; long-term support always goes to the last minor of a major line. As of September 2026, the current LTS is **Symfony 7.4**. It runs on PHP 8.2 and works with Doctrine ORM 2 as well, but part of the examples will not run on that stack: asymmetric visibility `public private(set)` requires PHP 8.4, and ORM 3 behaves differently from version 2 in a number of places.
+One more note on the stack, for anyone starting a new project. Symfony ships a minor version every six months and supports each one for a short time; long-term support always goes to the last minor of a major line. As of September 2026, the current LTS is **Symfony 7.4**. It needs only PHP 8.2 and works with Doctrine ORM 2 as well, but some of the examples will not run on that stack: asymmetric visibility `public private(set)` requires PHP 8.4, and ORM 3 behaves differently from version 2 in a number of places.
 
-The book therefore targets Symfony 8, whose first LTS is not expected until late 2027. Until then, the book serves best those who stay on the current stable release and plan to upgrade roughly every six months. The patterns themselves do not change between minor versions; the APIs around them do.
+The book therefore targets Symfony 8, whose first LTS is not expected until late 2027. Until then, you get the most out of the book if you stay on the current stable release and plan to upgrade roughly every six months. The patterns themselves do not change between minor versions; the APIs around them do.
 
-If you do not meet some of these points, you can still read the book; a few chapters will only take more concentration. Each chapter header states its difficulty. Eight chapters carry the highest rating, among them Aggregate Design, Event Sourcing, Sagas, DDD and Microservices, and the closing case study.
+If you lack some of this background, you can still read the book; a few chapters will only take more concentration. Each chapter header states its difficulty. Eight chapters carry the highest rating, among them Aggregate Design, Event Sourcing, Sagas, DDD and Microservices, and the closing case study.
 
 ## P.02 What the book covers {#co-pokryva}
 
@@ -72,13 +72,13 @@ Strategy comes before tactics on purpose. At [QCon London 2009](https://qconlond
 
 ### Part 1 – Strategic design (ch. 1–5) {#cast-1}
 
-Strategic design decides *where* to apply DDD in the first place. It covers the [philosophy of DDD](/co-je-ddd), Ubiquitous Language, [identifying subdomains](/subdomeny) (Core, Supporting, Generic), and [Bounded Context and Context Mapping](/context-mapping). Two practical techniques round it out, without which strategic design does not work in a real organization: Alberto Brandolini's [Event Storming](/event-storming) and [Team Topologies](/team-topologies) (Skelton & Pais, 2019).
+Strategic design decides *where* to apply DDD in the first place. It covers the [philosophy of DDD](/co-je-ddd), Ubiquitous Language, [identifying subdomains](/subdomeny) (Core, Supporting, Generic), and [Bounded Context and Context Mapping](/context-mapping). It is rounded out by two practical techniques without which strategic design does not work in a real organization: Alberto Brandolini's [Event Storming](/event-storming) and [Team Topologies](/team-topologies) (Skelton & Pais, 2019).
 
-This is where you decide whether to continue. Chapters 1 and 2 give the first signal: whether your project has a complex enough domain, and where its Core lies. The full framework, with a decision tree, is in the chapter [When not to use DDD](/kdy-nepouzivat-ddd). Before a “no” signal makes you set the rest of the book aside, check it there.
+This is where you decide whether to continue. Chapters 1 and 2 give the first signal: whether your project has a complex enough domain, and where its Core lies. The full framework, with a decision tree, is in the chapter [When Not to Use DDD](/kdy-nepouzivat-ddd). Before a “no” signal makes you set the rest of the book aside, check it there.
 
 ### Part 2 – Tactical design (ch. 6–8) {#cast-2}
 
-Tactical design covers the concrete building blocks of a domain model: entities, Value Objects, Aggregates, repositories, domain services, and Domain Events. [Basic Concepts](/zakladni-koncepty) introduces the vocabulary for them. The center of gravity of the tactical part is chapter 7 on [Aggregate design](/navrh-agregatu). The Aggregate boundary is the hardest decision in tactical DDD, and getting it wrong costs many times more than a mistake in a single class.
+Tactical design covers the concrete building blocks of a domain model: entities, value objects, aggregates, repositories, domain services, and domain events. [DDD Building Blocks](/zakladni-koncepty) introduces the vocabulary for them. The center of gravity of the tactical part is chapter 7 on [Aggregate Design](/navrh-agregatu). The aggregate boundary is the hardest decision in tactical DDD, and getting it wrong costs many times more than a mistake in a single class.
 
 The tactical part closes with [supporting tactical patterns](/mene-zname-vzory) (Specification Pattern, Factory, Module).
 
@@ -90,7 +90,7 @@ Chapter 11 handles [authorization](/autorizace-v-ddd) in four layers: Edge (fire
 
 ### Part 4 – Advanced patterns and performance (ch. 12–16) {#cast-4}
 
-[CQRS](/cqrs) (separating reads from writes), [Event Sourcing](/event-sourcing) (state as a sequence of events), [Sagas and Process Managers](/sagy-a-process-managery) (long-running processes with compensation), and the [Outbox Pattern](/outbox-pattern) (reliable delivery of events outside the context). The part closes with the chapter [Read models, projections, and performance](/vykonnostni-aspekty) (the N+1 problem, lazy loading, read models, snapshots, hot aggregates).
+[CQRS](/cqrs) (separating reads from writes), [Event Sourcing](/event-sourcing) (state as a sequence of events), [Sagas and Process Managers](/sagy-a-process-managery) (long-running processes with compensation), and the [Outbox Pattern](/outbox-pattern) (reliable delivery of events outside the context). The part closes with the chapter [Read Models, Projections, and Performance](/vykonnostni-aspekty) (the N+1 problem, lazy loading, read models, snapshots, hot aggregates).
 
 These patterns do not fit every project, so the chapters also examine when they are not worth it.
 
@@ -108,35 +108,35 @@ Three chapters look from different angles at what goes wrong with DDD. Chapter 2
 
 ### Part 8 – Practical examples (ch. 23–24) {#cast-8}
 
-[Three short examples](/prakticke-priklady) (an e-shop, a blog, user management) serve as a cross-section that ties things together. The closing [case study](/pripadova-studie) walks through building a project management system step by step, from domain analysis through architecture, Aggregates, and CQRS to read models with reconciliation.
+[Three short examples](/prakticke-priklady) (an e-shop, a blog, user management) serve as a cross-section that ties things together. The closing [case study](/pripadova-studie) walks through building a project management system step by step, from domain analysis through architecture, aggregates, and CQRS to read models with reconciliation.
 
 > **Note:** Outside the main sequence of chapters, the website also has [DDD and Artificial Intelligence](/ddd-a-umela-inteligence). That chapter summarizes what Eric Evans, Martin Fowler, Kent Beck, and others say about the relationship between DDD and AI. It is missing from the print and EPUB editions because the topic moves fast and the website can be updated more readily.
 
 ## P.03 How to read this book {#jak-cist}
 
-Reading from the first chapter to the last works, but few people need to. Most readers open the book because of a specific pain. Here are five recommended paths by role:
+Reading from the first chapter to the last works, but few people need to. Most readers open the book because of a specific pain point. Here are five recommended paths by role:
 
 ### For a junior or mid-level Symfony developer {#cesta-junior}
 
 Goal: understand what DDD is and learn to recognize it in someone else's code. Your own implementation will come with your second or third project. Recommended order:
 
-- [What is DDD](/co-je-ddd) – the philosophy, the basic terms, when DDD helps.
-- [Basic Concepts of DDD](/zakladni-koncepty) – entities, Value Objects, Aggregates, repositories. The vocabulary the rest of the book stands on.
-- [Aggregate Design](/navrh-agregatu) – how to design an Aggregate well. The hardest chapter in tactical design.
-- [Implementation in Symfony](/implementace-v-symfony) – concrete code for your own project.
+- [What Is Domain-Driven Design](/co-je-ddd) – the philosophy, the basic terms, when DDD helps.
+- [DDD Building Blocks](/zakladni-koncepty) – entities, value objects, aggregates, repositories. The vocabulary the rest of the book stands on.
+- [Aggregate Design](/navrh-agregatu) – how to design an aggregate well. The hardest chapter in tactical design.
+- [Implementation in Symfony 8](/implementace-v-symfony) – concrete code for your own project.
 - [Testing DDD](/testovani-ddd) – how to verify that it works.
 
-Optionally, after a month of practice: [CQRS](/cqrs) and [Anti-patterns](/anti-vzory).
+Optionally, after a month of practice: [CQRS](/cqrs) and [Anti-Patterns and Common Mistakes](/anti-vzory).
 
 ### For a senior PHP developer {#cesta-senior}
 
 Instead of reading from chapter one, it pays to enter the book at the problem that brought you here.
 
-- A 1,500-line service with no clear boundaries: [Aggregate Design](/navrh-agregatu), then [Supporting Tactical Patterns](/mene-zname-vzory) and [Anti-patterns](/anti-vzory).
+- A 1,500-line service with no clear boundaries: [Aggregate Design](/navrh-agregatu), then [Supporting Tactical Patterns](/mene-zname-vzory) and [Anti-Patterns and Common Mistakes](/anti-vzory).
 - Regressions across features after every release: [Subdomains](/subdomeny) and [Bounded Context and Context Mapping](/context-mapping), and only then tactics.
-- Reads and writes fighting over the same model: [CQRS](/cqrs), optionally followed by [Read models, projections, and performance](/vykonnostni-aspekty).
+- Reads and writes fighting over the same model: [CQRS](/cqrs), optionally followed by [Read Models, Projections, and Performance](/vykonnostni-aspekty).
 - Events getting lost between services: [Outbox Pattern](/outbox-pattern) and [Sagas and Process Managers](/sagy-a-process-managery).
-- Onboarding a new colleague takes months: [Basic Concepts](/zakladni-koncepty) as a shared vocabulary, then [Implementation in Symfony](/implementace-v-symfony) as the agreed project structure.
+- Onboarding a new colleague takes months: [DDD Building Blocks](/zakladni-koncepty) as a shared vocabulary, then [Implementation in Symfony 8](/implementace-v-symfony) as the binding project structure.
 
 Reading straight through from chapter 1 to 24 pays off if you are introducing DDD for the first time on a greenfield project. For a cross-section of the whole book in a single example, see the [Case Study](/pripadova-studie).
 
@@ -144,30 +144,30 @@ Reading straight through from chapter 1 to 24 pays off if you are introducing DD
 
 This path runs through strategy and the big picture: less code, more decisions.
 
-- [What is DDD](/co-je-ddd) – for context.
+- [What Is Domain-Driven Design](/co-je-ddd) – for context.
 - [Subdomains: Core, Supporting, Generic](/subdomeny) – the first strategic filter.
 - [Bounded Context and Context Mapping](/context-mapping) – how to draw a map of the relationships between contexts.
 - [Conway's Law and Team Topologies](/team-topologies) – architecture mirrors the organization.
-- [Migration from CRUD to DDD](/migrace-z-crud) – Strangler Fig for a gradual transition.
+- [Migrating from CRUD to DDD](/migrace-z-crud) – Strangler Fig for a gradual transition.
 - [DDD and Microservices](/ddd-a-microservices) – physical deployment boundaries.
-- [Anti-patterns](/anti-vzory) – how to avoid the classic mistakes.
-- [When not to use DDD](/kdy-nepouzivat-ddd) – a matter-of-fact decision framework.
+- [Anti-Patterns and Common Mistakes](/anti-vzory) – how to avoid the classic mistakes.
+- [When Not to Use DDD](/kdy-nepouzivat-ddd) – a matter-of-fact decision framework.
 - [Case Study](/pripadova-studie) – inspiration for your own project.
 
 ### For a tech lead {#cesta-techlead}
 
-The organizational view and the practical problems. The path starts with the chapter [Conway's Law and Team Topologies](/team-topologies), that is, with the question of how team structure shapes architecture. It continues with [Event Storming and Domain Storytelling](/event-storming), which includes a workshop you can run with your team, and [Migration from CRUD to DDD](/migrace-z-crud), which describes a gradual transition without halting development. [DDD in Practice – Where It Hurts](/ddd-v-praxi-kde-to-boli) sets realistic expectations. Two chapters remain: [Anti-patterns](/anti-vzory), an overview of the code signals to look for in code review, and [When not to use DDD](/kdy-nepouzivat-ddd), for the moments when saying no is the right call.
+The organizational view and the practical problems. The path starts with the chapter [Conway's Law and Team Topologies](/team-topologies), that is, with the question of how team structure shapes architecture. It continues with [Event Storming and Domain Storytelling](/event-storming), which includes a workshop you can run with your team, and [Migrating from CRUD to DDD](/migrace-z-crud), which describes a gradual transition without halting development. [DDD in Practice – Where It Hurts](/ddd-v-praxi-kde-to-boli) sets realistic expectations. Two chapters remain: [Anti-Patterns and Common Mistakes](/anti-vzory), an overview of the code signals to look for in code review, and [When Not to Use DDD](/kdy-nepouzivat-ddd), for the moments when saying no is the right call.
 
 ### For a developer migrating from CRUD {#cesta-migrace}
 
 A concrete path for transforming an existing project step by step.
 
-- [What is DDD](/co-je-ddd) – make sure it pays off at all.
-- [When not to use DDD](/kdy-nepouzivat-ddd) – a sanity check that this is not a mistake.
+- [What Is Domain-Driven Design](/co-je-ddd) – make sure it pays off at all.
+- [When Not to Use DDD](/kdy-nepouzivat-ddd) – a sanity check that this is not a mistake.
 - [Subdomains](/subdomeny) – where to invest modeling effort.
-- [Basic Concepts](/zakladni-koncepty) – the starting vocabulary.
+- [DDD Building Blocks](/zakladni-koncepty) – the starting vocabulary.
 - [Aggregate Design](/navrh-agregatu) – the most important tactical pattern.
-- [Migration from CRUD to DDD](/migrace-z-crud) – the Strangler Fig Pattern in Symfony.
+- [Migrating from CRUD to DDD](/migrace-z-crud) – the Strangler Fig Pattern in Symfony.
 - [DDD in Practice – Where It Hurts](/ddd-v-praxi-kde-to-boli) – realistic expectations.
 
 After that, pick further chapters based on where your application hurts.
@@ -178,9 +178,7 @@ The following conventions apply throughout all chapters.
 
 ### Voice and tone {#hlas-a-ton}
 
-The book addresses you directly. Sentences are short to medium in length, and each one says one thing. Instead of calling something “a powerful framework,” the text states specifically what Symfony Messenger can and cannot do. There are no personal asides from the author and no hype.
-
-This English edition follows the same rules as the Czech original. It is written in American English, keeps DDD terms in their established form (Bounded Context, Ubiquitous Language, Aggregate, Value Object), and uses imperatives only where the text walks you through a step you are meant to take.
+The book addresses you directly. Sentences are short to medium in length, and each one says one thing. Instead of calling something “a powerful framework,” the text states specifically what Symfony Messenger can and cannot do. There are no personal asides from the author and no hype. The text is written in American English, keeps strategic DDD terms in their established form (Bounded Context, Ubiquitous Language, Context Map), and uses imperatives only where it walks you through a step you are meant to take.
 
 ### Code style {#styl-kodu}
 
@@ -188,17 +186,17 @@ The code targets PHP 8.4 and Symfony 8 with Doctrine ORM 3. The [Prerequisites](
 
 Doctrine attributes (`#[ORM\Entity]`) sit directly on the domain classes as a pragmatic default. Strict separation of the domain layer from the ORM is available through the [Persisted Object Pattern](/implementace-v-symfony#persisted-object-pattern), meaning a separate persistence class plus a mapper. Most examples use the first option because it is more common in Symfony projects.
 
-The examples also share a single vocabulary, which you first encounter in [Basic Concepts](/zakladni-koncepty):
+The examples also share a single vocabulary, which you first encounter in [DDD Building Blocks](/zakladni-koncepty):
 
 - Aggregates extend an `AggregateRoot` base class with `record()` and `releaseEvents()` methods.
-- Domain Events are named in the past tense without an `Event` suffix: `OrderPlaced`, not `OrderPlacedEvent`.
-- Value Objects expose `public readonly` properties, read as `$email->value`.
+- Domain events are named in the past tense without an `Event` suffix: `OrderPlaced`, not `OrderPlacedEvent`.
+- Value objects expose `public readonly` properties, read as `$email->value`.
 - Identifiers are created with `symfony/uid` and `Uuid::v7()`.
-- Aggregates reference one another by ID only. A whole instance of one Aggregate is never passed into a method of another.
+- Aggregates reference one another by ID only. A whole instance of one aggregate is never passed into a method of another.
 - Command-bus commands are named with a verb phrase and no suffix (`PlaceOrder`, `RegisterUser`); their handlers carry the `Handler` suffix (`PlaceOrderHandler`).
-- Money and other shared Value Objects live in `App\SharedKernel\Domain`, as does `AggregateRoot`.
+- Money and other shared value objects live in `App\SharedKernel\Domain`, as does `AggregateRoot`.
 
-The running example is an order. It is created via `Order::place()`, accepts line items through the `addItem()` method, and holds amounts in a `Money` Value Object. The trio of `Order`, `Money`, and `Email` returns chapter after chapter, so you do not have to learn a new domain for every pattern.
+The running example is an order. It is created via `Order::place()`, accepts line items through the `addItem()` method, and holds amounts in a `Money` value object. The trio of `Order`, `Money`, and `Email` returns chapter after chapter, so you do not have to learn a new domain for every pattern.
 
 Every PHP block in the book passes a `php -l` check in CI. The examples are therefore syntactically valid, but they remain illustrations of a pattern. Before you deploy them, they need to be adapted to your own domain.
 
@@ -232,7 +230,7 @@ The text cites books and reference articles right where they are used (for examp
 
 ## P.05 What's next {#co-dal}
 
-If this is your first visit, open the chapter [What is Domain-Driven Design](/co-je-ddd). By the end of it, you should know whether to continue. For the opposite conclusion, the chapter [When not to use DDD](/kdy-nepouzivat-ddd) offers a decision framework.
+If this is your first visit, open the chapter [What Is Domain-Driven Design](/co-je-ddd). By the end of it, you should know whether to continue. For the opposite conclusion, the chapter [When Not to Use DDD](/kdy-nepouzivat-ddd) offers a decision framework.
 
 If you already know DDD and are looking for a specific topic, go through the [Cheat Sheet](/cheat-sheet), a one-page overview of the patterns with links to the relevant chapters. For definitions of terms, see the [Glossary](/glosar).
 

@@ -1,7 +1,7 @@
 # UI strings of the English edition. Keys mirror messages.cs.yaml.
 site:
     name: 'DDD Architecture in Symfony 8'
-    description: 'An in-depth guide to Domain-Driven Design in Symfony 8: bounded contexts, aggregates, CQRS, Event Sourcing and a full case study in PHP 8.4.'
+    description: 'An in-depth guide to Domain-Driven Design in Symfony 8: Bounded Contexts, aggregates, CQRS, Event Sourcing, and a full case study in PHP 8.4.'
     description_short: 'An in-depth guide to Domain-Driven Design in Symfony 8'
     keywords: 'Domain-Driven Design, DDD, Symfony, PHP, architecture, CQRS, Event Sourcing'
     brand_sub: 'Domain-Driven Design for experienced developers'
@@ -29,7 +29,7 @@ nav:
     lang_switch_label_home: 'Česká verze (home page)'
     home: 'Home'
 search:
-    placeholder: 'Search chapters, sections or terms…'
+    placeholder: 'Search chapters, sections, or terms…'
     results: 'Search results'
 footer:
     label: 'Site footer'
@@ -52,7 +52,7 @@ chapter:
     difficulty_1: 'introductory'
     difficulty_2: 'intermediate'
     difficulty_3: 'advanced'
-    difficulty_4: 'demanding'
+    difficulty_4: 'expert'
     published: 'Published'
     updated: 'Updated'
     published_updated: 'Published · Updated'
@@ -107,7 +107,7 @@ bookmap:
     synthesis: 'Synthesis'
     synthesis_tag: 'Examples and a case study'
     reference: 'REFERENCE'
-    reference_t: 'Glossary, cheat sheet, resources and AI – for whenever you need them'
+    reference_t: 'Glossary, cheat sheet, resources, and AI – for whenever you need them'
 error:
     eyebrow: 'Error'
     back_home: 'Back to the home page'
@@ -120,7 +120,7 @@ error:
     e403_page: 'Access denied'
     e403_meta: 'Access to this page is not allowed.'
     e403_title: 'You cannot view this page'
-    e403_desc: 'You do not have permission to view this page. If you think that is a mistake, contact the site administrator.'
+    e403_desc: 'You do not have permission to view this page. If you think this is a mistake, contact the site administrator.'
     e404_page: 'Page not found'
     e404_meta: 'Page not found. Go back to the home page or pick a chapter from one of the sections.'
     e404_title: 'This page is not here'

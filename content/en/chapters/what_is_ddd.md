@@ -26,7 +26,7 @@ Three years into production, the domain looks different. There are twelve order 
 
 The team now has five people, the code has 80,000 lines, and adding a new payment method (Bitcoin via BitPay) takes three weeks. The BitPay integration itself is not hard; it is done in a day. The three weeks go to the fact that every change in `OrderService` breaks something else. Add a Bitcoin branch to `processPayment`, and the refund logic in `cancelOrder` breaks. Fix the refund, and reporting in `MonthlyRevenueService` breaks. After three weeks of debugging and regression testing, BitPay is in production, but the backlog now holds two months of technical debt.
 
-A senior developer noticed that the code reflects something other than what the product manager describes. The PM talks about a “binding order once the customer clicks Pay” and a “reservation that lapses after 24 hours.” The code has `Order::status = 'awaiting_payment'`, and the TTL check hides in a weekly cron job nobody looks at. When a tester reports a bug in the reservation logic, a developer has to piece the behavior together from four places: `OrderService::checkExpiration`, `WeeklyCleanupCommand`, `OrderEventSubscriber`, and `OrderRepository::findExpiredAwaitingPayment`. None of those places speaks the PM's language.
+A senior developer noticed that the code reflects something other than what the product manager describes. The PM talks about a “binding order once the customer clicks Pay” and a “reservation that expires after 24 hours.” The code has `Order::status = 'awaiting_payment'`, and the TTL check hides in a weekly cron job nobody looks at. When a tester reports a bug in the reservation logic, a developer has to piece the behavior together from four places: `OrderService::checkExpiration`, `WeeklyCleanupCommand`, `OrderEventSubscriber`, and `OrderRepository::findExpiredAwaitingPayment`. None of those places speaks the PM's language.
 
 A new hire needs two months before sending a first meaningful PR, even though Symfony takes them a week to pick up. What slows them down are the domain rules: they live in the heads of two seniors, and the code holds only their consequences. A junior asks, “Why don't we count shipping in a refund, but we do in a dispute?” The answer is, “Because the accountant wanted it that way once.” None of it is documented.
 
@@ -61,7 +61,7 @@ The book uses the terms from these three points in Evans's original sense. A **d
 
 The link between language and boundary is the first thing to drop out of the definition. Martin Fowler puts it from the other side: once the language changes, you need a different model [[3]](https://martinfowler.com/bliki/BoundedContext.html). An attempt at one company-wide vocabulary for every department therefore ends either with compromise names nobody actually uses or with a frozen glossary. The [subsection on Bounded Context](#bounded-context) shows what this conflict looks like in practice.
 
-## 01.02 History and Evolution of DDD {#history}
+## 01.02 History and evolution of DDD {#history}
 
 The main milestones in the evolution of DDD [[4]](https://dddcommunity.org/):
 
@@ -74,7 +74,7 @@ The main milestones in the evolution of DDD [[4]](https://dddcommunity.org/):
 - **After 2015** – The microservices wave turns Bounded Context into the most frequently cited guide for drawing service boundaries [[7]](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/). In 2019, however, Evans himself called the equation “microservice = Bounded Context” a simplification and distinguished several different situations [[8]](https://www.infoq.com/news/2019/06/bounded-context-eric-evans).
 - **2021** – Vlad Khononov publishes *Learning Domain-Driven Design*, subtitled *Aligning Software Architecture and Business Strategy*. The center of gravity shifts from code to business strategy.
 
-## 01.03 Ubiquitous Language in Practice {#ubiquitous-language-v-praxi}
+## 01.03 Ubiquitous Language in practice {#ubiquitous-language-v-praxi}
 
 Ubiquitous Language does not come from writing a document. It comes from conversation: at a planning meeting, during Event Storming, in a discussion over a bug where the domain expert corrects a developer, “That's not a cancellation, the reservation expired” [[9]](https://martinfowler.com/bliki/UbiquitousLanguage.html). The document is only a record of that conversation. A team that starts with the document ends up with a vocabulary nobody speaks.
 
@@ -84,9 +84,9 @@ The most practical form of that record is a Markdown glossary in the repository 
 
 ### The experts' language in conversation, English in code {#cestina-v-kodu}
 
-Teams whose domain experts do not work in English face a question Evans did not address. The experts speak their own language, while identifiers in code are conventionally English. This book comes from a Czech setting, so its examples use Czech, but the same holds for any language. A reasonable default: **the experts' language in conversation and in the glossary, English in code identifiers**. The glossary then doubles as a translation table. Every domain term has a binding English equivalent, and the team decides the translation, not an individual developer at the keyboard. Without such a table, a single concept such as a lapsing reservation ends up with three translations, in classes named `expire`, `lapse`, and `timeout`.
+Teams whose domain experts do not work in English face a question Evans did not address. The experts speak their own language, while identifiers in code are conventionally English. This book comes from a Czech setting, so its examples use Czech, but the same holds for any language. A reasonable default: **the experts' language in conversation and in the glossary, English in code identifiers**. The glossary then doubles as a translation table. Every domain term has a binding English equivalent, and the team decides the translation, not an individual developer at the keyboard. Without such a table, a single concept such as reservation expiry ends up with three translations, in classes named `expire`, `lapse`, and `timeout`.
 
-A term in the experts' language belongs directly in an identifier when the domain is purely local and English has no established term for it. Czech DPH is not the same thing as VAT in another jurisdiction. The Czech *datová schránka*, a government-run electronic mailbox for official correspondence, has no English equivalent at all, and translating it as `DataBox` obscures the meaning more than it clarifies. A class named `DatovaSchranka` or `DphSazba` is more precise in such code than an invented anglicism. The team sets the boundary in the glossary: terms marked as untranslatable keep their original names.
+A term in the experts' language belongs directly in an identifier when the domain is purely local and English has no established term for it. Czech DPH is not the same thing as VAT in another jurisdiction. The Czech *datová schránka*, a government-run electronic mailbox for official correspondence, has no English equivalent at all, and translating it as `DataBox` obscures the meaning more than it clarifies. A class named `DatovaSchranka` or `DphSazba` is more precise in such code than a made-up English name. The team sets the boundary in the glossary: terms marked as untranslatable keep their original names.
 
 The logic is the same as with translation between contexts: inside a boundary one vocabulary applies, and translation happens only at the boundary. The glossary translates between conversation and code; [Published Language](/context-mapping#published-language) does the same between two Bounded Contexts.
 
@@ -94,7 +94,7 @@ The logic is the same as with translation between contexts: inside a boundary on
 
 Language erodes quietly. Three signals give it away before any production incident does:
 
-- The PM talks about a “reservation that lapses after 24 hours,” and the code has `Order::status = 'awaiting_payment'` plus a cron job. Same concept, two vocabularies: exactly the situation from the opening of this chapter.
+- The PM talks about a “reservation that expires after 24 hours,” and the code has `Order::status = 'awaiting_payment'` plus a cron job. Same concept, two vocabularies: exactly the situation from the opening of this chapter.
 - People translate in meetings. Once a developer silently converts the expert's sentence (“what she means is our `PendingOrder`”), the model and the domain have already drifted apart.
 - A new colleague asks what a glossary term means and hears, “We don't use that anymore.” A dead glossary is worse than none, because it documents a language that does not exist.
 
@@ -105,14 +105,14 @@ The answer to erosion is always the same: bring the code back in line with the e
 :::code{language="markdown" filename="docs/domain/glossary.md"}
 # Glossary – Ordering context
 
-| Domain term | Code identifier | Meaning | Notes |
+| Domain term (Czech) | Code identifier | Meaning | Notes |
 |---|---|---|---|
-| order | `Order` | The customer's commitment after clicking “Pay.” | |
-| reservation | `Reservation` | Goods held before payment; lapses after 24 h. | Not an order! |
-| reservation expiry | `Reservation::expire()` | Automatic release of the hold after the TTL. | Not a “cancellation.” |
-| cancellation | `Order::cancel()` | Active cancellation by the customer or an operator. | |
-| dispute | `Dispute` | A contested payment handled with the payment gateway. | Different process from a warranty claim. |
-| DPH (Czech VAT) | `Dph`, `DphSazba` | Czech tax rate, including the reverse charge. | Keep the Czech name; do not rename to VAT. |
+| objednávka (order) | `Order` | The customer's commitment after clicking “Pay.” | |
+| rezervace (reservation) | `Reservation` | Goods held before payment; expires after 24 h. | Not an order! |
+| propadnutí rezervace (reservation expiry) | `Reservation::expire()` | Automatic release of the hold after the TTL. | Not a cancellation (“storno”). |
+| storno (cancellation) | `Order::cancel()` | Active cancellation by the customer or an operator. | |
+| spor (dispute) | `Dispute` | A contested payment handled with the payment gateway. | Different process from a warranty claim (“reklamace”). |
+| DPH (Czech VAT) | `Dph`, `DphSazba` | Czech tax rate, including the reverse charge. | Untranslatable: keep the Czech name, do not rename to VAT. |
 
 Changes: every term change = a PR linking to the commit
 that renames the corresponding classes. Reviewer: domain expert.
@@ -120,7 +120,7 @@ that renames the corresponding classes. Reviewer: domain expert.
 
 The glossary does not aim to be complete. It captures the terms that are easy to confuse: pairs like reservation/order or cancellation/expiry, where a wrong translation means wrong system behavior.
 
-## 01.04 Strategic Design {#strategic-design}
+## 01.04 Strategic design {#strategic-design}
 
 :::diagram{fig="01.4-A" title="Strategic vs. tactical design – two levels of decision-making in DDD" src="images/diagrams/1_layers/strategic_vs_tactical.svg"}
 :::
@@ -149,11 +149,11 @@ The boundary is not purely semantic, either. Evans prescribes it in three dimens
 
 A Bounded Context is also not the same thing as a subdomain. A subdomain is a part of the problem; a Bounded Context is a decision about the solution. In a newly designed system the two usually coincide, in a legacy one almost never. The difference is covered in the [chapter on subdomains](/subdomeny#subdomena-vs-bc-heading).
 
-An explicit boundary means explicit translation. When Ordering needs data from the Support context (or the other way around), communication goes through a defined interface and terms are translated at the boundary, for example through the Anti-Corruption Layer mentioned above. That translation is not extra overhead. It makes visible the work that would otherwise happen hidden, and with errors, inside a shared model.
+An explicit boundary means explicit translation. When Ordering needs data from the Support context (or the other way around), communication goes through a defined interface and terms are translated at the boundary, for example through the Anti-Corruption Layer mentioned above. That translation is not extra overhead. It exposes work that would otherwise happen implicitly, and with errors, inside a shared model.
 
 A Bounded Context is therefore also a language boundary. In the Ordering context, “reservation” can mean holding goods; in the Logistics context, a delivery time window. Both meanings are correct, each in its own context. Implementing Bounded Contexts is covered in the [chapter on basic concepts](/zakladni-koncepty#bounded-contexts), and the relationships between contexts in the [chapter on Context Mapping](/context-mapping).
 
-## 01.05 Tactical Design {#tactical-design}
+## 01.05 Tactical design {#tactical-design}
 
 Tactical design deals with implementing the domain model inside a single Bounded Context. There are seven building blocks, and this chapter only names them. Definitions, code, and edge cases belong to the [chapter on basic concepts](/zakladni-koncepty).
 
@@ -174,7 +174,7 @@ An order in an online store is an aggregate: `Order` is the root, the `OrderItem
 :::diagram{fig="01.5-A" title="Building blocks of tactical design and the relationships between them" src="images/diagrams/2_basic_concepts/diagram.svg"}
 :::
 
-## 01.06 Implementing DDD in Practice {#implementation}
+## 01.06 Implementing DDD in practice {#implementation}
 
 Introducing DDD typically takes eight steps. The first four belong to strategic design (contexts, language); the rest cover tactical design, implementation, and iterating on the model.
 
@@ -182,7 +182,7 @@ Introducing DDD typically takes eight steps. The first four belong to strategic 
 2. **Ubiquitous Language** – A shared vocabulary for developers and domain experts, written down and kept up to date. The same terms in code, documentation, and the PM's emails.
 3. **Identifying Bounded Contexts** – The domain is split into smaller contexts with explicit boundaries. Each context has its own model.
 4. **Context Map** – Every relationship between contexts (Customer/Supplier, Conformist, Anti-Corruption Layer) is described and has a responsible team.
-5. **Domain model** – Entities, Value Objects, aggregates, domain services, and events are built separately in each context.
+5. **Domain model** – Entities, value objects, aggregates, domain services, and events are built separately in each context.
 6. **Implementation** – A layered or hexagonal architecture separates the domain model from the infrastructure layer.
 7. **Testing** – Unit tests cover the domain model; integration tests cover the connection to the database and other infrastructure.
 8. **Iteration** – The model keeps changing as understanding of the domain grows. DDD is not a one-time investment.
@@ -193,7 +193,7 @@ The ddd-crew group maintains a similar process. Its DDD Starter Modelling Proces
 
 The first benefit of well-applied DDD shows up in communication. Ubiquitous Language reduces misunderstandings between developers and domain experts, because everyone uses the same terms in code and in conversation. Resilience to change follows from this: a domain-oriented model is more stable than one shaped by the database schema, and changes in business requirements map onto it more naturally.
 
-Bounded Contexts then let you develop parts of the system independently and, when needed, deploy and scale them separately as well ([DDD and Microservices](/ddd-a-microservices)). Domain objects without infrastructure dependencies are tested in isolation, without mocking ([chapter on testing](/testovani-ddd)). An explicit model also carries the rules directly in the code, so documentation does not go stale apart from the implementation. Technical debt does not disappear; it only gets harder to hide. And because DDD separates the Core Domain from supporting domains, it becomes clear where modeling effort is worth investing and where it is not.
+Bounded Contexts then let you develop parts of the system independently and, when needed, deploy and scale them separately as well ([DDD and Microservices](/ddd-a-microservices)). Domain objects without infrastructure dependencies are tested in isolation, without mocking ([chapter on testing](/testovani-ddd)). An explicit model also carries the rules directly in the code, so documentation cannot drift away from the implementation. Technical debt does not disappear; it only gets harder to hide. And because DDD separates the Core Domain from supporting domains, it becomes clear where modeling effort is worth investing and where it is not.
 
 :::callout{type="pattern"}
 ### A concrete benefit: adding a new payment method {#priklad-platba-heading}
@@ -215,9 +215,9 @@ With an explicit `Payment` aggregate, adding a new method means:
 The difference is not in the hours worked but in how far the change reaches. In the first case, into the order, refund, and reporting rules; in the second, into an adapter and a registry. Aggregate boundaries keep refactoring within a confined space, and the domain rules stay in one place instead of being smeared across service classes.
 :::
 
-Practical examples of Ubiquitous Language and other concepts are in the chapter [Basic Concepts of DDD](/zakladni-koncepty).
+Practical examples of Ubiquitous Language and other concepts are in the chapter [DDD Building Blocks](/zakladni-koncepty).
 
-## 01.08 Challenges and Limitations of DDD {#challenges}
+## 01.08 Challenges and limitations of DDD {#challenges}
 
 A decision to adopt DDD has to account for real costs:
 
@@ -244,12 +244,12 @@ This scenario combines typical traits of projects that adopted DDD without a dom
 
 After six months, the team has 40 aggregates, 80 domain events, and 200 commands. The code looks like it came from a textbook. The actual warehouse rules, though, never made it into the model: when goods may be reserved in two locations at once, how transfers between warehouses are decided, how a reservation relates to the physical dispatch. The team models its own idea of the domain; the reality of the warehouse stays outside the model.
 
-Two months into production, the head of logistics discovers that the system allows double reservations and that they cause frequent complaints. He demands an immediate fix. Refactoring 40 aggregates and 80 events takes four months. After a year of development and operation, the project covers 30% of the functionality the original CRUD application handled.
+Two months into production, the head of logistics discovers that the system allows double reservations and that they cause frequent complaints, and demands an immediate fix. Refactoring 40 aggregates and 80 events takes four months. After a year of development and operation, the project covers 30% of the functionality the original CRUD application handled.
 
-The lesson: **DDD does not work without a domain expert on the team.** Nobody can model rules the domain expert never shared. No senior developer can work out how a warehouse really operates from a business analyst's wireframes alone. If you have no access to an expert, the chapter [When Not to Use DDD](/kdy-nepouzivat-ddd) recommends starting with a simpler architecture and postponing the investment in domain modeling.
+The lesson: **DDD does not work without a domain expert on the team.** Rules that nobody on the team knows cannot be modeled. No senior developer can work out how a warehouse really operates from a business analyst's wireframes alone. If you have no access to an expert, the chapter [When Not to Use DDD](/kdy-nepouzivat-ddd) recommends starting with a simpler architecture and postponing the investment in domain modeling.
 :::
 
-## 01.09 DDD vs. Other Approaches {#ddd-vs-other}
+## 01.09 DDD vs. other approaches {#ddd-vs-other}
 
 DDD is most often compared with four approaches. Transaction Script and CRUD are alternatives for simpler domains. Hexagonal architecture and microservices address a different layer of the problem and are combined with DDD:
 
@@ -281,16 +281,16 @@ DDD proves its worth in applications with a rich domain, where precise modeling 
 
 :::faq{}
 - question: What is Domain-Driven Design?
-  answer: 'Domain-Driven Design (DDD) is an approach to software development that puts domain modeling at the center of the entire design. Eric Evans described it systematically in his 2003 book. The goal is for software to reflect as closely as possible how domain experts think about their field, and for that alignment to hold as the application grows. Details are in the <a href="#definition">section Defining DDD</a>.'
+  answer: 'Domain-Driven Design (DDD) is an approach to software development that puts domain modeling at the center of the entire design. Eric Evans described it systematically in his 2003 book. The goal is for software to reflect as closely as possible how domain experts think about their field, and for that alignment to hold as the application grows. Details are in the <a href="#definition">Defining DDD section</a>.'
 - question: What is Ubiquitous Language in DDD?
-  answer: 'Ubiquitous Language is a shared vocabulary that developers and domain experts use when designing, discussing, and implementing a system. It always applies within a single Bounded Context, not across the whole company. The boundary is part of the definition Evans gives. The same terms appear in domain documentation, in conversations about the model, and directly in code, so the code does not model something other than what the domain needs. More in the <a href="#ubiquitous-language-v-praxi">section Ubiquitous Language in Practice</a>.'
+  answer: 'Ubiquitous Language is a shared vocabulary that developers and domain experts use when designing, discussing, and implementing a system. It always applies within a single Bounded Context, not across the whole company. The boundary is part of the definition Evans gives. The same terms appear in domain documentation, in conversations about the model, and directly in code, so the code does not model something other than what the domain needs. More in the <a href="#ubiquitous-language-v-praxi">Ubiquitous Language in practice section</a>.'
 - question: What is a Bounded Context and what is it for?
   answer: 'A Bounded Context is an explicitly defined boundary within which one consistent domain model and one Ubiquitous Language apply. Outside that boundary, the same terms can mean something else. For example, “Customer” in billing and “Customer” in support are different models with different attributes. Bounded Contexts help split a complex domain into smaller, manageable parts. They are a natural candidate for a microservice boundary, but that does not hold automatically: one Bounded Context can be deployed as several services or as a module in a monolith. See the <a href="#bounded-context">subsection on Bounded Context</a>.'
 - question: When does DDD not pay off?
   answer: 'In short: DDD does not deliver commensurate value on projects with trivial domain logic, in teams without access to domain experts, or when the product has a short horizon. A detailed analysis of the conditions, warning signs, and alternatives is in the separate chapter <a href="/kdy-nepouzivat-ddd">When Not to Use DDD</a>.'
 :::
 
-## 01.11 Further Reading {#further-reading}
+## 01.11 Further reading {#further-reading}
 
 Main sources:
 
@@ -302,11 +302,11 @@ Main sources:
 - [DDD Community](https://dddcommunity.org/)
 - [DDD Starter Modelling Process – ddd-crew](https://github.com/ddd-crew/ddd-starter-modelling-process) – a maintained eight-step process for introducing DDD, CC BY-SA
 
-## 01.12 How to Read This Book {#jak-cist}
+## 01.12 How to read this book {#jak-cist}
 
 This chapter is the first of 24. Each one builds on the ones before it, yet few readers need to go from the first to the last. Most arrive with a specific pain point, and the book is designed for selective reading as well.
 
-For detailed reading paths by role (junior/mid Symfony developer, senior PHP developer, architect, tech lead, developer migrating from CRUD), see the [Preface, section “How to Read This Book”](/predmluva#jak-cist). A brief overview of the book's parts:
+For detailed reading paths by role (junior/mid Symfony developer, senior PHP developer, architect, tech lead, developer migrating from CRUD), see the [Preface, section “How to read this book”](/predmluva#jak-cist). A brief overview of the book's parts:
 
 - **Strategic design** (ch. 2–5) answers the question of *where* to apply DDD. Subdomains, Bounded Contexts, [Event Storming](/event-storming), Team Topologies. Readers who leave this chapter feeling that DDD is not for their project will find the reasons in chapters 2–5. Those who leave with the opposite feeling will find the tools to get started there.
 - **Tactical design** (ch. 6–8) covers the concrete building blocks: entities, value objects, aggregates, and [supporting patterns](/mene-zname-vzory). Its focal point is [aggregate design](/navrh-agregatu), the hardest decision in tactical DDD.

@@ -60,7 +60,53 @@ Hlas je stejný jako v češtině: zkušený praktik, přímý, věcný, bez pro
 - Odborné termíny DDD v originální podobě: Bounded Context, Ubiquitous Language,
   Aggregate, Value Object, Domain Event, Context Map, Anti-Corruption Layer.
   Velká písmena drží stejně jako česká verze.
-- Žádné „translated from Czech“ ani poznámky překladatele.
+- Žádné „translated from Czech“ ani poznámky překladatele. Text nezmiňuje český
+  originál ani to, že jde o překlad. Výjimkou jsou dohodnuté věty v předmluvě
+  (české popisky diagramů, značka „CZ“ u odkazů).
+- Oxford comma všude, i ve výčtech v nadpisech a popisech.
+
+### Velká písmena a nadpisy
+
+- Nadpisy sekcí (`##`, `###`) se píšou ve stylu sentence case: „How to read this book“,
+  „History and evolution of DDD“. Title case mají jen názvy kapitol (katalog,
+  `title` ve frontmatteru).
+- Strategické pojmy s velkými písmeny: Bounded Context, Ubiquitous Language,
+  Context Map(ping), Anti-Corruption Layer, Shared Kernel, Open Host Service,
+  Published Language, Core/Supporting/Generic Subdomain, Core Domain. Velkými
+  písmeny se píšou i názvy vzorů: CQRS, Event Sourcing, Outbox Pattern, Strangler
+  Fig Pattern, Specification, Domain Service (jako název vzoru).
+- Taktické stavební bloky v běžném textu malými písmeny: entity, value object,
+  aggregate, repository, domain service, domain event. Velká písmena jen tam, kde
+  je česká verze píše anglicky s velkými písmeny (výčty pojmů, historické pasáže).
+  Identifikátory v kódu beze změny.
+
+### Konzistence terminologie
+
+- Jeden český pojem = jeden anglický výraz v celé kapitole i napříč kapitolami.
+  To platí hlavně u doménových příkladů, o kterých kniha sama tvrdí, že mají mít
+  jediný překlad. Ustálené dvojice:
+
+  | česky | anglicky |
+  |---|---|
+  | propadnutí rezervace, rezervace propadne | reservation expiry, the reservation expires (`Reservation::expire()`) |
+  | storno | cancellation (`Order::cancel()`) |
+  | reklamace | warranty claim |
+  | spor (platební) | dispute |
+  | doménový expert | domain expert |
+  | ohraničený kontext | Bounded Context |
+  | Ilustrativní scénář | Illustrative scenario |
+
+  Nový ustálený pojem doplnit do této tabulky.
+- Ukázky, které záměrně pracují s češtinou (glosář jako překladová tabulka,
+  `DatovaSchranka`, `DphSazba`), si češtinu nechávají. Český termín zůstane
+  a anglický se připíše do závorky. Nepřepisují se na angličtinu, jinak ukázka
+  ztratí smysl.
+- Text odkazu na jinou kapitolu = přesně její anglický název z `Chapters::EN`
+  v `src/Catalog/Chapters.php` („[When Not to Use DDD](/kdy-nepouzivat-ddd)“).
+  Volně formulované odkazy („the chapter on testing“) jsou v pořádku, ale ty, které
+  vypadají jako název, musí s katalogem souhlasit. Na nadpis sekce se odkazuje
+  jeho přesným zněním.
+- Odkaz na sekci ve FAQ: „…in the <a>Defining DDD section</a>“, ne „in the section X“.
 
 ## Slugy anglických stránek
 
