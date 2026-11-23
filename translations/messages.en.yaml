@@ -4,7 +4,7 @@ site:
     description: 'An in-depth guide to Domain-Driven Design in Symfony 8: Bounded Contexts, aggregates, CQRS, Event Sourcing, and a full case study in PHP 8.4.'
     description_short: 'An in-depth guide to Domain-Driven Design in Symfony 8'
     keywords: 'Domain-Driven Design, DDD, Symfony, PHP, architecture, CQRS, Event Sourcing'
-    brand_sub: 'Domain-Driven Design for experienced developers'
+    brand_sub: 'Advanced Domain-Driven Design'
 nav:
     skip: 'Skip to content'
     main: 'Main navigation'
@@ -56,7 +56,7 @@ chapter:
     published: 'Published'
     updated: 'Updated'
     published_updated: 'Published · Updated'
-    date_format: 'F j, Y'
+    date_format: 'M j, Y'
     toc: 'In this chapter'
     nav_label: 'Chapter navigation'
     prev: '← Previous'
