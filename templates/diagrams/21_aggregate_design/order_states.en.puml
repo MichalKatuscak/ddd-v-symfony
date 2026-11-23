@@ -1,0 +1,46 @@
+@startuml order_states-en
+!include ../theme.iuml
+
+title Order aggregate lifecycle – state transitions
+
+[*] --> Draft : place(id, customerId)
+Draft --> Confirmed : confirm()
+Confirmed --> Paid : markPaid()
+Paid --> Shipped : ship(shipmentId)
+Shipped --> Delivered : parcel delivered
+
+Draft --> Cancelled : cancel(reason, when)
+Confirmed --> Cancelled : cancel(reason, when)
+Paid --> Cancelled : cancel(reason, when)
+
+Delivered --> [*]
+Cancelled --> [*]
+
+note right of Draft
+  Cart in progress:
+  addItem() only in Draft.
+  placeWithFirstItem()
+  goes straight to Confirmed.
+end note
+
+note right of Confirmed
+  Invariant: at least
+  one item
+  (else EmptyOrderException).
+end note
+
+note right of Paid
+  markPaid() and ship()
+  are idempotent:
+  redelivering the
+  command changes nothing.
+end note
+
+note bottom of Cancelled
+  Cancellation from Draft, Confirmed, Paid.
+  After Shipped and Delivered, the edge
+  is missing: saga compensation takes over.
+  A running saga blocks cancellation.
+end note
+
+@enduml

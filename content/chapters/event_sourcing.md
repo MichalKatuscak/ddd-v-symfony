@@ -7,7 +7,7 @@ meta_description: "Event Sourcing v DDD a Symfony 8: Event Store, projekce, snap
 meta_keywords: "Event Sourcing, DDD, Domain-Driven Design, Symfony, Event Store, Aggregate, Projection, Outbox pattern, Snapshot, CQRS, doménové události, PHP, immutabilita, event stream, Symfony Messenger, idempotence, eventual consistency, upcasting, event versioning, projection rebuild, dual-write problem"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Event Sourcing
 schema_type: TechArticle
 schema_headline: "Event Sourcing v DDD a Symfony"
@@ -60,7 +60,7 @@ nepřepisuje ani nemaže.
 :::
 
 :::callout{type="note"}
-### Pojmy Event Sourcingu: {#es-pojmy-heading}
+### Pojmy Event Sourcingu {#es-pojmy-heading}
 
 - **Event (Událost)** – Neměnný záznam o tom, co se v doméně přihodilo, vyjádřený v minulém čase (např. `OrderPlaced`, `PaymentSucceeded`). Obsahuje všechna data potřebná k rekonstrukci změny stavu.
 - **Event Store** – Specializované append-only úložiště pro události. Události se do něj pouze přidávají. Každá událost patří do event streamu konkrétního agregátu.
@@ -89,7 +89,7 @@ uživatele se jménem Greg“ nad event streamem nesestavíte, jak upozorňuje u
 postavíte tak jako tak – a tím se dostáváte ke CQRS oklikou.
 
 :::callout{type="note"}
-### Datový tok v architektuře ES + CQRS: {#es-cqrs-tok-heading}
+### Datový tok v architektuře ES + CQRS {#es-cqrs-tok-heading}
 
 1. Uživatel odešle **Command** (např. `PlaceOrder`).
 2. Command Handler načte agregát přehráním jeho event streamu z Event Store.
@@ -141,8 +141,8 @@ Event Sourcing CRUD nenahrazuje. Cenu zaplatíte na všech úrovních:
 projektorů). Výkonnostní dopady rozebírá kapitola
 [Read modely, projekce a výkon](/vykonnostni-aspekty).
 
-Event Sourcing se nenasazuje paušálně na celou aplikaci, ale **selektivně na bounded
-contexts**, kde se investice vrátí – typicky na Core Domain s komplexní doménovou logikou. Ostatní kontexty mohou nadále používat klasickou CRUD persistenci.
+Event Sourcing se nenasazuje paušálně na celou aplikaci, ale **selektivně na Bounded
+Contexts**, kde se investice vrátí – typicky na Core Domain s komplexní doménovou logikou. Ostatní kontexty mohou nadále používat klasickou CRUD persistenci.
 Časté chyby při zavádění ES shrnuje kapitola [Anti-vzory a typické chyby](/anti-vzory).
 :::
 
@@ -387,6 +387,8 @@ by šlo o chybu.
 Event Store je append-only, a proto do event payloadu nepatří citlivé údaje (hesla, tokeny,
 rodná čísla) v otevřené podobě. Jak právo na výmaz řeší referenční přístup a crypto-shredding,
 rozebírá sekce [GDPR a immutable Event Store](#gdpr-event-store-heading).
+Ukázka `UserRegistered` výše nese e-mail a jméno přímo jen pro jednoduchost. V produkci
+by podle zmíněné sekce událost nesla jen identifikátor subjektu.
 :::
 
 Pro `eventType()` se osvědčil formát `<bounded_context>.<podstatné_jméno>_<sloveso_v_minulém_čase>`,
@@ -434,8 +436,8 @@ CREATE TABLE event_store (
     id            BIGINT UNSIGNED  NOT NULL AUTO_INCREMENT,
     event_id      CHAR(36)         NOT NULL COMMENT 'UUID v7 události - globálně unikátní',
     aggregate_id  CHAR(36)         NOT NULL COMMENT 'UUID agregátu (vlastníka streamu)',
-    aggregate_type VARCHAR(255)    NOT NULL COMMENT 'FQCN nebo slug agregátu, napr. ordering.order',
-    event_type    VARCHAR(255)     NOT NULL COMMENT 'Typ události, napr. ordering.order_placed',
+    aggregate_type VARCHAR(255)    NOT NULL COMMENT 'FQCN nebo slug agregátu, např. ordering.order',
+    event_type    VARCHAR(255)     NOT NULL COMMENT 'Typ události, např. ordering.order_placed',
     payload       JSON             NOT NULL COMMENT 'Serializovaná data události',
     -- DEFAULT jako výraz v závorkách vyžaduje MySQL 8.0.13+.
     -- MariaDB mapuje JSON na LONGTEXT s kontrolou JSON_VALID; default zvládá od 10.2.
@@ -528,7 +530,7 @@ interface EventStore
 Rozhraní pracuje se dvěma pomocnými typy. `EventEnvelope`
 je řádek z Event Store převedený do objektu: nese payload jako pole, ne jako hotovou
 událost. Překlad na doménovou událost obstará `EventSerializer` až v okamžiku, kdy je
-potřeba – rebuild projekcí tak může obálky filtrovat, aniž by instancioval všechno.
+potřeba – kód, který pracuje jen s částí obálek, je tak může filtrovat, aniž by instancioval všechno.
 
 :::code{language="php" filename="src/Infrastructure/EventSourcing/EventEnvelope.php + EventSerializer.php + EventMetadataProvider.php + RequestEventMetadataProvider.php + ConcurrencyException.php"}
 <?php
@@ -557,7 +559,7 @@ final readonly class EventSerializer
 {
     /**
      * @param array<string, class-string<DomainEvent>> $typeMap Mapa eventType na třídu,
-     *        napr. 'ordering.order_placed' => OrderPlaced::class. Konfiguruje se
+     *        např. 'ordering.order_placed' => OrderPlaced::class. Konfiguruje se
      *        v services.yaml; bez ní by deserializace neměla co instanciovat.
      */
     public function __construct(
@@ -656,6 +658,9 @@ Mapa `typeMap` se musí zaregistrovat, jinak deserializace skončí na neznámé
 :::code{language="yaml" filename="config/services.yaml (výřez: mapa typů událostí)"}
 services:
     # Pole upcasterů autowiring nesestaví, musí se vyjmenovat.
+    # Upcaster předpokládá UserRegistered ve verzi 2 (firstName, lastName)
+    # ze sekce 13.11. S třídou ve verzi 1 výše by fromPayload() spadl
+    # na chybějícím fullName – registruje se až spolu s přechodem na v2.
     App\Infrastructure\EventSourcing\Versioning\UpcasterChain:
         arguments:
             $upcasters:
@@ -881,7 +886,7 @@ abstract class EventSourcedAggregate
 
     /**
      * Dynamické dispatchování na apply*() metody podle třídy události.
-     * Konvence: apply + ShortClassName, napr. applyOrderPlaced().
+     * Konvence: apply + ShortClassName, např. applyOrderPlaced().
      * apply*() metody v podtřídách MUSÍ být protected (ne private),
      * jinak je PHP nemůže volat z kontextu této nadtřídy.
      */
@@ -1460,7 +1465,8 @@ jediné číslo, které o zdraví read strany opravdu vypovídá; patří do mon
 
 Sekce [Praktické problémy projekcí](#prakticke-problemy-projekci) používá checkpoint
 tabulku k idempotenci, tedy k odpovědi na otázku „zpracoval jsem už tuto událost?“.
-Jde o odvozenou roli téhož záznamu. Primární je pozice. Stejný model pozice ve streamu
+Jde o odvozenou roli checkpointu. Primární je pozice. Tabulka v ukázce pozici nedrží,
+slouží jen k deduplikaci. Stejný model pozice ve streamu
 používají i ságy a Process Managery. Nad event streamem ale neudržují read model,
 nýbrž rozpracovaný proces (kapitola [Ságy a Process Managery](/sagy-a-process-managery)).
 
@@ -1756,7 +1762,7 @@ final class IdempotentOrderProjector
 :::code{language="sql" filename="migrations/snippet.sql"}
 CREATE TABLE projection_checkpoint (
     event_id        CHAR(36)     NOT NULL COMMENT 'UUID události - odkaz na event_store.event_id',
-    projection_name VARCHAR(100) NOT NULL COMMENT 'Název projekce, napr. order_summary',
+    projection_name VARCHAR(100) NOT NULL COMMENT 'Název projekce, např. order_summary',
     processed_at    DATETIME(6)  NOT NULL COMMENT 'Čas zpracování',
 
     PRIMARY KEY (event_id, projection_name)
@@ -2505,7 +2511,7 @@ upcasterů. Metoda `fromPayload()` aktuální třídy události pak dostane už 
 
 Pro tvar payloadu existují dva přístupy, které se v praxi míchají:
 
-- **Weak schema (slabé schéma)** – Payload je uložen jako volný JSON bez formální definice. Upcastery transformují data ad hoc. Výhodou je flexibilita a rychlost vývoje; nevýhodou je, že chyby v transformaci se projeví až za běhu a je obtížné ověřit konzistenci napříč verzemi.
+- **Weak schema (slabé schéma)** – Payload se na třídu události mapuje tolerantně: shodná pole se zkopírují, chybějící zůstanou nevyplněná (nebo dostanou výchozí hodnotu) a nadbytečná se ignorují. Přidání nebo odebrání nepovinného pole tak upcaster nepotřebuje. Výhodou je flexibilita a rychlost vývoje; nevýhodou je, že chyby v mapování se projeví až za běhu a je obtížné ověřit konzistenci napříč verzemi.
 - **Strong schema (silné schéma)** – Každá verze události má explicitně definované schéma (např. pomocí JSON Schema nebo PHP třídy s validací). Upcaster pak transformuje mezi dvěma dobře definovanými strukturami. Výhodou je vyšší bezpečnost a možnost automatického testování kompatibility; nevýhodou je vyšší režie při každé změně schématu.
 
 Pro většinu projektů se osvědčí **kombinace obou přístupů**. Silné schéma dostanou
@@ -2534,7 +2540,7 @@ Některé změny tuto vlastnost nemají:
   starého modelu, ale ten model byl chybný. Replay přes opravený kód
   vyhodí výjimky.
 
-Čtyři možné cesty, podle závažnosti:
+Čtyři možné cesty, od nejinvazivnější po nejmírnější (poslední se týká publikovaných událostí):
 
 :::callout{type="pattern"}
 ### Strategie 1: Copy-and-replace stream {#copy-replace-heading}
@@ -2559,9 +2565,9 @@ během přechodného období (aplikace zapisuje do obou streamů, dokud migrace 
 ### Strategie 2: Multi-version event store {#multi-version-heading}
 
 V Event Store fyzicky koexistují **obě verze** schémat. Repozitář při rekonstrukci agregátu
-rozhodne podle sloupce `schema_version`, který stream číst. Nově vzniklé agregáty
-zapisují v2. Stávající streamy zůstávají ve v1, dokud na agregátu neproběhne další
-doménová operace – teprve ta ho převede na nový tvar (lazy migration).
+rozhodne podle sloupce `schema_version`, jak kterou událost přečíst. Nově vzniklé agregáty
+zapisují v2. Stávající streamy si ponechají události ve v1; od další doménové operace
+na agregátu pokračuje stream v novém tvaru (lazy migration).
 
 Cena: doménový kód musí umět obsloužit obě verze (větvení v factory metodách).
 Hodí se, když breaking change zasahuje jen malou část streamů.
@@ -2646,7 +2652,7 @@ Standardní řešení: **storage tiering** podle stáří streamu.
 
 Implementace: každou noc se spustí job, který
 přesune `event_store` řádky starší než N dní do `event_store_archive` tabulky
-(nebo přímo do S3 jako Parquet). Repozitář při hydration **ve výchozím nastavení cold tier nečte**. Pokud agregát potřebuje plný replay, operátor jej explicitně obnoví
+(nebo přímo do S3 jako Parquet). Repozitář při hydration **ve výchozím nastavení cold tier nečte**. Pokud agregát potřebuje historii sahající do cold tieru, operátor jej explicitně obnoví
 ze snapshotu novějšího, než je hranice cold tieru. Pro audit dotazy funguje zvlášť query
 service, který umí číst ze všech tří vrstev.
 

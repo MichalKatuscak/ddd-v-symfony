@@ -1,0 +1,64 @@
+@startuml aggregate_boundary-en
+!include ../theme.iuml
+
+title Aggregate boundary: Order vs. Customer
+
+package "Aggregate: Order" as OrderAgg {
+  class "<<root>>\nOrder" as OrderRoot {
+    +OrderId id
+    +CustomerId customerId
+    +OrderStatus status
+    -int version
+    --
+    +{static} place(id, customerId)
+    +addItem(productId, quantity, unitPrice)
+    +confirm()
+    +markPaid()
+    +ship(shipmentId)
+    +cancel(reason, when)
+    +totalAmount(): Money
+  }
+
+  class "<<entity>>\nOrderItem" as OrderItem {
+    -?int id (DB key only)
+    +ProductId productId
+    +int quantity
+    +Money unitPrice
+    --
+    +subtotal(): Money
+  }
+
+  class "<<value object>>\nMoney" as Money {
+    +int amountInCents
+    +Currency currency
+  }
+
+  OrderRoot *-- OrderItem : contains 0..n\n(from Confirmed 1..n)
+  OrderItem *-- Money : has
+}
+
+package "Aggregate: Customer" as CustomerAgg {
+  class "<<root>>\nCustomer" as CustomerRoot {
+    +CustomerId id
+    +Email email
+  }
+}
+
+OrderRoot ..> CustomerRoot : reference only\nvia CustomerId\n(NOT an object reference)
+
+note right of OrderAgg
+  Transaction boundary =
+  aggregate boundary.
+  The handler saves only
+  this aggregate; flush()
+  does not enforce that.
+end note
+
+note bottom of CustomerAgg
+  A change in Customer
+  is a separate transaction
+  (eventual consistency
+  via a domain event).
+end note
+
+@enduml

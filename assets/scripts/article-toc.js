@@ -2,6 +2,7 @@
 // Article TOC — generuje seznam z <h2> v .art-body, scroll-spy aktivního.
 // Plní paralelně všechny [data-toc-list] (desktop sidebar + mobile <details>).
 // ──────────────────────────────────────────────────────────────────────────
+import { sectionCount } from './i18n.js';
 
 document.addEventListener('DOMContentLoaded', function () {
   const tocLists = Array.from(document.querySelectorAll('[data-toc-list]'));
@@ -73,8 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const countEls = document.querySelectorAll('[data-toc-count]');
   if (countEls.length > 0) {
     const n = itemsData.length;
-    const word = n === 1 ? 'sekce' : (n >= 2 && n <= 4 ? 'sekce' : 'sekcí');
-    countEls.forEach(function (el) { el.textContent = n + ' ' + word; });
+    countEls.forEach(function (el) { el.textContent = sectionCount(n); });
   }
 
   // Auto-close mobile <details> po kliknutí na položku

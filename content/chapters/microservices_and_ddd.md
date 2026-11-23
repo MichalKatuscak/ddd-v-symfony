@@ -7,7 +7,7 @@ meta_description: "Kdy Bounded Context = microservice a kdy stačí modular mono
 meta_keywords: "DDD, microservices, Bounded Context, modular monolith, distributed monolith, Symfony 8, Symfony Messenger, integration event, service boundary, Sam Newman, Chris Richardson, strangler fig, service mesh, saga"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: DDD a microservices
 schema_type: TechArticle
 schema_headline: "DDD a microservices – Bounded Context jako service boundary"
@@ -99,7 +99,7 @@ Pokud z předchozího seznamu zaškrtnete **čtyři a více** bodů, je kontext 
 Při **třech a méně** zůstaňte v [modulárním monolitu](#modular-monolith). Rozdělení by stálo víc, než ušetří.
 :::
 
-## 19.03 Kdy zvolit modular monolith {#modular-monolith}
+## 19.03 Kdy zvolit modulární monolit {#modular-monolith}
 
 Modulární monolit je jeden nasazovaný celek (jedna Symfony aplikace, jedna databáze, jeden proces), uvnitř něhož žije **více Bounded Contextů jako modulů** s vynucenými hranicemi. Zvenku vypadá jako klasický monolit, uvnitř drží disciplínu, kterou by jinak vynucovala hranice služby.
 
@@ -109,14 +109,14 @@ Konsensus to ale není. Fowler sám u *MonolithFirst* přiznává, že pro pevn�
 
 Spor rozhoduje jedna proměnná: zda se hranice uvnitř monolitu vynucují, nebo jen doporučují. Tilkovova námitka popisuje monolit bez kontroly hranic a tam platí do puntíku. S pravidly v CI, která zabrání jednomu kontextu sahat do vnitřností druhého, monolit rozdělitelnost neztrácí. Jak taková pravidla vypadají, ukazuje [sekce o phparkitectu](#phparkitect-heading).
 
-### Kdy zvolit modulární monolit {#kdy-modular-heading}
+### Indikátory pro modulární monolit {#kdy-modular-heading}
 
 Modulární monolit vychází lépe než microservices, když platí některý z těchto indikátorů:
 
 - **Malá organizace** – pod ~30 lidí na celém produktu. Stream-aligned týmů je málo na to, aby každá service měla svůj tým. Po rozdělení pak jeden tým spravuje pět services a polovinu týdne stráví přepínáním kontextu.
 - **Nestabilní hranice** – produkt je v rané fázi a Bounded Contexty ještě procházejí iteracemi. Refaktor hranice uvnitř monolitu je triviální (přesun souborů a tříd); refaktor přes síťovou hranici dvou services je migrace dat, koordinovaný release a Anti-Corruption Layer.
 - **Podobné potřeby škálování všech kontextů** – pokud catalog, ordering i shipping mají podobný objem a profil, není co odděleně škálovat. Horizontální škálování celého monolitu je operačně levnější než škálování čtyř services.
-- **Nemáte operační platformu pro N services** – žádný Kubernetes, žádný service mesh, žádné centralizované logging a tracing. Bez nich microservices technicky poběží, ale ladění incidentů bude pomalé a drahé. Více v [sekci o provozu](#ops).
+- **Nemáte operační platformu pro N services** – žádný Kubernetes, žádný service mesh, žádný centralizovaný logging ani tracing. Bez nich microservices technicky poběží, ale ladění incidentů bude pomalé a drahé. Více v [sekci o provozu](#ops).
 - **Nízká operační kapacita** – organizace neobsadí ani malý platformní tým pro CI/CD, observability, deploymenty a incident response. Pro zralou organizaci počítá kniha orientačně s ~15 % lidí v platformních týmech ([Conway's Law a Team Topologies](/team-topologies#scenare-summary-heading)). Newman opakovaně připomíná, že microservices přesouvají komplexitu do provozu. Bez lidí na provoz chrání modulární monolit produktivitu týmu.
 
 ### Modulární monolit v Symfony 8 {#modular-monolith-symfony-heading}
@@ -589,7 +589,7 @@ Nejznámější nástroj je Pact. Jeho podpora v PHP je slabší než v Javě ne
 :::callout{type="warn"}
 ### Operační pravidlo {#ops-pravidlo-heading}
 
-Pokud nemáte **všechno** z tohoto seznamu (orchestrátor, centralizované logging, distributed tracing, service discovery, CI/CD per service), je modulární monolit rozumnější volba. Bez observability jsou z microservices jen oddělené Symfony aplikace, které se nekoordinovaně volají.
+Pokud nemáte **všechno** z tohoto seznamu (orchestrátor, centralizovaný logging, distributed tracing, service discovery, CI/CD per service), je modulární monolit rozumnější volba. Bez observability jsou z microservices jen oddělené Symfony aplikace, které se nekoordinovaně volají.
 
 Přechod z modulárního monolitu na microservices je primárně **investice do operační platformy**, ne do architektonického refaktoru. Smysl má, až když tým má kapacitu platformu budovat, nebo rozpočet na managed služby (EKS / GKE / AWS Fargate / Datadog).
 :::
@@ -1041,11 +1041,11 @@ Postup pro Symfony tým, který má monolit bez vynucených hranic:
 
 **Cíl:** identifikovat Bounded Contexty a vynutit jejich hranice *uvnitř* jednoho deployu. Nemigruje se nikam – refaktoruje se struktura.
 
-- Provést [Event Storming](/event-storming) nebo Domain Storytelling s doménovými experty. Identifikovat BC.
-- Reorganizovat `src/` do `src/<BC>/` struktury. Každý BC má vlastní Domain / Application / Infrastructure.
-- Zavést phparkitect pravidla a v CI je vynucovat. Bez tohoto kroku jsou hranice fiktivní.
-- Cross-BC integraci převést na Domain Events + Symfony Messenger (sync transport zatím).
-- Identifikovat schema ownership, tedy která tabulka patří kterému BC. Tabulka, která patří dvěma BC, znamená buď Shared Kernel (vzácně), nebo špatně vedenou hranici.
+- Proveďte [Event Storming](/event-storming) nebo Domain Storytelling s doménovými experty. Identifikujte BC.
+- Reorganizujte `src/` do `src/<BC>/` struktury. Každý BC má vlastní Domain / Application / Infrastructure.
+- Zaveďte phparkitect pravidla a v CI je vynucujte. Bez tohoto kroku jsou hranice fiktivní.
+- Cross-BC integraci převeďte na Domain Events + Symfony Messenger (sync transport zatím).
+- Určete schema ownership, tedy která tabulka patří kterému BC. Tabulka, která patří dvěma BC, znamená buď Shared Kernel (vzácně), nebo špatně vedenou hranici.
 
 #### Fáze 2: Strangler Fig – první extrakce (1–3 měsíce na první service) {#faze-2-heading}
 
@@ -1061,9 +1061,9 @@ Postup pro Symfony tým, který má monolit bez vynucených hranic:
 
 **Cíl:** rozhodnout, zda pokračovat dalším BC, nebo zastavit a žít s hybridní architekturou (monolit + 1–2 services). Hybrid je **plnohodnotný cíl**, ne dočasná fáze. Mnoho úspěšných systémů k čisté microservices architektuře nikdy nedospěje, protože k tomu nemá důvod.
 
-- Změřit, zda první extrakce splnila očekávání (lepší škálování, rychlejší release, lepší vlastnictví). Pokud ne, zastavit a analyzovat proč.
-- Pokračovat dalším BC, který má jasné odůvodnění.
-- Investovat průběžně do operační platformy. Bez ní každá další extrakce zhoršuje produktivitu.
+- Změřte, zda první extrakce splnila očekávání (lepší škálování, rychlejší release, lepší vlastnictví). Pokud ne, zastavte a analyzujte proč.
+- Pokračujte dalším BC, který má jasné odůvodnění.
+- Investujte průběžně do operační platformy. Bez ní každá další extrakce zhoršuje produktivitu.
 
 :::callout{type="anti"}
 ### Nikdy: big-bang rewrite {#migrace-warning-heading}
@@ -1134,7 +1134,7 @@ API composition, read model plněný událostmi nebo analytický sklad. Komunika
 async-first. Sync zůstává jen pro dotazy v request flow a blokující validace, protože
 těsná časová vazba ubere z microservices přesně to, kvůli čemu vznikly. A konzistenci
 mezi službami zajišťuje [sága s kompenzacemi](/sagy-a-process-managery), ne 2PC, které
-v tomhle stacku není použitelné.
+v tomto stacku není použitelné.
 
 Symfony Messenger obslouží oba světy: sync transport uvnitř monolitu, AMQP transport
 s Outboxem mezi službami. Jedno pravidlo je přitom nepřekročitelné: publisher a subscriber
@@ -1163,9 +1163,9 @@ discovery a CI/CD per service, je odpovědí na otázku po hranici stejně modul
 - [Martin Fowler – *Microservice Trade-Offs* (2015)](https://martinfowler.com/articles/microservice-trade-offs.html). Co získáte a co ztrácíte.
 
 :::faq{}
-- question: Kolik je správná velikost jednoho microservice?
+- question: Jaká je správná velikost jednoho microservice?
   answer: 'Velikost není primární kritérium, tím je nezávislá nasaditelnost. Microservice je správně velký tehdy, když ho jeden stream-aligned tým dokáže měnit, nasazovat a provozovat samostatně. To může být 500 řádků kódu nebo 50 000. Sam Newman v <em>Building Microservices, 2nd ed.</em> doporučuje, aby velikost vznikala z domény (jeden Bounded Context nebo logická část), ne z technického ideálu „malé service“. Detail v <a href="#bc-jedna-service">sekci 19.02</a> a v anti-vzoru <a href="#antivzor-5-heading">nano-services</a>.'
-- question: Můžu mít 2 Bounded Contexty v jedné microservice?
+- question: Můžu mít 2 Bounded Contexty v jednom microservice?
   answer: 'Ano, a často je to správné rozhodnutí. Je to definice <strong>modulárního monolitu</strong> nebo malého „mikro-monolitu“. Pokud dva BC sdílejí stream-aligned tým a podobné potřeby škálování, je jejich provoz ve dvou samostatných services režie bez přínosu. Hlavní podmínka: hranice mezi BC <em>uvnitř</em> service musí být vynucená kódem (typicky phparkitect pravidly). Pokud se hranice obcházejí, máte nestrukturovaný monolit, ne modulární monolit. Detail v <a href="#modular-monolith">sekci 19.03</a>.'
 - question: Kdy přejít z monolitu na microservices?
   answer: 'Když máte konkrétní bolest, kterou microservices skutečně řeší: typicky odlišné potřeby škálování jednoho modulu, různé compliance režimy nebo organizační oddělení (různé stream-aligned týmy s různými release cykly). Bez konkrétní bolesti přinese přechod jen operační složitost. Postup vždy přes Strangler Fig (postupná extrakce 1 BC v čase), nikdy big-bang rewrite. Detail v <a href="#migrace">sekci 19.09</a>.'

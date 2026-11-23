@@ -1,0 +1,455 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Resources and Further Reading on Domain-Driven Design | DDD Symfony{% endblock %}
+
+{% block meta_description %}Selected books, articles, videos, repositories, and courses on Domain-Driven Design and CQRS in Symfony. Recommended reading from Evans, Vernon, and other authors.{% endblock %}
+
+{% block meta_keywords %}DDD resources, DDD books, DDD articles, DDD videos, conferences, community, Eric Evans, Vaughn Vernon, Symfony resources, PHP resources{% endblock %}
+
+{% block og_type %}article{% endblock %}
+
+{% block article_published_time %}2025-04-24{% endblock %}
+{% block article_modified_time %}2026-09-28{% endblock %}
+
+{% block breadcrumb_name %}Resources and further reading{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          "headline": "Resources and Further Reading on Domain-Driven Design",
+          "inLanguage": "en",
+          "url": "{{ url('resources') }}",
+          "description": "{{ block('meta_description')|escape('js') }}",
+          "keywords": "{{ block('meta_keywords')|escape('js') }}",
+          "author": {
+            "@type": "Person",
+            "name": "Michal Katuščák",
+            "url": "https://www.katuscak.cz/",
+            "sameAs": [
+                "https://blog.katuscak.cz/",
+                "https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/"
+            ]
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Michal Katuščák"
+          },
+          "datePublished": "2025-04-24",
+          "dateModified": "{{ block('article_modified_time')|trim }}",
+          "image": "{{ app.request.schemeAndHttpHost }}{{ asset('images/og/en/index.png') }}",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}"
+          }
+        }
+    </script>
+{% endblock %}
+
+{% block body %}
+<article class="article">
+    {% include '_partials/article_head.html.twig' with {
+        category: 'Reference',
+        title: 'Resources and further reading',
+        deck: 'Selected literature, articles, videos, repositories, and courses on Domain-Driven Design and CQRS – the primary and secondary sources the guide refers to.',
+        published: block('article_published_time'),
+        last_updated: block('article_modified_time'),
+        author: 'M. Katuščák'
+    } %}
+
+    {% include '_partials/article_toc.html.twig' %}
+
+    <div class="art-body">
+        <p>
+            The list is <strong>curated, not exhaustive</strong>. Each resource either has reference
+            value (Evans, Vernon, Fowler) or adds something you will not find elsewhere.
+            Every item briefly says why it is on the list.
+        </p>
+
+        <section id="books" aria-labelledby="books-heading">
+            <h2 id="books-heading" class="h-section"><span class="h-num">A</span> Books</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://www.amazon.com/Domain-Driven-Design-Tackling-Complexity-Software/dp/0321125215" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">Eric Evans · 2003 · Addison-Wesley</div>
+                            <div class="res-title">Domain-Driven Design: Tackling Complexity in the Heart of Software</div>
+                            <p class="res-desc">The founding book. It defines <em>Ubiquitous Language</em>, <em>Bounded Context</em>, <em>Aggregate</em>, and the whole vocabulary of strategic and tactical design. Still the most important primary source.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.amazon.com/Implementing-Domain-Driven-Design-Vaughn-Vernon/dp/0321834577" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Vaughn Vernon · 2013 · Addison-Wesley</div>
+                            <div class="res-title">Implementing Domain-Driven Design</div>
+                            <p class="res-desc">The practical follow-up to Evans. Concrete implementation patterns, aggregate examples, integration between contexts, and the connection to CQRS and Event Sourcing.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.amazon.com/Domain-Driven-Design-Distilled-Vaughn-Vernon/dp/0134434420" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">Vaughn Vernon · 2016 · Addison-Wesley</div>
+                            <div class="res-title">Domain-Driven Design Distilled</div>
+                            <p class="res-desc">A concise digest of the main concepts. A good introduction if you are unsure whether to invest time in the full <em>Implementing DDD</em>.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">04</span>
+                        <div class="res-body">
+                            <div class="res-meta">Greg Young · 2010 · PDF (free)</div>
+                            <div class="res-title">CQRS Documents</div>
+                            <p class="res-desc">A collection of original texts by the author who coined the term CQRS. A dense account of what CQRS is and is not, including its relationship to Event Sourcing.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.oreilly.com/library/view/learning-domain-driven-design/9781098100124/" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">05</span>
+                        <div class="res-body">
+                            <div class="res-meta">Vlad Khononov · 2021 · O'Reilly</div>
+                            <div class="res-title">Learning Domain-Driven Design</div>
+                            <p class="res-desc">A view from 18 years after Evans’s book. It puts more weight on strategic design and on deciding where DDD pays off at all. A good companion to Evans.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="articles" aria-labelledby="articles-heading">
+            <h2 id="articles-heading" class="h-section"><span class="h-num">B</span> Articles</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://martinfowler.com/bliki/CQRS.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">Martin Fowler · martinfowler.com</div>
+                            <div class="res-title">CQRS</div>
+                            <p class="res-desc">A short, precise definition of the pattern. Among other things, it says clearly when it does <em>not</em> fit.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://martinfowler.com/bliki/BoundedContext.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Martin Fowler · martinfowler.com</div>
+                            <div class="res-title">Bounded Context</div>
+                            <p class="res-desc">A definition of the term from the author who popularized it outside the DDD community. Useful material when you explain the concept to a non-technical audience.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.jimmybogard.com/vertical-slice-architecture/" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">Jimmy Bogard · jimmybogard.com</div>
+                            <div class="res-title">Vertical Slice Architecture</div>
+                            <p class="res-desc">The case for vertical slices instead of horizontal layers. It concerns how code is organized inside a Bounded Context.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://herbertograca.com/2017/11/16/explicit-architecture-01-ddd-hexagonal-onion-clean-cqrs-how-i-put-it-all-together/" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">04</span>
+                        <div class="res-body">
+                            <div class="res-meta">Herberto Graça · herbertograca.com</div>
+                            <div class="res-title">Explicit Architecture: DDD, Hexagonal, Onion, Clean, CQRS</div>
+                            <p class="res-desc">An attempt to merge several architectural schools into one consistent map. It helps you find your way through the terminology confusion.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://medium.com/@skowron.dev/elevate-your-symfony-projects-implementing-ddd-cqrs-and-hexagonal-architecture-606c81cfd287" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">05</span>
+                        <div class="res-body">
+                            <div class="res-meta">Jakub Skowron · Medium</div>
+                            <div class="res-title">Elevate Your Symfony Projects: Implementing DDD, CQRS, and Hexagonal Architecture</div>
+                            <p class="res-desc">A concrete walkthrough of combining DDD, CQRS, and hexagonal architecture in Symfony. Useful for comparison with the solutions in this guide.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="videos" aria-labelledby="videos-heading">
+            <h2 id="videos-heading" class="h-section"><span class="h-num">C</span> Videos and talks</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://www.youtube.com/watch?v=dnUFEg68ESM" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">Eric Evans · YouTube · keynote</div>
+                            <div class="res-title">Tackling Complexity in the Heart of Software</div>
+                            <p class="res-desc">Evans’s landmark talk from DDD Europe. A condensed version of the book of the same name that explains the motivation behind the whole approach in under an hour.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.youtube.com/watch?v=JHGkaShoyNs" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Greg Young · YouTube · conference</div>
+                            <div class="res-title">CQRS and Event Sourcing</div>
+                            <p class="res-desc">Greg Young in practical terms: when to separate commands from queries and when to go all the way to an event-based store.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.youtube.com/watch?v=SUiWfhAhgQw" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">Jimmy Bogard · YouTube · conference</div>
+                            <div class="res-title">Vertical Slice Architecture</div>
+                            <p class="res-desc">The video version of the article of the same name, from the NDC conference, including answers to the usual objections.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.youtube.com/channel/UC3PGn-hQdbtRiqxZK9XBGqQ" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">04</span>
+                        <div class="res-body">
+                            <div class="res-meta">Domain-Driven Design Europe · YouTube channel</div>
+                            <div class="res-title">DDD Europe – conference recordings</div>
+                            <p class="res-desc">An annual conference in Amsterdam and the main gathering of the DDD community. Hundreds of recordings, mostly strong talks by practitioners.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfonycasts.com/screencast/messenger" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">05</span>
+                        <div class="res-body">
+                            <div class="res-meta">SymfonyCasts · paid course</div>
+                            <div class="res-title">Symfony Messenger – screencast</div>
+                            <p class="res-desc">A practical series on Messenger, from the basics to advanced scenarios (async transport, middleware, CQRS bus). Worth it if you use Messenger every day.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="repositories" aria-labelledby="repositories-heading">
+            <h2 id="repositories-heading" class="h-section"><span class="h-num">D</span> GitHub repositories</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://github.com/CodelyTV/php-ddd-example" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">CodelyTV · PHP · Symfony</div>
+                            <div class="res-title">php-ddd-example</div>
+                            <p class="res-desc">A reference implementation of hexagonal architecture, DDD, and CQRS in PHP on Symfony. Carefully maintained and a good source of ideas for folder structure.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://github.com/jorge07/symfony-7-es-cqrs-boilerplate" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Jorge Arco · PHP · Symfony 7</div>
+                            <div class="res-title">symfony-7-es-cqrs-boilerplate</div>
+                            <p class="res-desc">A boilerplate with a full implementation of Event Sourcing and CQRS in Symfony. If you are starting out, it is a good skeleton to get your bearings.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://github.com/dddinphp/ddd" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">DDD in PHP · Buenosvinos / Soronellas / Akbary</div>
+                            <div class="res-title">dddinphp/ddd</div>
+                            <p class="res-desc">Code samples from the book <em>Domain-Driven Design in PHP</em>. Somewhat dated, but consistent with Vernon in content.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://github.com/Sylius/Sylius" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">04</span>
+                        <div class="res-body">
+                            <div class="res-meta">Sylius Team · Symfony · e-commerce</div>
+                            <div class="res-title">Sylius/Sylius</div>
+                            <p class="res-desc">A production e-commerce platform built on Symfony with DDD principles. Useful as a real example of a large codebase rather than a theoretical sample.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="courses" aria-labelledby="courses-heading">
+            <h2 id="courses-heading" class="h-section"><span class="h-num">E</span> Online courses</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://www.pluralsight.com/courses/domain-driven-design-fundamentals" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">Pluralsight · Steve Smith / Julie Lerman · C#</div>
+                            <div class="res-title">Domain-Driven Design Fundamentals</div>
+                            <p class="res-desc">An introductory course covering both strategic and tactical design. It uses C#, but the concepts are language-neutral.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.pluralsight.com/courses/cqrs-in-practice" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Pluralsight · Vladimir Khorikov · C#</div>
+                            <div class="res-title">CQRS in Practice</div>
+                            <p class="res-desc">A step-by-step practical application of CQRS, including a clean separation of the read and write models. A good fit once you know the DDD basics.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://codely.com/blog/ddd" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">CodelyTV · PHP · paid</div>
+                            <div class="res-title">DDD in PHP</div>
+                            <p class="res-desc">A course from the team behind the reference implementation above. It applies DDD and hexagonal architecture specifically in PHP.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="communities" aria-labelledby="communities-heading">
+            <h2 id="communities-heading" class="h-section"><span class="h-num">F</span> Communities</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://dddcommunity.org/" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">dddcommunity.org · web</div>
+                            <div class="res-title">DDD Community</div>
+                            <p class="res-desc">The official site of the community founded by Eric Evans. Reference material, articles, and links to conferences.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://www.meetup.com/topics/domain-driven-design/" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">Meetup · worldwide</div>
+                            <div class="res-title">DDD Meetup Groups</div>
+                            <p class="res-desc">A directory of DDD meetups around the world. If you travel, you will likely find an active group nearby.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/community" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · official</div>
+                            <div class="res-title">Symfony Community</div>
+                            <p class="res-desc">Slack channel, SymfonyCon, and local meetups. For questions about the framework, not DDD as such.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        <section id="official-docs" aria-labelledby="docs-heading">
+            <h2 id="docs-heading" class="h-section"><span class="h-num">G</span> Official documentation</h2>
+            <ol class="res-list">
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/doc/current/index.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">01</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · official</div>
+                            <div class="res-title">Symfony Documentation</div>
+                            <p class="res-desc">The main entry point to the official Symfony documentation.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/doc/current/messenger.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">02</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · component</div>
+                            <div class="res-title">Symfony Messenger</div>
+                            <p class="res-desc">The book builds its command, query, and event buses on Messenger. The main reference documentation.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/doc/current/doctrine.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">03</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · component</div>
+                            <div class="res-title">Symfony &amp; Doctrine ORM</div>
+                            <p class="res-desc">Persisting domain objects in Symfony. Practical reference documentation for everyday work.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/doc/current/validation.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">04</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · component</div>
+                            <div class="res-title">Symfony Validator</div>
+                            <p class="res-desc">Validation at the application boundary. Caution: an invariant inside an aggregate belongs in the aggregate, not in the Validator.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+                <li class="res-item">
+                    <a class="res-link" href="https://symfony.com/doc/current/event_dispatcher.html" target="_blank" rel="noopener noreferrer">
+                        <span class="res-num">05</span>
+                        <div class="res-body">
+                            <div class="res-meta">symfony.com · component</div>
+                            <div class="res-title">Symfony Event Dispatcher</div>
+                            <p class="res-desc">Synchronous events within a single process. The book uses it for technical framework hooks (kernel events, Doctrine lifecycle). Domain events inside a context go through Messenger’s synchronous <code>event.bus</code>.</p>
+                        </div>
+                        <span class="res-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+
+        {% set _addnote %}
+            <p>
+                If you know a resource that belongs here and is missing, get in touch through the
+                <a href="{{ path('about') }}">author’s contact details</a>.
+            </p>
+        {% endset %}
+        {% include '_partials/callout.html.twig' with {
+            type: 'note',
+            label: 'Suggestions',
+            body: _addnote
+        } %}
+    </div>
+</article>
+{% endblock %}

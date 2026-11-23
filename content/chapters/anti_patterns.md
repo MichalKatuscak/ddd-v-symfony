@@ -7,7 +7,7 @@ meta_description: "Nejčastější anti-vzory v Domain-Driven Designu a jak se j
 meta_keywords: "DDD anti-vzory, anémický doménový model, anemic domain model, Primitive Obsession, God Aggregate, sdílená databáze, Bounded Context, doménové události, immutable events, over-engineering, Ubiquitous Language, DDD chyby, Symfony DDD"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Anti-vzory
 schema_type: TechArticle
 schema_headline: "Anti-vzory a typické chyby v DDD"
@@ -46,7 +46,7 @@ Chyby při implementaci DDD spadají do tří kategorií podle toho, kde vznikaj
 
 Anémický model patří k nejčastějším anti-vzorům objektově orientovaného vývoje a v DDD zvlášť bolí. Termín popularizoval Martin Fowler v článku z roku 2003 [[1]](https://martinfowler.com/bliki/AnemicDomainModel.html). Doménové třídy (entity, agregáty) v něm slouží pouze jako datové kontejnery. Obsahují výhradně gettery a settery a veškerá doménová logika sedí v servisní vrstvě.
 
-Fowler sám uznal, že argument čistotou OOP nestačí, a připojil druhý, nákladový: anémický model nese veškeré náklady doménového modelu, aniž by přinášel jeho užitek. Zaplatíte mapování na databázi, obalování hodnot a rozpad kódu do vrstev a dostanete datovou strukturu, kterou by obsloužil obyčejný `SELECT`. Problémem je tento účet bez protihodnoty, ne nedodržená poučka o OOP.
+K argumentu čistotou OOP připojil Fowler druhý, nákladový: anémický model nese veškeré náklady doménového modelu, aniž by přinášel jeho užitek. Zaplatíte mapování na databázi, obalování hodnot a rozpad kódu do vrstev a dostanete datovou strukturu, kterou by obsloužil obyčejný `SELECT`. Problémem je tento účet bez protihodnoty, ne nedodržená poučka o OOP.
 
 **Rozpoznávací znak.** Vaughn Vernon k tomu v *Implementing Domain-Driven Design* (2013) nabízí diagnostický test dvou otázek. Volně přeloženo: má vaše entita jen gettery a settery, a žije pravidlo, které s jejími daty pracuje, v cizí třídě? Dvě „ano“ znamenají anémii. Test je užitečnější než definice, protože jde přímo použít na konkrétní soubor.
 
@@ -602,7 +602,7 @@ final class Order extends AggregateRoot
         $rest = $this->items;
         $first = array_shift($rest);
         if ($first === null) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         return array_reduce(
@@ -671,7 +671,6 @@ declare(strict_types=1);
 namespace App\Ordering\Infrastructure\Repository;
 
 use App\Ordering\Domain\ValueObject\CustomerId;
-use App\Ordering\Domain\ValueObject\OrderId;
 use Doctrine\DBAL\Connection;
 
 class DoctrineOrderRepository
@@ -799,7 +798,7 @@ Synchronní HTTP adaptér z ukázky výše není jediná možnost a pro [modulá
 
 Doménová událost popisuje fakt, který se v minulosti stal. Evans ji proto označuje za zpravidla **neměnnou** (immutable) [[6]](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf). Ono „zpravidla“ je na místě: doplnit metadata při publikování zprávy je běžné, změnit částku v `OrderPlaced` je konceptuální rozpor. Událost, kterou lze po vytvoření přepsat, ztrácí hodnotu historického záznamu.
 
-Mutovatelné události škodí i prakticky: v event sourcingu, v auditních lozích a mezi Bounded Contexts, kde přijímající kontext počítá s daty, která se už nezmění.
+Mutovatelné události škodí i prakticky: v Event Sourcingu, v auditních lozích a mezi Bounded Contexts, kde přijímající kontext počítá s daty, která se už nezmění.
 
 **Rozpoznávací znak.** Otevřete třídu události a hledejte setter nebo `\DateTime` bez `Immutable`. Obojí znamená, že minulost lze v tomto systému přepsat.
 
@@ -885,7 +884,7 @@ final readonly class OrderPlaced
         // Kdy se to stalo v doméně. U běžné akce je to teď, u importu historie ne.
         public \DateTimeImmutable $occurredAt = new \DateTimeImmutable(),
     ) {
-        // Kdy to zapsal systém - údaj patří infrastruktuře, ne doméně.
+        // Kdy to zapsal systém - údaj infrastruktury, ve výřezu kvůli stručnosti nastavený zde.
         $this->recordedAt = new \DateTimeImmutable();
         // Všechny hodnoty jsou nastaveny jednou v konstruktoru.
         // Neexistují žádné settery - událost je neměnná.
@@ -1081,7 +1080,7 @@ class UserController extends AbstractController
 :::
 :::
 
-Handler odesílá doménové události rovnou na `MessageBusInterface`. Zde vede hranice, kterou lze přehlédnout, a netvoří ji sběrnice. Kniha vede doménové i integrační události po jediném `event.bus`. Rozdíl nese třída a její kontrakt: doménová událost je vnitřní věc kontextu, integrační událost je veřejný kontrakt vůči okolí. Když si jiný kontext pověsí handler přímo na doménovou událost, stane se její tvar veřejným API, které už nelze měnit. Oddělení obou druhů událostí i spolehlivé publikování ven rozebírá kapitola [Outbox Pattern](/outbox-pattern).
+Handler odesílá doménové události rovnou na `MessageBusInterface`. Zde vede hranice, kterou lze přehlédnout. Netvoří ji sběrnice, ale třída události a její kontrakt. Kniha vede doménové i integrační události po jediném `event.bus`. Doménová událost je vnitřní věc kontextu, integrační událost je veřejný kontrakt vůči okolí. Když si jiný kontext pověsí handler přímo na doménovou událost, stane se její tvar veřejným API, které už nelze měnit. Oddělení obou druhů událostí i spolehlivé publikování ven rozebírá kapitola [Outbox Pattern](/outbox-pattern).
 
 Hranice vrstev se navíc dají vynutit nástrojem, ne jen dohodou v code review. Nástroje `deptrac` [[9]](https://packagist.org/packages/deptrac/deptrac) a PHPArkitect [[10]](https://packagist.org/packages/phparkitect/phparkitect) čtou statickou strukturu kódu a v CI zastaví build, který ji poruší. Užitečné minimum je jediné pravidlo: `App\*\Domain` nesmí odkazovat na `Symfony\*` ani na runtime Doctrine (`EntityManager`, `QueryBuilder`). Pravidlo má vědomé výjimky. Doména potřebuje `Symfony\Component\Uid` pro `Uuid::v7()` v identifikátorech. Mapovací atributy `Doctrine\ORM\Mapping` a `Doctrine\Common\Collections` kniha na doméně povoluje (viz [rozhodnutí o mappingu](/implementace-v-symfony#mapping-volba-heading)). Hlídá-li pravidlo i závislosti mezi kontexty, propustí navíc identifikátory cizích kontextů (`App\*\Domain\ValueObject\*Id`), protože agregáty na sebe odkazují přes ID. Jeden řádek konfigurace nahradí opakovanou diskusi u každého pull requestu. Pozor jen na název balíčku, původní `qossmic/deptrac` je opuštěný ve prospěch `deptrac/deptrac`.
 
@@ -1158,7 +1157,7 @@ declare(strict_types=1);
 
 // Doménový expert: "Pojistník" → kód: PolicyHolder
 // Doménový expert: "Pojistná smlouva" → kód: InsurancePolicy
-// Doménový expert: "Pojistné plnění" → kód: Claim
+// Doménový expert: "Nárok na pojistné plnění" → kód: Claim
 // Doménový expert: "Pojistná událost" → kód: InsuredEvent
 
 namespace App\Insurance\Domain\Model;
@@ -1177,7 +1176,7 @@ class PolicyHolder
     public function __construct(
         private readonly PolicyHolderId $id,
         private PersonName $fullName,
-        private BirthNumber $birthNumber, // Specifický pojišťovací identifikátor
+        private BirthNumber $birthNumber, // Rodné číslo – národní identifikátor osoby
         private ContactDetails $contactDetails,
     ) {
     }
@@ -1221,7 +1220,7 @@ class InsurancePolicy
 :::callout{type="note"}
 ### Doménový slovník jako živý artefakt {#ubiq-mapa-heading}
 
-Glosář mapuje pojmy doménového jazyka na třídy, metody a databázové struktury. V pojišťovací doméně vypadá takto: **Pojistník** → `PolicyHolder` a tabulka `policy_holders`, **Pojistná smlouva** → `InsurancePolicy` a `insurance_policies`, **Pojistná událost** → `InsuredEvent` a událost `InsuredEventOccurred`, **Pojistné plnění** → `Claim` a `claims`.
+Glosář mapuje pojmy doménového jazyka na třídy, metody a databázové struktury. V pojišťovací doméně vypadá takto: **Pojistník** → `PolicyHolder` a tabulka `policy_holders`, **Pojistná smlouva** → `InsurancePolicy` a `insurance_policies`, **Pojistná událost** → `InsuredEvent` a událost `InsuredEventOccurred`, **Nárok na pojistné plnění** (hlášení škody) → `Claim` a `claims`.
 
 Jazyk nekončí u jmen tříd. Patří do něj i metody, sloupce v databázi, API endpointy, chybové hlášky a názvy testů. Jak takový slovník udržet živý a jaké další praktiky brání driftu jazyka, rozebírá sekce [Ubiquitous Language drift](/ddd-v-praxi-kde-to-boli#c4-language).
 :::

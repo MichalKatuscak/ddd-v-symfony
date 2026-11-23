@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Security Policy | DDD Symfony{% endblock %}
+
+{% block meta_description %}Security policy of the website on Domain-Driven Design in Symfony 8. How to report security issues and how reports are handled.{% endblock %}
+
+{% block meta_keywords %}security policy, security, security.txt, vulnerability reporting, responsible disclosure, Symfony 8, DDD{% endblock %}
+
+{% block breadcrumb_name %}Security policy{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "Security Policy",
+          "description": "{{ block('meta_description') }}",
+          "url": "{{ url('security_policy') }}",
+          "author": {
+            "@type": "Person",
+            "name": "Michal Katuščák"
+          },
+          "inLanguage": "en"
+        }
+    </script>
+{% endblock %}
+
+{% block body %}
+<article class="article">
+    {% include '_partials/article_head.html.twig' with {
+        category: 'Site operations',
+        title: title,
+        deck: 'Rules for reporting security issues on this website and how I handle the reports.',
+        author: 'M. Katuščák'
+    } %}
+
+    {% include '_partials/article_toc.html.twig' %}
+
+    <div class="art-body">
+        <p>
+            The website <strong>ddd-v-symfony.katuscak.cz</strong> is a static content site – no user accounts,
+            no forms collecting sensitive data, and no customer data. A published way to report a security
+            issue still makes sense: bugs in the template code, a problematic dependency, or a misconfigured
+            server.
+        </p>
+
+        {% set _contact %}
+            <p>
+                Please report security vulnerabilities by email to
+                <a href="mailto:michal@katuscak.cz"><strong>michal@katuscak.cz</strong></a>.
+                Hold off on public disclosure (an issue, a blog post) until the problem is fixed.
+            </p>
+        {% endset %}
+        {% include '_partials/callout.html.twig' with {
+            type: 'note',
+            label: 'Contact',
+            body: _contact
+        } %}
+
+        <section id="report" aria-labelledby="report-heading">
+            <h2 id="report-heading" class="h-section"><span class="h-num">A</span> What to include in a report</h2>
+            <p>To verify and fix the problem, a report should ideally include:</p>
+            <ul>
+                <li>a description of the vulnerability and its potential impact,</li>
+                <li>steps to reproduce (URL, sequence of actions, payload),</li>
+                <li>the browser version or environment where the problem occurred,</li>
+                <li>any suggested fixes, if you have them.</li>
+            </ul>
+        </section>
+
+        <section id="process" aria-labelledby="process-heading">
+            <h2 id="process-heading" class="h-section"><span class="h-num">B</span> How a report is handled</h2>
+            <p>Once a report arrives, the process is as follows:</p>
+            <ol>
+                <li><strong>Acknowledgment</strong> – as soon as possible, typically within 72 hours.</li>
+                <li><strong>Verification and assessment</strong> – reproducing the problem and judging its impact.</li>
+                <li><strong>Progress updates</strong> – ongoing information on how and when it is being fixed.</li>
+                <li><strong>Fix and closure</strong> – notice of the deployed fix and (by agreement) public disclosure.</li>
+            </ol>
+        </section>
+
+        <section id="disclosure" aria-labelledby="disclosure-heading">
+            <h2 id="disclosure-heading" class="h-section"><span class="h-num">C</span> Disclosure</h2>
+            <p>
+                The default is <em>responsible disclosure</em> – a security issue is made public only after
+                it is fixed, within a reasonable time frame agreed on together. The point is to give visitors
+                time to get the fixed version before the problem becomes public.
+            </p>
+        </section>
+    </div>
+</article>
+{% endblock %}

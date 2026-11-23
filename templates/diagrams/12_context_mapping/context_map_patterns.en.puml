@@ -1,0 +1,46 @@
+@startuml context_map_patterns-en
+!include ../theme.iuml
+
+title Context Map: 5 Bounded Contexts and all 8 relationship types
+
+rectangle "Catalog BC" as catalog $ACCENT
+rectangle "Pricing BC" as pricing $ACCENT
+rectangle "Ordering BC" as ordering
+rectangle "Billing BC" as billing
+rectangle "Identity BC\n(Auth0)" as identity #555555
+
+' Partnership (Catalog <-> Pricing – joint release)
+catalog <-> pricing : <b>Partnership</b>\n(joint release)
+
+' Shared Kernel (Catalog & Pricing share the Money VO)
+note bottom of pricing
+  <b>Shared Kernel:</b>
+  Money, Currency
+end note
+
+' Customer / Supplier (Ordering = customer, Catalog = supplier)
+catalog -> ordering : <b>Customer/Supplier</b>\nproduct ID + price
+
+' ACL (Ordering protects itself from legacy Billing)
+ordering -down-> billing : <b>ACL</b>\nOrderPlaced -> Invoice
+note right of billing
+  Billing = legacy
+  ACL protects the Ordering model
+end note
+
+' Conformist (Billing must accept Ordering events unchanged)
+billing -up-> ordering : <i>(Conformist in the opposite direction\nif the ACL is missing)</i>
+
+' Open Host Service + Published Language (Identity)
+identity -[#F0A456]-> ordering : <b>Open Host Service</b>\nREST + JWT (PL)
+identity -[#F0A456]-> billing : <b>Open Host Service</b>
+
+' Separate Ways (Marketing – a standalone BC)
+rectangle "Marketing BC\n(SendGrid)" as marketing #555555
+note left of marketing
+  <b>Separate Ways:</b>
+  no integration,
+  its own mailing list
+end note
+
+@enduml

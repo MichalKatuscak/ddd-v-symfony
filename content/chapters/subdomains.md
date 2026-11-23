@@ -7,7 +7,7 @@ meta_description: "Kam soustředit modelovací úsilí: rozlišení Core, Suppor
 meta_keywords: "Core Domain, Supporting Subdomain, Generic Subdomain, strategický DDD, subdoména, Eric Evans, business strategy, build vs buy, Symfony"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-28
+modified: "2026-11-22"
 breadcrumb_name: Subdomény
 schema_type: TechArticle
 schema_headline: "Subdomény: Core, Supporting, Generic – kde investovat modelovací úsilí"
@@ -122,7 +122,7 @@ Následující pětibodový test je autorská konstrukce této knihy, ne heurist
 
 2. **„Chybí pro tuto oblast tržní benchmark / standard?“**
 
-   Pokud NE (standard existuje) → s vysokou pravděpodobností Generic. Standard znamená, že problém už někdo vyřešil a trh se shodl, jak má řešení vypadat. Příklad: OAuth 2.0 / OpenID Connect pro autentizaci, ISO 8583 pro karetní platby, RFC 5321 pro SMTP. Pokud ANO, výsledek je neutrální: může jít o Core i Supporting.
+   Pokud NE (standard existuje) → s vysokou pravděpodobností Generic. Standard znamená, že problém už někdo vyřešil a trh se shodl, jak má řešení vypadat. Příklad: OAuth 2.0 / OpenID Connect pro autentizaci, ISO 8583 pro karetní platby, RFC 5321 pro SMTP. Pokud ANO, výsledek je neutrální: může jít o Core i Supporting. Otázka 2 je vylučovací: odpověď NE ukazuje na Generic bez ohledu na ostatní; ANO se do součtu nezapočítává.
 
 3. **„Píšeme to už podruhé jinak než konkurence?“**
 
@@ -234,7 +234,7 @@ src/
 │   │   │   └── Handler/UpdatePriceHandler.php
 │   │   └── Infrastructure/
 │   │       ├── Doctrine/DoctrinePricelistRepository.php
-│   │       └── Symfony/PricingMessageHandler.php
+│   │       └── Symfony/PricingMessageHandler.php   ← přijímá integrační zprávy
 │   └── Recommendations/               ← analogická struktura
 │
 ├── Supporting/
@@ -672,7 +672,7 @@ ML model: Python sidecar service, gRPC API.
 ## Bounded contexts
 - Catalog BC (read model – indikativní cena)
 - Checkout BC (write model – finální cena, validace, invariants)
-- Recommendation BC (cross-context, čte z Pricing eventy)
+- Recommendation BC (cross-context, čte eventy z Pricing)
 
 ## Off-limits
 Žádný outsourcing. Žádné low-code platformy.
@@ -704,7 +704,7 @@ Bez subdoménové klasifikace nemá smysl řešit Bounded Contexts, Aggregaty an
 
 Hlavní pravidla na zapamatování:
 
-1. **Core Domain je vzácné, ne jediné** – žádné číselné pravidlo neexistuje, firma soutěžící na několika osách může mít Core subdomén víc. Platí ale, že Core je z podstaty složité a mění se; jednoduchá subdoména dá jen krátkodobou výhodu. Sem směřuje většina modelovacího úsilí, senior tým a vlastní IP.
+1. **Core Domain je vzácná, ne jediná** – žádné číselné pravidlo neexistuje, firma soutěžící na několika osách může mít Core subdomén víc. Platí ale, že Core je z podstaty složité a mění se; jednoduchá subdoména dá jen krátkodobou výhodu. Sem směřuje většina modelovacího úsilí, senior tým a vlastní IP.
 2. **Supporting subdomén je většina** – řádově 50–60 % vývojové kapacity, stejná jednotka jako v [sekci 02.04](#vsechno-core-antipattern) (pravidlo palce, ne měřená data). Lehký DDD nebo Doctrine ORM CRUD, mediorní tým, ochota sáhnout po hotových řešeních, kde to jde. Cíl: fungovat spolehlivě s minimální údržbou. Vysoká složitost ve Supporting je signál k re-klasifikaci.
 3. **Generic se výchozím rozhodnutím kupuje** – autentizace, e-maily, platby, fulltext. Vlastní implementaci obhájíte jen tehdy, když integrační náklad převýší ten implementační. Tenký Anti-Corruption Layer chrání naše modely před cizím slovníkem.
 4. **Mapování subdomén na Bounded Contexty není automaticky 1:1** – ideál je 1:1, časté je N:1 u drobných Supporting a Generic. Rozdělit souvislou funkcionalitu do víc kontextů se vyplatí jen z provozních důvodů (oddělené vývojové cykly, nezávislé škálování). Subdoména je obchodní hranice, BC implementační; zaměnitelné nejsou.

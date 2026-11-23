@@ -2,6 +2,7 @@
 // Přepínač tématu — data-theme atribut nastavuje inline skript v <head>
 // (před prvním paintem), tady se řeší klik, persistence a meta theme-color
 // ──────────────────────────────────────────────────────────────────────────
+import { t } from './i18n.js';
 
 (function () {
   var THEME_COLOR = { dark: '#0B0D10', light: '#F5F4F0' };
@@ -18,7 +19,7 @@
     document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
       btn.setAttribute(
         'aria-label',
-        theme === 'dark' ? 'Přepnout na světlý motiv' : 'Přepnout na tmavý motiv'
+        theme === 'dark' ? t('theme.toLight') : t('theme.toDark')
       );
     });
     // Ostatní moduly (diagram-theme.js) reagují na změnu tématu přes event

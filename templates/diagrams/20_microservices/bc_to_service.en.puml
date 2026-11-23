@@ -1,0 +1,49 @@
+@startuml bc_to_service-en
+!include ../theme.iuml
+
+title 3 BC ↔ Service mappings: when each makes sense
+
+package "Scenario 1: 1 BC = 1 service\n(clean microservice)" as p1 {
+    rectangle "Ordering BC" as bc1 #F0A456
+    cloud "ordering-service\n(deploy unit)" as svc1
+    bc1 -down-> svc1
+    note bottom of svc1
+      Stream-aligned team,
+      own DB, own deploy,
+      independent scaling.
+    end note
+}
+
+package "Scenario 2: 1 BC = N services\n(excessive splitting)" as p2 {
+    rectangle "Ordering BC" as bc2 #F0A456
+    cloud "order-create-svc" as svc2a
+    cloud "order-update-svc" as svc2b
+    cloud "order-search-svc" as svc2c
+    bc2 -down-> svc2a
+    bc2 -down-> svc2b
+    bc2 -down-> svc2c
+    note bottom of svc2c
+      <b>Anti-pattern</b>
+      Every CRUD endpoint = a service.
+      Leads to a distributed monolith –
+      shared DB, sync calls, joint release.
+    end note
+}
+
+package "Scenario 3: N BC = 1 service\n(modular monolith)" as p3 {
+    rectangle "Ordering BC" as bc3a
+    rectangle "Billing BC" as bc3b
+    rectangle "Inventory BC" as bc3c
+    cloud "monolith\n(1 deploy unit, 3 modules)" as svc3
+    bc3a -down-> svc3
+    bc3b -down-> svc3
+    bc3c -down-> svc3
+    note bottom of svc3
+      Architecturally separate BCs,
+      deployed as 1 artifact.
+      Suits small teams and the
+      early stage of a product.
+    end note
+}
+
+@enduml

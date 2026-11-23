@@ -7,7 +7,7 @@ meta_description: "Dvacet reálných bolestivých míst v DDD: transakce přes a
 meta_keywords: "DDD problémy, Doctrine transakce agregáty, Outbox pattern Symfony, Messenger debugging, idempotence handler, validace DDD, Anti-Corruption Layer PHP, strangler fig pattern, Symfony Form Command, API Platform agregát"
 og_type: article
 published: "2026-03-26"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: DDD v praxi – kde to bolí
 schema_type: TechArticle
 schema_headline: "DDD v praxi – kde to bolí"
@@ -61,7 +61,7 @@ záměrnou změnou.
 na špatně vedenou hranici agregátu. Náprava pak hranici posune, nebo druhou změnu
 provede ve vlastní transakci přes doménovou událost, případně [ságu](/sagy-a-process-managery).
 Společný Bounded Context a společná databáze jsou jen technický předpoklad jedné
-transakce, ne její ospravedlnění. Obhajitelná je jen některá z výjimek, které rozebírá
+transakce, ne její ospravedlnění. Obhájit ji lze jen tehdy, když spadá pod některou z výjimek, které rozebírá
 sekce [Kdy se vodítko poruší](/navrh-agregatu#breaking-the-rule) v kapitole
 [Návrh agregátu](/navrh-agregatu).
 
@@ -381,7 +381,7 @@ final class Order extends AggregateRoot
 Konstruktor zůstává čistý kvůli rekonstituci. Doctrine ho při hydrataci obchází, vlastní
 mapper nebo event stream ho ale volat může. Událost proto vzniká v továrně, viz [životní cyklus kořene agregátu](/zakladni-koncepty#aggregate-root-lifecycle).
 
-Mapování identifikátoru v Doctrine. Ukázka mapuje primitivní string; hodnotový objekt
+Následuje mapování identifikátoru v Doctrine. Ukázka mapuje primitivní string; hodnotový objekt
 `OrderId` se na sloupec převádí custom Doctrine typem, viz
 [sekci A3](#a3-value-objects):
 
@@ -828,7 +828,7 @@ final class Order extends AggregateRoot
 {
     private OrderStatus $status = OrderStatus::Draft;
 
-    public function __construct(
+    private function __construct(
         public readonly OrderId $id,
         public readonly CustomerId $customerId,
     ) {
@@ -916,7 +916,7 @@ final class StripePaymentGateway implements PaymentGateway
                 'confirm'                  => true,
                 'error_on_requires_action' => true,
             ]);
-        } catch (\Stripe\Exception\CardException $e) {
+        } catch (\Stripe\Exception\ApiErrorException $e) {
             throw new PaymentFailedException($e->getMessage(), previous: $e);
         }
 
@@ -929,10 +929,14 @@ final class StripePaymentGateway implements PaymentGateway
 
     public function refund(PaymentId $id, Money $amount): void
     {
-        $this->stripe->refunds->create([
-            'payment_intent' => $id->value,
-            'amount'         => $amount->amountInCents,
-        ]);
+        try {
+            $this->stripe->refunds->create([
+                'payment_intent' => $id->value,
+                'amount'         => $amount->amountInCents,
+            ]);
+        } catch (\Stripe\Exception\ApiErrorException $e) {
+            throw new RefundFailedException($e->getMessage(), previous: $e);
+        }
     }
 }
 :::
@@ -1017,11 +1021,16 @@ if ($form->isSubmitted() && $form->isValid()) {
 
     // 3. Controller sestaví Command - immutable, doménově typovaný
     $command = new PlaceOrder(
+        // Varianta PlaceOrder s vlastním orderId, viz sekce D2.
         // Identitu přiděluje aplikace, ne databáze - viz sekce A5.
         orderId: OrderId::generate(),
         customerId: CustomerId::fromString($data->customerId),
         items: array_map(
-            fn($i) => new OrderItemDto($i['productId'], (int) $i['quantity']),
+            fn(array $i) => [
+                'productId'        => $i['productId'],
+                'quantity'         => (int) $i['quantity'],
+                'unitPriceInCents' => (int) $i['unitPriceInCents'],
+            ],
             $data->items,
         ),
     );
@@ -1064,6 +1073,9 @@ use App\Ordering\Domain\ValueObject\OrderId;
  */
 final readonly class PlaceOrder
 {
+    /**
+     * @param list<array{productId: string, quantity: int, unitPriceInCents: int}> $items
+     */
     public function __construct(
         public OrderId $orderId,
         public CustomerId $customerId,

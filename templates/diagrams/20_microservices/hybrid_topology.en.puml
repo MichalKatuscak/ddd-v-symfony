@@ -1,0 +1,59 @@
+@startuml hybrid_topology-en
+!include ../theme.iuml
+
+title Hybrid topology: monolith as core + extracted services
+
+skinparam rectangle {
+  BackgroundColor $BG_ALT
+  BorderColor $STROKE
+  FontColor $FG
+}
+
+actor User as u
+rectangle "Public API\n(rate limiting, versioning)" as api #102B00
+
+rectangle "Modular monolith (core)" as monolith #1B202A {
+  rectangle "Catalog" as cat
+  rectangle "Ordering" as ord
+  rectangle "Customer" as cust
+  cat -[#7A5530]-> ord : in-process\nfunction call
+  ord -[#7A5530]-> cust
+}
+
+rectangle "Reporting svc\n(read-heavy,\nseparate DB,\nCQRS read replica)" as rep #102B00
+rectangle "Payment svc\n(PCI scope,\naudit isolation,\nseparate compliance)" as pay #260000
+
+u -[#F0A456]-> api
+api -[#F0A456]-> monolith : most routes
+api -[#F0A456]-> rep : reporting queries
+monolith -[#F0A456]-> pay : ChargeRequested\n(message broker)
+pay -[#F0A456]-> monolith : PaymentSettled\n(message broker)
+
+note bottom of monolith
+  Core domains tightly coupled.
+  Refactor in the IDE, not via an ACL.
+end note
+
+note bottom of pay
+  Reasons to extract:
+  + PCI compliance scope
+  + Audit isolation
+  + Regulator-driven release cycle
+end note
+
+note bottom of rep
+  Reasons to extract:
+  + Read traffic 100× higher
+  + Own DB topology (CQRS)
+  + Heavy aggregation queries
+end note
+
+note as N1
+  Hybrid is not a transitional state.
+  It is a legitimate goal when:
+  – Core BCs are tightly intertwined
+  – Peripheral BCs have an operational reason (compliance, scaling)
+  – The team cannot carry N+1 services
+end note
+
+@enduml

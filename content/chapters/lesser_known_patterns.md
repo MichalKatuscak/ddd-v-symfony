@@ -7,7 +7,7 @@ meta_description: "Čtyři doplňkové taktické vzory DDD: Specification pro ko
 meta_keywords: "specification pattern, domain service, factory, module, DDD, taktický design, Eric Evans, Vernon, PoEAA, phparkitect, Symfony 8, PHP 8.4, Doctrine criteria, double dispatch, ubiquitous language, anémický model"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-28
+modified: "2026-11-22"
 breadcrumb_name: Doplňující taktické vzory
 schema_type: TechArticle
 schema_headline: "Doplňující taktické vzory: Specifications, Domain Services, Factories, Modules"
@@ -524,7 +524,7 @@ ji volá na svých potomcích, které zná jen jako `Specification`. `CompositeS
 dodá výchozí tělo, takže listové specifikace nic dopisovat nemusí:
 
 :::code{language="php" filename="src/SharedKernel/Domain/Specification/Specification.php + CompositeSpecification.php (rozšíření o zbytkovou specifikaci)"}
-// Rozhraní si ponechává and/or/not ze sekce 08.02; přibývá jen pátá metoda.
+// Rozhraní si ponechává and/or/not z plné verze výše; přibývá jen pátá metoda.
 interface Specification
 {
     /** @param T $candidate */
@@ -781,7 +781,8 @@ deklaruje návratový typ `Specification`, takže PHPStan i Psalm složenou spec
 na vstupu `match()` odmítnou, přestože za běhu projde. Volající typ zúží sám, například
 `assert($promo instanceof QuerySpecification)` před voláním `match()`.
 
-Zmizí i past s názvy parametrů: `Criteria` si placeholdery generuje sama, takže dvě
+Odpadá i riziko kolize názvů parametrů, které hrozí při ručním `setParameter()`
+v QueryBuilderu: `Criteria` si placeholdery generuje sama, takže dvě
 pod-specifikace se stejnou hodnotou prahu se navzájem nepřepíšou.
 
 Skutečné limity leží jinde. `Criteria` porovnává v `eq` a `neq` striktně, takže
@@ -803,7 +804,8 @@ Pro hluboký teoretický základ vzoru: Evans, E., *Domain-Driven Design* (2003)
 kapitola 9 *Making Implicit Concepts Explicit*; Evans & Fowler, článek
 *Specifications* (1997), dostupný na martinfowler.com.
 Praktická aplikace na agregátech: Vernon, V., *Implementing Domain-Driven Design*
-(2013). K Doctrine části: Gomez, K., *On Taming Repository Classes in Doctrine… Among
+(2013). K Doctrine části: Eberlei, B., *On Taming Repository Classes in Doctrine*
+(2013); Gomez, K., *On Taming Repository Classes in Doctrine… Among
 other things* (2015) a dokumentace `doctrine/collections` k `Criteria` a `Selectable`.
 
 ## 08.03 Domain Services {#domain-services}
@@ -916,8 +918,8 @@ final class MoneyTransferService
    `$to->deposit()` mutují stav agregátů, ale ukládat je bude až
    Application Service nebo command handler. Domain Service nikdy nevolá
    `$em->flush()`.
-3. **Vyhazuje doménové výjimky** – `InsufficientFundsException`,
-   `\DomainException` – ne `\RuntimeException` nebo HTTP
+3. **Vyhazuje doménové výjimky** – `InsufficientFundsException`, případně holou
+   `\DomainException` jako vědomou zkratku – ne `\RuntimeException` nebo HTTP
    status kódy.
 
 Ukázka se drží Evansova výkladu: služba mění oba účty a handler, který ji volá, je uloží
@@ -1571,7 +1573,7 @@ událostí a Bounded Contextem:
 
 | Vzor | Vztah k Aggregate | Vztah k Domain Event | Vztah k Bounded Context |
 |---|---|---|---|
-| Specification | Validuje invariant agregátu nebo filtruje seznam agregátů | Pravidlo, které spustí event (např. *OrderEligibleForFreeShipping*) | Pravidlo žije uvnitř BC; sdílí se jen kostra vzoru v SharedKernelu |
+| Specification | Validuje invariant agregátu nebo filtruje seznam agregátů | Pravidlo, které spustí event (např. *OrderQualifiedForFreeShipping*) | Pravidlo žije uvnitř BC; sdílí se jen kostra vzoru v SharedKernelu |
 | Domain Service | Koordinuje 2+ agregáty bez toho, aby je propojila závislostí | Volá agregáty, které pak emitují events | Žije uvnitř BC; cross-BC koordinace patří do Application Service / ságy |
 | Factory | Tvoří agregát s validovaným počátečním stavem | Při vzniku obvykle nahraje první event (*OrderPlaced*) | Žije uvnitř BC; Factory pro cross-BC objekty neexistuje |
 | Module | Seskupuje všechny agregáty BC do jednoho balíčku | Definuje hranici, přes kterou putují events (Outbox) | 1 modul = 1 BC (preferovaná aplikace) |
@@ -1649,13 +1651,13 @@ u anémického modelu, který v sekci 08.03 padl jen krátce.
 - question: 'Kdy přesně se vyplatí Specification Pattern?'
   answer: 'Vyplatí se, když stejné nebo příbuzné pravidlo potřebujete na nejméně dvou místech, případně ho uplatňujete v doméně i v repozitáři přes <code>QuerySpecification</code>. Pravidlo použité jednou a o jednom řádku kódu nepotřebuje samostatnou třídu, patří inline. Hlavní test: má pravidlo doménové jméno, které tým používá v debatách (<em>premium customer</em>, <em>eligible for free shipping</em>)? Pokud ano, Specification tomu jménu dá kód. Třída pojmenovaná <code>OrderTotalGreaterThanSpec</code> je jen operátor a patří zpět do inline ifu. Detail v <a href="#spec-kdy">sekci Specification – Kdy použít</a>.'
 - question: 'Má Domain Service mít stav?'
-  answer: 'Ne. Domain Service je z definice <strong>stateless</strong> – žádné instance variables měnící se mezi voláními, žádná interní cache, žádný čítač. Se stavem se ztrácí idempotence a bezpečnost při souběhu. Závislosti jsou ale jiné téma než stav a odpověď na ně kategorická není: <code>Mailer</code> nebo HTTP klient službu skutečně posouvají do Application či Infrastructure vrstvy, u repozitáře se zdroje rozcházejí. Khorikov připouští <em>impure</em> doménovou službu, Noback umísťuje rozhraní repozitáře přímo do Domain vrstvy. Vodítko: nejdřív zvažte, jestli data nemá dodat volající; když je jinak nezískáte, závislost na doménovém rozhraní je přijatelná. Detail v <a href="#ds-priklad">sekci MoneyTransferService</a> a <a href="#ds-srovnani">srovnávací tabulce</a>.'
+  answer: 'Ne. Domain Service je z definice <strong>stateless</strong> – žádné instance variables měnící se mezi voláními, žádná interní cache, žádný čítač. Se stavem se ztrácí předvídatelnost (výsledek závisí na předchozích voláních) a bezpečnost při souběhu. Závislosti jsou ale jiné téma než stav a odpověď na ně kategorická není: <code>Mailer</code> nebo HTTP klient službu skutečně posouvají do Application či Infrastructure vrstvy, u repozitáře se zdroje rozcházejí. Khorikov připouští <em>impure</em> doménovou službu, Noback umísťuje rozhraní repozitáře přímo do Domain vrstvy. Vodítko: nejdřív zvažte, jestli data nemá dodat volající; když je jinak nezískáte, závislost na doménovém rozhraní je přijatelná. Detail v <a href="#ds-priklad">sekci MoneyTransferService</a> a <a href="#ds-srovnani">srovnávací tabulce</a>.'
 - question: 'Factory metoda nebo Factory class – jak se rozhodnout?'
   answer: 'Výchozí volbou je <strong>named constructor</strong> (statická metoda na agregátu). Vernon (2013) staví v kapitole 11 <em>Factories</em> do popředí factory metodu na kořeni agregátu a samostatnou factory řeší až jako druhou možnost na úrovni service. PHP podobu s privátním konstruktorem popsal Mathias Verraes v textu <em>Named Constructors in PHP</em> (2014). Samostatná Factory class přichází na řadu, když vznik agregátu vyžaduje DI závislosti – typicky <code>CartRepository</code>, <code>PricingService</code>, <code>ClockInterface</code>, externí lookup. Jednu službu jde statické metodě předat parametrem, s několika závislostmi by je ale musel shánět každý volající. Factory class bez jediné DI závislosti, která jen volá <code>new Order(...)</code>, je redundantní vrstva a patří smazat. Detail v <a href="#fac-class">sekci Factory class</a>.'
 - question: 'Jak vynutit hranice mezi Moduly v PHP projektu?'
-  answer: 'Samotná konvence nevydrží – vývojář pod tlakem „udělej rychle“ přidá cross-BC import za pět minut. Spolehlivé vynucení vyžaduje <strong>nástroj v CI</strong>: <a href="https://github.com/phparkitect/arkitect" target="_blank" rel="noopener">phparkitect</a> nebo <a href="https://github.com/deptrac/deptrac" target="_blank" rel="noopener">deptrac</a>. Pravidla typu „App\\Ordering nesmí závisět na App\\Billing“ nebo „App\\Ordering\\Domain nesmí volat EntityManager“ při porušení shodí CI build. Stojí to jeden konfigurační soubor a modulární organizace přežije i pátého nového vývojáře. Detail v <a href="#mod-phparkitect">sekci Architecture testing</a>.'
+  answer: 'Samotná konvence nevydrží – vývojář pod tlakem „udělej rychle“ přidá cross-BC import za pět minut. Spolehlivé vynucení vyžaduje <strong>nástroj v CI</strong>: <a href="https://github.com/phparkitect/arkitect" target="_blank" rel="noopener">phparkitect</a> nebo <a href="https://github.com/deptrac/deptrac" target="_blank" rel="noopener">deptrac</a>. Pravidla typu „App\Ordering nesmí závisět na App\Billing“ nebo „App\Ordering\Domain nesmí volat EntityManager“ při porušení shodí CI build. Stojí to jeden konfigurační soubor a modulární organizace přežije i pátého nového vývojáře. Detail v <a href="#mod-phparkitect">sekci Architecture testing</a>.'
 - question: 'Jak má vypadat namespace třídy, která sedí na hranici dvou Bounded Contextů?'
-  answer: 'V čistém DDD <strong>žádná třída na hranici dvou BC nesedí</strong>. Takový případ signalizuje, že hranice je špatně nakreslená nebo že potřebujete <a href="/context-mapping">Anti-Corruption Layer</a> (ACL). Konkrétní řešení: v každém BC žije <em>vlastní</em> typ s vlastním namespace. <code>App\\Ordering\\Domain\\ValueObject\\CustomerId</code> v Ordering kontextu, <code>App\\Billing\\Domain\\ValueObject\\CustomerId</code> v Billing kontextu, případně mapování přes events. Pokud opravdu existuje univerzální koncept (<code>Money</code>, <code>Currency</code>, <code>Country</code>), patří do <strong>SharedKernel</strong> – ale tento balíček musí být záměrně malý, stabilní a s dohodou všech týmů. Souvisí <a href="#mod-bc">Modul jako Bounded Context</a>.'
+  answer: 'V čistém DDD <strong>žádná třída na hranici dvou BC nesedí</strong>. Takový případ signalizuje, že hranice je špatně nakreslená nebo že potřebujete <a href="/context-mapping">Anti-Corruption Layer</a> (ACL). Konkrétní řešení: v každém BC žije <em>vlastní</em> typ s vlastním namespace. <code>App\Ordering\Domain\ValueObject\CustomerId</code> v Ordering kontextu, <code>App\Billing\Domain\ValueObject\CustomerId</code> v Billing kontextu, případně mapování přes events. Pokud opravdu existuje univerzální koncept (<code>Money</code>, <code>Currency</code>, <code>Country</code>), patří do <strong>SharedKernel</strong> – ale tento balíček musí být záměrně malý, stabilní a s dohodou všech týmů. Souvisí <a href="#mod-bc">Modul jako Bounded Context</a>.'
 - question: 'Lze Specification a Domain Service kombinovat?'
   answer: 'Ano, v praxi se kombinují často. Domain Service obvykle koordinuje 2+ agregáty a jedno z rozhodnutí přitom nese Specification – typicky „může tato objednávka projít k expedici?“ = kompozice <code>HasBeenPaid AND ItemsInStock AND NotInBlacklist</code>. Domain Service tu specifikaci instancuje a volá <code>isSatisfiedBy()</code>, podle výsledku zavolá metodu na agregátu. Vzory se vzájemně doplňují: Specification je <em>pravidlo</em>, Domain Service je <em>akce</em>, která pravidlo aplikuje na 2+ agregáty. Detail v <a href="#vztahy">sekci 08.06 Vztah těchto vzorů</a>.'
 :::

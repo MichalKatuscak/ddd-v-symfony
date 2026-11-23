@@ -7,7 +7,7 @@ meta_description: "Praktické příklady DDD v Symfony 8: e-commerce, blog a spr
 meta_keywords: "DDD příklady, Symfony ukázky, bounded contexts, doménové modely, agregáty, e-commerce DDD, blog DDD, vertikální slice architektura, praktické implementace, ukázky kódu, reálné projekty"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Praktické příklady
 schema_type: TechArticle
 schema_headline: "Praktické příklady Domain-Driven Design v Symfony"
@@ -44,12 +44,12 @@ composer require \
     doctrine/orm doctrine/doctrine-bundle doctrine/doctrine-migrations-bundle
 :::
 
-Seznam nevypadá minimalisticky, každá položka ale odpovídá jedné kapitole.
+Seznam nevypadá minimalisticky, každá položka ale má důvod v některé z kapitol.
 `doctrine-messenger` dodává transport `doctrine://default`. Bez `serializer`
 a `property-access` neprojde outbox, bez `egulias/email-validator` shodí
 `Assert\Email` s `VALIDATION_MODE_STRICT` každý dispatch. A bez
 `migrations-bundle` nespustíte ani jednu migraci z kapitoly o Outboxu.
-`twig-bundle` a `form` potřebují kontrolery, které vracejí HTML. Ty z kapitoly o CQRS
+Kontrolery, které vracejí HTML, potřebují `twig-bundle` a `form`. Ty z kapitoly o CQRS
 volají `createForm()` a `render()`. Kdo staví jen JSON API, obejde se bez nich.
 `expression-language` je naopak povinný, jakmile v projektu leží `PolicyEvaluator`
 z kapitoly o autorizaci. Komponentu bere jako výchozí hodnotu parametru, takže bez
@@ -183,7 +183,7 @@ src/
 │   │   ├── ValueObject/CartId.php, ProductId.php, UserId.php
 │   │   ├── Event/ItemAddedToCart.php, CartCheckedOut.php, CheckedOutItem.php
 │   │   ├── Exception/EmptyCartException.php, CartAlreadyCheckedOutException.php
-│   │   └── Repository/CartRepository.php
+│   │   └── Repository/CartRepository.php, ProductRepository.php
 │   ├── Infrastructure/Repository/DoctrineCartRepository.php
 │   ├── AddItem/{Command, Controller}/  # Feature slice
 │   ├── GetCart/{Query, ViewModel}/     # Feature slice
@@ -205,8 +205,9 @@ namespace.
 
 ### Agregát Cart {#cart-aggregate}
 
-Agregát `Cart` hlídá pravidlo: u stejného `productId` navyšuje množství stávající
-položky místo přidání nové. Obě metody nesoucí invariant mají plné tělo, zbytek
+Agregát `Cart` hlídá tři pravidla: u stejného `productId` navyšuje množství stávající
+položky místo přidání nové, z prázdného košíku objednávka nevznikne a košík se odbaví
+jen jednou. Obě metody nesoucí invarianty mají plné tělo, zbytek
 zůstává kostrou:
 
 :::code{language="php" filename="src/Cart/Domain/Model/Cart.php (skeleton)"}
@@ -292,8 +293,8 @@ final readonly class AddItemToCartHandler
 }
 :::
 
-`ProductRepository` ve struktuře projektu výše nefiguruje záměrně: v Cart kontextu existuje
-jen jako rozhraní (port), implementaci dodává kontext Catalog, který ukázka vynechává.
+Rozhraní `ProductRepository` existuje v Cart kontextu jen jako port. Implementaci ve struktuře
+záměrně nemá, dodává ji kontext Catalog, který ukázka vynechává.
 
 Plnou CQRS implementaci s validací, autorizací a outboxem ukazují kapitoly [CQRS](/cqrs) a
 [Outbox Pattern](/outbox-pattern).
@@ -519,7 +520,7 @@ src/
 └── UserManagement/            # Bounded Context: Správa uživatelů
     ├── Domain/
     │   ├── Model/User.php           # Aggregate Root
-    │   ├── ValueObject/UserId.php, Email.php, HashedPassword.php
+    │   ├── ValueObject/UserId.php, UserName.php, Email.php, HashedPassword.php
     │   ├── Event/UserRegistered.php
     │   ├── Exception/DuplicateEmailException.php
     │   └── Repository/UserRepository.php
@@ -668,7 +669,7 @@ rozebírá navazující [Případová studie](/pripadova-studie).
 - question: Proč všechny tři příklady kombinují vertikální slice a CQRS?
   answer: 'Vertikální slice určuje, jak kód organizovat (podle feature); CQRS odděluje čtení od zápisu. Doplňují se: každá feature má vlastní command nebo query handler. Command pracuje s agregátem, query vrací ViewModel pro odpověď. Kombinace se v ukázkách opakuje záměrně. Výjimkou je kontext Ordering v e-shopu, který drží vrstvy, aby seděl s kanonickým kódem z kapitoly o Outboxu; podobné členění podle případů užití s CQRS sběrnicí drží i veřejné referenční projekty, například <code>CodelyTV/php-ddd-example</code>.'
 - question: Lze strukturu z těchto příkladů přímo převzít do produkčního projektu?
-  answer: 'Ukázky jsou záměrně zjednodušené – chybí jim autentizace, autorizace, transakční koordinace mezi agregáty, retry logika a komplexnější doménová pravidla. Převzít lze principy: oddělení doménové a infrastrukturní vrstvy, členění podle funkcí a CQRS sběrnici. Adresářová struktura slouží jako výchozí šablona; rozšiřuje se podle reálných potřeb projektu. Doporučená dlouhodobá architektura v kapitole <a href="/implementace-v-symfony">Implementace v Symfony 8</a>.'
+  answer: 'Ukázky jsou záměrně zjednodušené – chybí jim úplná autentizace a autorizace, transakční koordinace mezi agregáty, retry logika a komplexnější doménová pravidla. Převzít lze principy: oddělení doménové a infrastrukturní vrstvy, členění podle funkcí a CQRS sběrnici. Adresářová struktura slouží jako výchozí šablona; rozšiřuje se podle reálných potřeb projektu. Doporučená dlouhodobá architektura v kapitole <a href="/implementace-v-symfony">Implementace v Symfony 8</a>.'
 - question: Kde najdu plnou implementaci agregátu se všemi metodami?
   answer: 'V kapitolách <a href="/navrh-agregatu">Návrh agregátu</a> (kompletní agregát Order s invariantami, optimistickým zámkem, doménovými událostmi a Doctrine mappingem) a <a href="/implementace-v-symfony">Implementace v Symfony 8</a> (agregát User se Symfony Security, custom typy pro hodnotové objekty, repozitář s outbox patternem).'
 - question: Proč mají blog a správa uživatelů jen jeden Bounded Context?

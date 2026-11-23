@@ -7,7 +7,7 @@ meta_description: "Jak připravit, vést a vyhodnotit workshop Event Storming a 
 meta_keywords: "Event Storming, Domain Storytelling, Alberto Brandolini, Stefan Hofer, Henning Schwentner, Domain Discovery, DDD workshop, Big Picture, Process Level, Design Level, Pivotal Event, Hot Spot, Bounded Context"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-28
+modified: "2026-11-22"
 breadcrumb_name: Event Storming
 schema_type: TechArticle
 schema_headline: "Event Storming a Domain Storytelling – workshop pro objevení domény"
@@ -111,7 +111,7 @@ Bez přípravy workshop nefunguje:
 
 ### 04.04.2 Postup workshopu (zkrácená varianta, 2–4 hodiny) {#bp-postup}
 
-1. **(10 min) Brief a startovací event.** Facilitátor v 5 minutách vysvětlí pravidla: oranžová = co se stalo, minulý čas, lepit kamkoliv. Pak workshop odstartuje tím, že napíše první event, o kterém ví, že nastává v doméně, a nalepí ho doprostřed stěny, například `OrderPlaced`.
+1. **(10 min) Brief a startovací event.** Facilitátor v 5 minutách vysvětlí pravidla: oranžová = co se stalo, minulý čas, lepit kamkoliv. Pak odstartuje workshop: napíše první event, o kterém ví, že nastává v doméně, a nalepí ho doprostřed stěny, například `OrderPlaced`.
 2. **(20–30 min) Chaotic exploration.** Každý dostane zhruba 15 oranžových stickies a píše události, které ho napadnou. **Lepí kamkoliv** bez pořadí. Chaos je záměrný: lidé si mají vzpomenout na všechno, ne hned strukturovat. Facilitátor sbírá poznámky a tlačí lidi: „a co se stane potom? a předtím?“.
 3. **(30 min) Enforcing the timeline.** Facilitátor začne přesouvat eventy doleva (dříve) a doprava (později). Vznikne časová osa. Účastníci do toho mluví: „ne, refund je až po reklamaci, posuň to“. Duplicitní eventy se slučují, ale jen se souhlasem účastníků.
 4. **(30–45 min) Pivotal Events.** Facilitátor identifikuje *zlomové body*, tedy eventy, kolem kterých se přirozeně sdružuje skupina ostatních. V e-shopu typicky: `CustomerRegistered`, `OrderPlaced`, `PaymentSucceeded`, `ShipmentDispatched`, `OrderClosed`. Každý se označí svislou čarou přes celou výšku stěny; čáry rozdělí časovou osu na úseky. Typicky 3–7 pivotal events.
@@ -301,7 +301,7 @@ final class Order extends AggregateRoot
         $this->items[] = new OrderItem($productId, $quantity, $unitPrice);
     }
 
-    public function confirm(): void
+    public function confirm(?\DateTimeImmutable $at = null): void
     {
         // Invariant z workshopu: confirm jen ze stavu Draft
         if ($this->status !== OrderStatus::Draft) {
@@ -317,7 +317,7 @@ final class Order extends AggregateRoot
         }
 
         $this->status = OrderStatus::Confirmed;
-        $this->record(new OrderConfirmed($this->id, $this->customerId, new \DateTimeImmutable()));
+        $this->record(new OrderConfirmed($this->id, $this->customerId, $at ?? new \DateTimeImmutable()));
     }
 
     // Náčrt z workshopu bez zámku ságy; kanonický přechod viz Návrh agregátu.
@@ -331,6 +331,11 @@ final class Order extends AggregateRoot
             );
         }
 
+        // Opakované storno není chyba volajícího, jen už není co dělat.
+        if ($this->status === OrderStatus::Cancelled) {
+            return;
+        }
+
         $this->status = OrderStatus::Cancelled;
         $this->record(new OrderCancelled($this->id, $this->customerId, $reason, $when));
     }
@@ -338,7 +343,7 @@ final class Order extends AggregateRoot
     public function totalAmount(): Money
     {
         if ($this->items === []) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         $total = Money::zero($this->items[0]->unitPrice->currency);
@@ -430,7 +435,7 @@ U domain story bez určeného rozsahu si polovina místnosti myslí, že popisuj
 2. **Čas.** AS-IS zachycuje, jak práce probíhá dnes. TO-BE, jak má probíhat po změně.
 3. **Čistota domény.** Pure příběh popisuje doménu bez softwaru, digitalized včetně systémů, které v ní figurují. Jeden obrázek je buď jedno, nebo druhé; míchat obojí nelze.
 
-Typická cesta projektu vede třemi příběhy. Jemný AS-IS pure ukáže, jak lidé pracují dnes. Hrubý AS-IS pure z toho udělá mapu. Jemný TO-BE digitalized popíše cílový stav i se softwarem. Trojici os se vyplatí napsat do rohu plátna dřív, než padne první šipka. Jinak se o ni skupina pohádá v půlce příběhu.
+Typická cesta projektu vede třemi příběhy. Hrubý AS-IS pure dá přehled celého procesu. Jemný AS-IS pure rozepíše bolavý úsek. Jemný TO-BE digitalized popíše cílový stav i se softwarem. Trojici os se vyplatí napsat do rohu plátna dřív, než padne první šipka. Jinak se o ni skupina pohádá v půlce příběhu.
 
 ### 04.07.3 Konkrétní příklad – proces objednávky v e-shopu {#ds-priklad}
 
@@ -450,7 +455,7 @@ Sedm vět, sedm čísel. Kroky 3, 6 a 7 se kreslí dvěma šipkami (od actora k 
 
 | Kritérium | Event Storming | Domain Storytelling |
 |---|---|---|
-| Velikost skupiny | 15–30 pro Big Picture, 4–8 pro Process Modelling | Malá: vypravěč, posluchači, moderátor s modelářem |
+| Velikost skupiny | 15–30 pro Big Picture, 5–15 pro Process Modelling | Malá: vypravěč, posluchači, moderátor s modelářem |
 | Doba trvání | 2–8 h | Jedno kratší sezení na příběh |
 | Šíře záběru | Celý systém / podstatná část | Jeden konkrétní proces |
 | Hloubka záběru | Mělký, ale široký | Hluboký, ale úzký |
@@ -839,7 +844,7 @@ Po prvním Event Stormingu typicky následuje implementace prvního Bounded Cont
 
 :::faq{}
 - question: Kolik lidí by mělo být na Event Storming workshopu?
-  answer: 'Primární zdroje uvádějí pro Big Picture 15–30 lidí, typicky 25–30. Velká skupina není chyba: u dostatečně dlouhé stěny se sama rozpadne na hloučky, které pracují paralelně, a facilitátor je průběžně stahuje k celku. Menší sestava kolem deseti lidí (2–4 doménoví experti, 3–5 vývojářů, PM, facilitátor) se uřídí snadněji, je to ale kompromis: část pohledů na doménu v místnosti chybí. Pro Process Modelling a Software Design stačí 4–8 lidí; tam jde o detail jednoho BC. Detailní rozpis v <a href="#big-picture">sekci 04.04</a>.'
+  answer: 'Primární zdroje uvádějí pro Big Picture 15–30 lidí, typicky 25–30. Velká skupina není chyba: u dostatečně dlouhé stěny se sama rozpadne na hloučky, které pracují paralelně, a facilitátor je průběžně stahuje k celku. Menší sestava kolem deseti lidí (2–4 doménoví experti, 3–5 vývojářů, PM, facilitátor) se uřídí snadněji, je to ale kompromis: část pohledů na doménu v místnosti chybí. Pro Process Modelling uvádí Brandolini 5–15 lidí podle složitosti procesu, pro Software Design stačí 4–8; obojí jde do detailu jednoho BC. Detailní rozpis v <a href="#big-picture">sekci 04.04</a>.'
 - question: Dá se Event Storming dělat online?
   answer: 'Záleží na formátu a autor techniky je v tom vyhraněný. Brandolini v textu <em>Remote EventStorming</em> (2020) považuje Software Design online za dobře proveditelný, Process Modelling za podmínečně proveditelný (půlden, 5–15 lidí, každá třetí session naživo) a k Big Picture píše doslova „Don&#39;t even try“. Online mizí paralelní konverzace u části stěny, řeč těla i celodenní ponoření. Když jinou možnost nemáte, dělejte online Big Picture jako vědomý kompromis: breakout místnosti pro paralelní diskuse, kratší bloky, přestávky každou hodinu. Postup je v <a href="#bp-online">sekci 04.04.5</a>.'
 - question: Jak vést hot spoty během workshopu?

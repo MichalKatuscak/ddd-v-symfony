@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DDD Reference | DDD Symfony 8{% endblock %}
+{% block meta_description %}Glossary, resources and notes on Domain-Driven Design: a glossary of terms, a cheat sheet, recommended literature (Evans, Vernon, Fowler), and the relationship between DDD and AI tools.{% endblock %}
+{% block breadcrumb_name %}Reference{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "DDD Reference",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · REFERENCE',
+        hub_h_main: 'Reference,',
+        hub_h_em: 'glossary and notes alongside the main text.',
+        hub_deck: 'Everything that did not fit into the chapters but makes them easier to read. The <strong>glossary</strong> defines the terms the guide uses consistently. The <strong>cheat sheet</strong> summarizes the pattern decision tree and the Symfony ↔ DDD mapping. <strong>Resources</strong> list the primary literature behind the text. <strong>DDD and AI</strong> summarizes what Eric Evans, Martin Fowler, Kent Beck, and David Heinemeier Hansson say about the relationship.',
+        hub_meta: [
+            { k: 'Items', v: extras|length },
+            { k: 'Reading', v: 'varies' },
+            { k: 'Purpose', v: 'companion to the main text' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'APPENDIX',
+        hub_part_title: 'Glossary · cheat sheet · resources · AI',
+        hub_part_sub: 'vocabulary and context',
+        hub_chapters: hub_chapters,
+        hub_extras: extras
+    } only %}
+{% endblock %}

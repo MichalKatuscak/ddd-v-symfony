@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}About the Author – Michal Katuščák | DDD Symfony{% endblock %}
+
+{% block meta_description %}Michal Katuščák – a PHP/React developer with 13 years of commercial development and the author of the guide to Domain-Driven Design in Symfony 8. A short professional profile and contacts.{% endblock %}
+
+{% block meta_keywords %}Michal Katuščák, PHP developer, Symfony, DDD guide, author{% endblock %}
+
+{% block breadcrumb_name %}About the author{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "inLanguage": "en",
+    "mainEntity": {
+        "@type": "Person",
+        "name": "Michal Katuščák",
+        "url": "https://www.katuscak.cz/",
+        "jobTitle": "PHP/React developer",
+        "description": "PHP/React developer with 13+ years of commercial development. Author of the DDD in Symfony 8 guide.",
+        "image": "{{ app.request.schemeAndHttpHost }}/img/author.webp",
+        "sameAs": [
+            "https://blog.katuscak.cz/",
+            "https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/"
+        ]
+    },
+    "url": "{{ url('about') }}"
+}
+</script>
+{% endblock %}
+
+{% block body %}
+<article class="article">
+    {% include '_partials/article_head.html.twig' with {
+        category: 'About the guide',
+        title: 'About the author',
+        deck: 'The guide grew out of an in-depth study of Domain-Driven Design. A short profile of who writes it and why.',
+        author: 'M. Katuščák'
+    } %}
+
+    {% include '_partials/article_toc.html.twig' %}
+
+    <div class="art-body">
+        <section class="bio-card" aria-label="Author profile">
+            <img
+                src="{{ asset('img/author.webp') }}"
+                alt="Michal Katuščák – PHP/React developer"
+                class="bio-photo"
+                width="160"
+                height="160"
+                loading="eager"
+            >
+            <div class="bio-meta">
+                <div class="bio-name">Michal Katuščák</div>
+                <div class="bio-role">PHP / React developer · České Budějovice, Czech Republic</div>
+                <ul class="bio-links">
+                    <li><a href="https://www.katuscak.cz/" target="_blank" rel="noopener noreferrer">katuscak.cz</a></li>
+                    <li><a href="https://blog.katuscak.cz/" target="_blank" rel="noopener noreferrer">blog.katuscak.cz</a></li>
+                    <li><a href="https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="experience" aria-labelledby="experience-heading">
+            <h2 id="experience-heading" class="h-section"><span class="h-num">A</span> Commercial experience</h2>
+            <p>
+                Thirteen years of commercial web application development. Six years as an employee – internal
+                systems, CRM, e-shops. Freelance since 2019, mostly on projects where domain complexity meets
+                pressure to ship fast. That combination is what led to a systematic interest in Domain-Driven Design.
+            </p>
+        </section>
+
+        <section id="why" aria-labelledby="why-heading">
+            <h2 id="why-heading" class="h-section"><span class="h-num">B</span> Why this guide</h2>
+            <p>
+                Material on Domain-Driven Design exists, but it is scattered across books, blog posts,
+                and conference talks. The goal of this guide is to <em>bring it together into one
+                continuous text</em> that you can read over a week of evenings and then come back to as a reference.
+                The focus is PHP 8.4+ and Symfony 8, so every pattern comes with code you can run
+                in a current Symfony project.
+            </p>
+            <p>
+                The guide was first written in Czech. The whole book is available in English; only the video course
+                is in Czech and is marked <span class="cs-mark">CZ</span>.
+            </p>
+            <p>
+                The content was created in collaboration with <strong>Claude Code</strong> by Anthropic. AI helps
+                with structure, code samples, and wording; the author reads, corrects and verifies every chapter
+                against the primary sources (Evans 2003, Vernon 2013). Final responsibility for the content lies
+                with the author.
+            </p>
+        </section>
+    </div>
+</article>
+{% endblock %}

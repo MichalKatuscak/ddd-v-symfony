@@ -3,6 +3,7 @@
 // skryje hesla, jejichž termín (CZ i EN) neodpovídá dotazu, a schová prázdné
 // sekce. Bez diakritiky a bez ohledu na velikost písmen.
 // ──────────────────────────────────────────────────────────────────────────
+import { termCount } from './i18n.js';
 
 (function () {
   const root = document.querySelector('[data-glossary]');
@@ -29,8 +30,7 @@
   function setCount(visible) {
     if (!countEl) return;
     const n = visible;
-    const word = n === 1 ? 'pojem' : (n >= 2 && n <= 4 ? 'pojmy' : 'pojmů');
-    countEl.textContent = n + ' ' + word + (n < total ? ' z ' + total : '');
+    countEl.textContent = termCount(n, total);
   }
 
   function apply() {

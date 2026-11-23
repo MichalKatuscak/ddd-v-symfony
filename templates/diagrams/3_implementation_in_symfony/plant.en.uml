@@ -1,0 +1,145 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+package "Presentation Layer" {
+  class Controller {
+    + action(Request request): Response
+  }
+  class Form {
+    + buildForm()
+    + handleRequest(Request request)
+  }
+  class ViewModel {
+    + data
+  }
+}
+
+package "Application Layer" {
+  class CommandBus {
+    + dispatch(Command command)
+  }
+  class Command {
+    + properties
+  }
+  class CommandHandler {
+    + __invoke(Command command)
+  }
+  class QueryBus {
+    + dispatch(Query query)
+  }
+  class Query {
+    + properties
+  }
+  class QueryHandler {
+    + __invoke(Query query): ViewModel
+  }
+}
+
+package "Domain Layer" {
+  class Entity {
+    - EntityId id
+    + methods()
+  }
+  class ValueObject {
+    - value
+    + equals(ValueObject vo): bool
+  }
+  class AggregateRoot {
+    - EntityId id
+    - Collection entities
+    - array events
+    + applyDomainEvent()
+    + releaseEvents(): array
+  }
+  class DomainEvent {
+    - occurredAt
+    + properties
+  }
+  interface Repository {
+    + findById(EntityId id): Entity
+    + save(AggregateRoot ar): void
+  }
+  class DomainService {
+    + performDomainOperation()
+  }
+}
+
+package "Infrastructure Layer" {
+  class DoctrineRepository {
+    - EntityManagerInterface entityManager
+    + findById(EntityId id): Entity
+    + save(AggregateRoot ar): void
+  }
+  class EventDispatcher {
+    + dispatch(DomainEvent event)
+  }
+}
+
+' Relationships between layers
+Controller --> CommandBus : dispatch
+Controller --> QueryBus : dispatch
+Controller --> Form : creates
+Form --> Command : maps to
+QueryHandler --> ViewModel : returns
+
+CommandBus --> CommandHandler : routes to
+CommandHandler --> Repository : uses
+CommandHandler --> DomainService : uses
+QueryBus --> QueryHandler : routes to
+QueryHandler --> Repository : uses
+
+AggregateRoot --|> Entity : extends
+AggregateRoot o-- Entity : contains
+AggregateRoot ..> DomainEvent : creates
+Entity ..> ValueObject : uses
+Repository ..> AggregateRoot : manages
+DomainService ..> Entity : operates on
+DomainService ..> ValueObject : uses
+
+DoctrineRepository ..|> Repository : implements
+DoctrineRepository --> EventDispatcher : uses
+
+note right of Entity
+  Bounded Contexts:
+  - UserManagement
+    - Domain/Model/User.php
+  - Ordering
+    - Domain/Model/Order.php
+    - Domain/Model/OrderItem.php
+end note
+
+note right of ValueObject
+  ValueObjects:
+  - UserId.php
+  - Email.php
+  - OrderId.php
+  - Money.php
+end note
+
+note right of DoctrineRepository
+  Implementations:
+  - DoctrineUserRepository
+  - DoctrineOrderRepository
+end note
+
+note as ProjectStructure
+  Project structure:
+  src/
+  ├── UserManagement/
+  │   ├── Domain/
+  │   │   ├── Model/
+  │   │   ├── ValueObject/
+  │   │   ├── Event/
+  │   │   └── Repository/
+  │   ├── Infrastructure/
+  │   ├── Registration/
+  │   └── Profile/
+  ├── Ordering/
+  │   ├── Domain/
+  │   ├── Infrastructure/
+  │   ├── Checkout/
+  │   └── OrderHistory/
+  └── Shared/
+end note
+
+@enduml

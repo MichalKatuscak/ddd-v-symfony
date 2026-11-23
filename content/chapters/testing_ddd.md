@@ -7,7 +7,7 @@ meta_description: "Testování DDD kódu v Symfony: unit testy agregátů, integ
 meta_keywords: "testování DDD, PHPUnit, unit testy, integrační testy, funkční testy, InMemory repozitář, test doubles, doménové události, Deptrac, phparkitect, KernelTestCase, WebTestCase, Symfony testy, testovací pyramida, coverage, messenger-test, async testování"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Testování DDD
 schema_type: TechArticle
 schema_headline: "Testování DDD kódu v Symfony"
@@ -173,15 +173,13 @@ final class EmailTest extends TestCase
         $this->assertFalse($email1->equals($email2));
     }
 
-    public function testImmutabilityViaNewInstance(): void
+    public function testValueCannotBeModified(): void
     {
-        $original = new Email('jan@example.com');
-        // Hodnotové objekty jsou neměnné – změna vyžaduje novou instanci
-        $different = new Email('petr@example.com');
+        $email = new Email('jan@example.com');
 
-        $this->assertSame('jan@example.com', $original->value);
-        $this->assertSame('petr@example.com', $different->value);
-        $this->assertFalse($original->equals($different));
+        // Hodnotové objekty jsou neměnné – změna vyžaduje novou instanci
+        $this->expectException(\Error::class);
+        $email->value = 'petr@example.com';
     }
 }
 :::
@@ -510,13 +508,13 @@ final class OrderEventsTest extends \PHPUnit\Framework\TestCase
         $order      = Order::place($orderId, $customerId);
         $order->addItem(ProductId::generate(), 3, new Money(25000, Currency::CZK));
 
-        $events       = $order->releaseEvents();
-        $createdEvent = $this->assertSingleEventOfType(OrderPlaced::class, $events);
+        $events      = $order->releaseEvents();
+        $placedEvent = $this->assertSingleEventOfType(OrderPlaced::class, $events);
 
         // Ověření dat události
-        $this->assertTrue($orderId->equals($createdEvent->orderId));
-        $this->assertTrue($customerId->equals($createdEvent->customerId));
-        $this->assertNotNull($createdEvent->occurredAt);
+        $this->assertTrue($orderId->equals($placedEvent->orderId));
+        $this->assertTrue($customerId->equals($placedEvent->customerId));
+        $this->assertNotNull($placedEvent->occurredAt);
     }
 
     public function testNoOrderConfirmedEventWhenOrderNotConfirmed(): void
@@ -619,9 +617,10 @@ final class OrderEventSourcingTest extends TestCase
 :::
 :::
 
-Druhý test hlídá pravidlo, které stavově ukládaný agregát nemá jak porušit: neúspěšná operace nesmí
-nechat v bufferu událost. Kdyby `confirm()` nahrál `OrderConfirmed` ještě před kontrolou invariantu,
-repozitář by událost při nejbližším uložení zapsal do streamu a historie by tvrdila něco, co se nestalo.
+Druhý test hlídá pravidlo, které u event-sourced agregátu váží víc než u stavově ukládaného: neúspěšná
+operace nesmí nechat v bufferu událost. Událost je zde samotný stav. Kdyby `confirm()` nahrál
+`OrderConfirmed` ještě před kontrolou invariantu, repozitář by událost při nejbližším uložení
+zapsal do streamu a historie by tvrdila něco, co se nestalo.
 
 ## 17.04 Test doubles a InMemory repozitáře {#test-doubles}
 
@@ -673,8 +672,8 @@ use App\UserManagement\Domain\ValueObject\Email;
 use App\UserManagement\Domain\Repository\UserRepository;
 
 /**
- * InMemory implementace UserRepository pro unit a integrační testy.
- * Simuluje chování Doctrine repozitáře bez potřeby databáze.
+ * InMemory implementace UserRepository pro testy, které běží bez databáze.
+ * Simuluje chování Doctrine repozitáře v paměti.
  */
 final class InMemoryUserRepository implements UserRepository
 {
@@ -1254,7 +1253,7 @@ final class RegistrationControllerTest extends WebTestCase
 
         $this->assertResponseIsUnprocessable();
 
-        // Tělo má strukturu Problem Details (RFC 7807), porušení nese klíč `violations`.
+        // Tělo má strukturu Problem Details (RFC 9457, dříve RFC 7807), porušení nese klíč `violations`.
         $responseData = json_decode($client->getResponse()->getContent(), true);
 
         $this->assertArrayHasKey('violations', $responseData);
@@ -1333,7 +1332,7 @@ framework:
 :::
 
 Ukázky v této sekci počítají s posluchačem `UserRegistered`, který na `command.bus` odešle příkaz
-`SendWelcomeEmail`. Příkaz směruje řádek `App\UserManagement\Application\Message\SendWelcomeEmail: async_commands`
+`SendWelcomeEmail`. Příkaz směruje řádek `App\UserManagement\Application\Command\SendWelcomeEmail: async_commands`
 doplněný do `framework.messenger.routing` z kapitoly [CQRS](/cqrs#messenger-config-heading).
 
 Transport vystavuje `getSent()`, `getAcknowledged()` a `reset()`. Úklid ale obstará framework:
@@ -1353,7 +1352,7 @@ declare(strict_types=1);
 
 namespace App\Tests\UserManagement\Functional;
 
-use App\UserManagement\Application\Message\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class RegisterUserDispatchTest extends WebTestCase
@@ -1417,7 +1416,7 @@ declare(strict_types=1);
 
 namespace App\Tests\UserManagement\Functional;
 
-use App\UserManagement\Application\Message\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Messenger\Test\InteractsWithMessenger;
 
@@ -1452,8 +1451,8 @@ final class RegisterUserFlowTest extends WebTestCase
 
 ### Test idempotence handleru
 
-Asynchronní transport doručuje zprávy v režimu at-least-once: po pádu workera dorazí tatáž
-zpráva podruhé. Handler proto musí být idempotentní: dvojí zpracování smí vyvolat jen jeden efekt.
+Asynchronní transport doručuje zprávy v režimu at-least-once: po pádu workera může tatáž
+zpráva dorazit podruhé. Handler proto musí být idempotentní: dvojí zpracování smí vyvolat jen jeden efekt.
 Deduplikační mechanismus popisuje [Idempotent Inbox](/outbox-pattern#inbox), kde se záznam ukládá
 pod dvojicí `eventId` (UUID v7) a `consumer`. Test je krátký: zavolá handler dvakrát se stejnou
 zprávou a spočítá efekty.
@@ -1470,8 +1469,8 @@ namespace App\Tests\UserManagement\Application;
 
 use App\Tests\Double\InMemoryInboxRepository;
 use App\Tests\Double\SpyMailer;
-use App\UserManagement\Application\Message\SendWelcomeEmail;
-use App\UserManagement\Application\MessageHandler\SendWelcomeEmailHandler;
+use App\UserManagement\Application\Command\SendWelcomeEmail;
+use App\UserManagement\Application\Command\SendWelcomeEmailHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -1702,7 +1701,7 @@ je ale opačně: kde je pokrytí nízké, leží kód, který nikdo netestuje, a
 ### Pokrytí po vrstvách – co kde testovat
 
 - **Doménová vrstva (Domain)** – testuje se beze zbytku. Leží tu veškerá doménová logika a každý invariant, každá validace i každé pravidlo má mít vlastní test. Nepokrytý řádek v doméně je otázka, ne statistika.
-- **Aplikační vrstva (Application)** – unit testy handlerů s InMemory repozitáři. Nepokryté zůstávají hlavně technické větve: logování, mapování výjimek na HTTP kódy.
+- **Aplikační vrstva (Application)** – unit testy handlerů s InMemory repozitáři. Nepokryté zůstávají hlavně technické větve: logování a překlad výjimek.
 - **Infrastrukturní vrstva (Infrastructure)** – integrační testy tam, kde je vlastní kód. Dotazy repozitářů, konverze typů a klienti externích API test potřebují; vygenerované Doctrine mapování ne.
 - **Prezentační vrstva (Presentation)** – funkční testy hlavního scénáře a nejdůležitějších chybových cest.
 
@@ -1807,6 +1806,8 @@ z [sekce o integračních testech](#integracni-testy):
         </testsuite>
         <testsuite name="Application">
             <directory>tests/*/Application</directory>
+            <!-- Feature slice si drží testy handlerů u sebe, ne pod Application/ -->
+            <directory>tests/*/*/Command</directory>
         </testsuite>
         <testsuite name="Integration">
             <directory>tests/*/Infrastructure</directory>

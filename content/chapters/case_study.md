@@ -7,7 +7,7 @@ meta_description: "Systém pro správu projektů v DDD krok za krokem: Bounded C
 meta_keywords: "případová studie DDD, Symfony projekt, bounded contexts, strategický design, taktický design, agregáty, doménové události, CQRS, kompletní implementace, analýza domény, návrh, vývoj, testování, reálný projekt, DDD v praxi"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Případová studie
 schema_type: TechArticle
 schema_headline: "Případová studie: Implementace DDD v Symfony"
@@ -223,7 +223,7 @@ dnešní. Volbu mezi synchronní a asynchronní integrací rozebírá
 [sekce 24.07.3](#trade-off-sync-acl-heading).
 
 Pro asynchronní integraci mezi kontexty slouží doménové události publikované přes Symfony Messenger.
-Konkrétní ukázka projekce, která naslouchá událostem ze tří kontextů, je v
+Konkrétní ukázka projekce, která naslouchá událostem ze dvou kontextů (ProjectManagement a TaskManagement), je v
 [sekci 24.06](#read-model).
 
 ### Taktický design a struktura projektu
@@ -273,7 +273,8 @@ src/
 │   │   │   └── ProjectStatus.php
 │   │   ├── Event/
 │   │   │   ├── ProjectCreated.php
-│   │   │   └── MemberAdded.php
+│   │   │   ├── MemberAdded.php
+│   │   │   └── MemberRemoved.php
 │   │   ├── Exception/         # Pojmenované doménové výjimky
 │   │   │   └── ProjectOwnerCannotBeRemovedException.php
 │   │   └── Repository/
@@ -311,7 +312,9 @@ src/
 │   │   ├── Port/              # Porty do jiných kontextů
 │   │   │   └── ProjectChecker.php
 │   │   ├── Exception/
+│   │   │   ├── AssigneeNotProjectMemberException.php
 │   │   │   ├── InvalidTaskStateTransitionException.php
+│   │   │   ├── ProjectNotFoundException.php
 │   │   │   └── TaskNotFoundException.php
 │   │   └── Repository/
 │   │       └── TaskRepository.php
@@ -381,8 +384,6 @@ src/
 └── SharedKernel/              # Sdílené komponenty
     ├── Domain/                # Sdílená doménová logika
     │   ├── AggregateRoot.php  # Bázová třída agregátu (record/releaseEvents)
-    │   ├── Exception/         # Výjimky
-    │   │   └── DomainException.php  # Základní doménová výjimka
     │   └── Bus/               # Rozhraní pro message bus
     │       ├── CommandBus.php   # Rozhraní pro command bus
     │       └── QueryBus.php     # Rozhraní pro query bus
@@ -410,7 +411,7 @@ Konkrétně:
   a pro seznam členů (`user_id_list`). Mapování je používá, ukázku jednoho typu
   má [Implementace v Symfony](/implementace-v-symfony#doctrine-custom-types).
 - **Repozitáře** obou agregátů. Jejich rozhraní jde odvodit z volajícího kódu:
-  `save()`, `findById()`, `findByMemberId()`, `all()`.
+  `save()`, `get()`, `findByMemberId()`, `all()`.
 - **Doménové výjimky** včetně pojmenovaných továren, na které se handlery odkazují.
 - **Kontrolery**. Strom je jmenuje, kapitola je neukazuje; návratovou hodnotu
   handleru si kontroler vytáhne z `HandledStamp`.
@@ -1717,7 +1718,7 @@ validaci, dotkne se to všech ostatních. Refaktor takto sdílené třídy je v 
 primitivní string by byl bezpečnější (každý kontext si validuje sám) za cenu duplikace. Pro monolit
 s jedinou nasazovací pipeline je sdílená třída pragmatičtější.
 
-### 3. Synchronní ACL přes port vs. asynchronní reakce na event {#trade-off-sync-acl-heading}
+### 3. Synchronní ověření přes port vs. asynchronní reakce na event {#trade-off-sync-acl-heading}
 
 **Otázka:** při přiřazení úkolu (`AssignTask`) musí **TaskManagement**
 ověřit, že přiřazovaný uživatel je členem projektu. Synchronní volání portu `ProjectChecker`, nebo
@@ -1821,7 +1822,7 @@ Z návrhu popsaného výše plyne deset bodů, které platí i mimo tuto studii.
    [Testování DDD](/testovani-ddd).
 8. **Read modely jako samostatný artefakt** – Oddělení write a read strany přes projekce ukázalo svou hodnotu, jakmile dataset překročil několik tisíc projektů. Hydratace agregátů pro účely výpisu je drahá; denormalizovaný read model ji z výpisu odstranil úplně a místo několika `JOIN`ů a stovek objektů zbyl jeden dotaz nad jednou tabulkou. Cenou byla eventual consistency, kterou tým ošetřil optimistickou aktualizací UI v kombinaci s read-your-writes pro kritické scénáře.
 9. **Doménová analýza předchází kódu** – Tři kroky Event Stormingu (sběr událostí, seskupení do subdomén, definice hranic) zafungovaly jako filtr proti předčasné technické dekompozici. Bez tohoto kroku by hranice kontextů kopírovaly databázové tabulky nebo obrazovkový tok, ne sémantické bloky domény. Dva dny u tabule jsou zlomek ceny, kterou má pozdější posun špatně vedené hranice.
-10. **Kompromisy zapisovat** – Ne každé rozhodnutí má jednu správnou odpověď. Sdílené třídy identifikátorů mezi kontexty, eventual consistency u auditu, synchronní ACL přes port – každá z těchto voleb má cenu, kterou tým přijal s vědomím alternativy. Záznam těchto rozhodnutí v dokumentaci (ADR) zachoval kontext pro pozdější refaktor; bez něj by se diskuse za půl roku opakovala.
+10. **Kompromisy zapisovat** – Ne každé rozhodnutí má jednu správnou odpověď. Sdílené třídy identifikátorů mezi kontexty, eventual consistency u auditu, synchronní ověření přes port – každá z těchto voleb má cenu, kterou tým přijal s vědomím alternativy. Záznam těchto rozhodnutí v dokumentaci (ADR) zachoval kontext pro pozdější refaktor; bez něj by se diskuse za půl roku opakovala.
 
 ## 24.09 Další četba {#further-reading}
 
@@ -1834,7 +1835,7 @@ Z návrhu popsaného výše plyne deset bodů, které platí i mimo tuto studii.
 
 :::faq{}
 - question: Jakou doménu případová studie popisuje?
-  answer: 'Systém pro správu projektů a úkolů: uživatelé vytvářejí projekty, přidávají úkoly, přiřazují je členům týmu, mění jejich stav a komentují je. Scénář je ilustrativní: tým, čísla i rozhodnutí jsou smyšlené a slouží jako souvislá ukázka návrhu. Doména je dostatečně bohatá, aby obsáhla strategické (context map) i taktické (agregát, doménová služba) vzory DDD, a přitom uchopitelná v rozsahu jedné kapitoly. Konkrétní požadavky v <a href="#requirements">sekci Požadavky</a>.'
+  answer: 'Systém pro správu projektů a úkolů: uživatelé vytvářejí projekty, přidávají úkoly, přiřazují je členům týmu, mění jejich stav a komentují je. Scénář je ilustrativní: tým, čísla i rozhodnutí jsou smyšlené a slouží jako souvislá ukázka návrhu. Doména je dostatečně bohatá, aby obsáhla strategické (Context Map) i taktické (agregát, doménová služba) vzory DDD, a přitom uchopitelná v rozsahu jedné kapitoly. Konkrétní požadavky v <a href="#requirements">sekci Požadavky</a>.'
 - question: Proč je systém rozdělen do pěti Bounded Contexts místo jednoho modelu?
   answer: 'Každý kontext má jinou sémantiku: UserManagement řeší identitu, ProjectManagement životní cyklus projektu, TaskManagement stavové přechody úkolů, CommentManagement komunikaci a ActivityTracking audit. Rozdělení odráží reálné doménové hranice a umožňuje vyvíjet každý kontext samostatně, s vlastním jazykem a vlastními invarianty. Sdílení jediného modelu by vedlo k přerostlému agregátu (God Aggregate) a ke kompromisům mezi sémanticky odlišnými oblastmi. Rozbor v <a href="#architecture">sekci Architektura</a>.'
 - question: Jak spolu Bounded Contexty komunikují?

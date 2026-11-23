@@ -1,13 +1,11 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Přístup odepřen | Architektura DDD v Symfony 8{% endblock %}
-{% block meta_description %}Přístup k této stránce není povolen.{% endblock %}
-
+{% block title %}{{ 'error.e403_page'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+{% block meta_description %}{{ 'error.e403_meta'|trans }}{% endblock %}
 {% block body %}
     {% include '_partials/error.html.twig' with {
         code: '403',
-        eyebrow: 'Přístup odepřen',
-        title: 'Sem se podívat nemůžete',
-        description: 'K této stránce nemáte oprávnění. Pokud si myslíte, že by to mělo být jinak, kontaktujte správce webu.'
+        eyebrow: 'error.e403_page'|trans,
+        title: 'error.e403_title'|trans,
+        description: 'error.e403_desc'|trans
     } only %}
 {% endblock %}

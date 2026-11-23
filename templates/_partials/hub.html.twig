@@ -24,19 +24,19 @@
             <header class="hub-a-sect-head">
                 <span class="hub-a-sect-num">{{ hub_part }}</span>
                 <h2 class="hub-a-sect-title">{{ hub_part_title }}</h2>
-                <span class="hub-a-sect-sub">{{ hub_part_sub }} · {{ hub_chapters|length }} kap.</span>
+                <span class="hub-a-sect-sub">{{ hub_part_sub }} · {{ hub_chapters|length }} {{ 'hub.chapters_short'|trans }}</span>
             </header>
             <div class="hub-a-grid">
                 {% for c in hub_chapters %}
                     <a class="hub-a-card" href="{{ path(c.route) }}" data-route="{{ c.route }}">
                         <span class="hub-a-card-n">{{ c.n }}</span>
                         <div class="hub-a-card-body">
-                            <div class="hub-a-card-t">{{ c.t }}</div>
+                            <div class="hub-a-card-t">{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark" title="{{ 'chapter.cs_only'|trans }}">CZ</span>{% endif %}</div>
                             <div class="hub-a-card-d">{{ c.d }}</div>
                         </div>
                         <div class="hub-a-card-meta">
-                            {% if ddd_chapter_videos(c.route)|filter(v => v.released) is not empty %}
-                                <span class="has-video-mark" title="Kapitola má díl ve videokurzu"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 0.5v7l6-3.5z"/></svg><span class="visually-hidden">(má video)</span></span>
+                            {% if ddd_locale() == 'cs' and ddd_chapter_videos(c.route)|filter(v => v.released) is not empty %}
+                                <span class="has-video-mark" title="{{ 'hub.has_video'|trans }}"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 0.5v7l6-3.5z"/></svg><span class="visually-hidden">{{ 'hub.has_video_sr'|trans }}</span></span>
                             {% endif %}
                             <span class="hub-a-card-time">{{ c.time }} min</span>
                             <span class="hub-a-card-bar" aria-hidden="true">
@@ -53,20 +53,20 @@
         {% if hub_extras is defined and hub_extras|length > 0 %}
             <section class="hub-a-section">
                 <header class="hub-a-sect-head">
-                    <span class="hub-a-sect-num">DODATKY</span>
-                    <h2 class="hub-a-sect-title">Encyklopedie a zdroje</h2>
-                    <span class="hub-a-sect-sub">slovník · čtení · {{ hub_extras|length }} pol.</span>
+                    <span class="hub-a-sect-num">{{ 'hub.appendix'|trans }}</span>
+                    <h2 class="hub-a-sect-title">{{ 'hub.appendix_title'|trans }}</h2>
+                    <span class="hub-a-sect-sub">{{ 'hub.appendix_sub'|trans }} · {{ hub_extras|length }} {{ 'hub.items_short'|trans }}</span>
                 </header>
                 <div class="hub-a-grid">
                     {% for e in hub_extras %}
                         <a class="hub-a-card" href="{{ path(e.route) }}" data-route="{{ e.route }}">
                             <span class="hub-a-card-n">–</span>
                             <div class="hub-a-card-body">
-                                <div class="hub-a-card-t">{{ e.t }}</div>
+                                <div class="hub-a-card-t">{{ e.t }}{% if not ddd_has_locale(e.route) %} <span class="cs-mark" title="{{ 'chapter.cs_only'|trans }}">CZ</span>{% endif %}</div>
                                 <div class="hub-a-card-d">{{ e.d }}</div>
                             </div>
                             <div class="hub-a-card-meta">
-                                <span class="hub-a-card-time">reference</span>
+                                <span class="hub-a-card-time">{{ 'hub.reference'|trans }}</span>
                             </div>
                             <span class="hub-a-card-arr" aria-hidden="true">→</span>
                         </a>

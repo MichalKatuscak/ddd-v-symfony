@@ -1,0 +1,58 @@
+@startuml anemic_vs_rich-en
+!include ../theme.iuml
+
+title Anemic vs. rich domain model
+
+skinparam package {
+  BackgroundColor $BG
+  BorderColor $ACCENT
+  FontColor $ACCENT
+}
+
+package "ANTI-PATTERN: anemic model (data carrier)" as bad #260000 {
+  class "Order" as a_order {
+    + id, customerId, status, items
+    --
+    + getStatus(), setStatus(s)
+    + getItems(), setItems(i)
+    + addItem(item)         ' no validation
+    + removeItem(item)      ' no checks
+  }
+  class "OrderService" as a_svc {
+    + placeOrder(o, items)
+    + confirmOrder(o)       ' all rules here
+    + cancelOrder(o)        ' all rules here
+    + payOrder(o, payment)  ' checks state via getStatus()
+  }
+  a_svc -[#F0A456]-> a_order : reads/writes\nfields directly
+  note bottom of a_order #161A22
+    Order is a struct with getters and setters.
+    No invariants. No behavior.
+    The logic sits in the service – whoever bypasses it
+    bypasses the rules too.
+  end note
+}
+
+package "CORRECT: rich model (behavior + invariants)" as good #102B00 {
+  class "Order (final)" as r_order {
+    - id, customerId, status, items   ' private
+    --
+    + {static} place(items, customerId) : Order
+    + pay(amount, method) : Payment   ' invariant: status == CONFIRMED
+    + ship(shipmentId)               ' invariant: status == PAID
+    + cancel(reason)                 ' invariant: status in [DRAFT, CONFIRMED]
+    + addItem(productId, qty)        ' invariant: status == DRAFT
+  }
+  class "PlaceOrderHandler" as r_h {
+    + __invoke(cmd)
+  }
+  r_h -[#F0A456]-> r_order : calls\ndomain methods
+  note bottom of r_order #161A22
+    Order protects its invariants.
+    State transition = method call.
+    No setter can break a rule,
+    because there is no setter.
+  end note
+}
+
+@enduml

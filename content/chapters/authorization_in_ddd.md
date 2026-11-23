@@ -7,7 +7,7 @@ meta_description: "Kde má v DDD aplikaci sedět autorizace: edge, use case, agr
 meta_keywords: "Autorizace, Authorization, Symfony Voter, RBAC, ABAC, Policy-based, ACL, Aggregate permissions, DDD Symfony 8, Security, Doctrine, Owner-based, Multi-tenancy, TenantFilter"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Autorizace v DDD
 schema_type: TechArticle
 schema_headline: "Autorizace v DDD na Symfony – 4 vrstvy, Voters a policy-based přístup"
@@ -33,7 +33,7 @@ Tři vzory níže spojuje jedna příčina: chybí rozhodovací rámec, kam kter
 
 Nejčastější vzor. Controller přijme HTTP požadavek, načte entitu z repository a inline porovná atributy uživatele s atributy entity:
 
-:::code{language="php" filename="src/Controller/OrderController.php (anti-vzor)" highlights="18,19,20,21,22,23,24"}
+:::code{language="php" filename="src/Controller/OrderController.php (anti-vzor)" highlights="19,20,21,22,23,24,25"}
 <?php
 
 // src/Controller/OrderController.php (anti-vzor)
@@ -41,6 +41,7 @@ namespace App\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 use App\Ordering\Domain\Repository\OrderRepository;
 
 final class OrderController extends AbstractController
@@ -71,7 +72,7 @@ Co je špatně: stejný use case se volá i z konzolového commandu (cron, batch
 
 ### Chyba 2: Vše ve Voteru, doména nezná autorizaci {#tri-chyby-vse-voter-heading}
 
-Druhý extrém. Tým objeví Symfony Voter a přesune do něj *všechna* pravidla, včetně doménových invariantů. Agregát má veřejné API `setStatus()`, `setTotal()`, `setCustomerId()` a Voter „natáhne“ autorizaci přes ně:
+Druhý extrém. Tým objeví Symfony Voter a přesune do něj *všechna* pravidla, včetně doménových invariantů. Agregát má veřejné API `setStatus()`, `setTotal()`, `setCustomerId()` a Voter kontroluje pravidla zvenku, nad stavem čteným přes odpovídající gettery:
 
 :::code{language="php" filename="src/Security/OrderVoter.php (anti-vzor)" highlights="21,22,23,24,25,26,27"}
 <?php
@@ -702,9 +703,9 @@ final readonly class CancelOrderHandler
 }
 :::
 
-Obě výjimky, které v kapitole padají, jsou obyčejné doménové třídy. Dělí je vrstva:
-autorizační patří aplikaci, časové okno doméně, a aplikační vrstva každou překládá
-na jiný HTTP status.
+Obě výjimky, které v kapitole padají, jsou obyčejné třídy bez závislosti na frameworku. Dělí je vrstva:
+autorizační patří aplikaci, časové okno doméně, a HTTP vrstva každou překládá
+na jiný status.
 
 :::code{language="php" filename="src/Ordering/Application/Exception/AccessDeniedDomainException.php + src/Ordering/Domain/Exception/CancellationWindowExpiredException.php"}
 <?php
@@ -715,7 +716,7 @@ declare(strict_types=1);
 
 namespace App\Ordering\Application\Exception;
 
-/** Aktér na operaci nemá právo. Aplikační vrstva to překládá na 403. */
+/** Aktér na operaci nemá právo. HTTP vrstva to překládá na 403. */
 final class AccessDeniedDomainException extends \DomainException
 {
 }
@@ -1067,7 +1068,7 @@ final class Order extends AggregateRoot
 }
 :::
 
-Agregát nemá žádnou závislost na Symfony. Používá jen standardní typy PHP a vlastní doménové třídy: žádný `TokenInterface`, `AuthorizationChecker` ani `UserInterface`. Proto ho lze testovat unit testem bez Symfony Kernelu. Selhání hlásí výjimkami `InvalidOrderStateTransitionException` a `CancellationWindowExpiredException` z `App\Ordering\Domain\Exception`. Nesou doménový kontext (kdy byla objednávka potvrzena, kdy přišel pokus o storno) a aplikační vrstva je překládá na 409 Conflict, ne na 403 Forbidden. *Nejde o autorizační selhání, ale o doménový stav.*
+Agregát nemá žádnou závislost na Symfony. Používá jen standardní typy PHP a vlastní doménové třídy: žádný `TokenInterface`, `AuthorizationChecker` ani `UserInterface`. Proto ho lze testovat unit testem bez Symfony Kernelu. Selhání hlásí výjimkami `InvalidOrderStateTransitionException` a `CancellationWindowExpiredException` z `App\Ordering\Domain\Exception`. Nesou doménový kontext (kdy byla objednávka potvrzena, kdy přišel pokus o storno) a HTTP vrstva je překládá na 409 Conflict, ne na 403 Forbidden. *Nejde o autorizační selhání, ale o doménový stav.*
 
 Pomocná metoda `isCancellable()` je dotaz bez vedlejších efektů. UI podle ní skrývá tlačítko: Twig šablona ji volá s proměnnou `now` z controlleru a kombinuje ji s `is_granted`. Lhůtu sdílí s `cancel()` přes konstantu `CANCELLATION_WINDOW_SECONDS`, takže nevzniká duplicita. Zbývají doménové události: po úspěšné operaci agregát zaznamená `OrderCancelled` voláním `record()`, handler je po `repository->save()` vyzvedne přes `releaseEvents()` a publikuje (typicky přes [Outbox](/outbox-pattern)). Agregát sám `EventDispatcher` nikdy nevolá.
 
@@ -1084,11 +1085,11 @@ Co se stane, když zákazník Petr v rozhraní klikne na „Zrušit objednávku 
 
 1. **Edge (firewall).** Symfony ověří JWT nebo session. Bez ověření → 401. Petr je přihlášený, pokračuje se.
 2. **Edge (access_control).** URL `/order/42/cancel` spadá pod `IS_AUTHENTICATED_FULLY`. Petr je přihlášený, pokračuje se.
-3. **Controller** validuje vstup (CSRF token, tělo požadavku), vytvoří `CancelOrder(orderId: 42, reason: 'changed mind', actorId: <Petrovo CustomerId>)` a předá ho na message bus.
+3. **Controller** validuje vstup (CSRF token, tělo požadavku), vytvoří `CancelOrder(orderId: 42, reason: 'changed mind', actorId: <Petrovo CustomerId>)` a předá ho na message bus. Cizího uživatele už předtím zastaví `#[IsGranted(..., statusCode: 404)]` odpovědí 404.
 4. **Application Handler** (`CancelOrderHandler`) načte agregát z repozitáře: `$order = $repo->get($orderId)`.
-5. **Use Case.** Synchronní handler volá `$auth->isGranted('order.cancel', $order)` a `OrderVoter` se zeptá agregátu přes `$order->isOwnedBy($user->customerId())`; asynchronní varianta volá `isOwnedBy()` přímo s `actorId` z commandu. Petr je vlastník → pokračuje se. *Kdyby nebyl → `AccessDeniedDomainException` → HTTP 403.*
+5. **Use Case.** Synchronní handler volá `$auth->isGranted('order.cancel', $order)` a `OrderVoter` se zeptá agregátu přes `$order->isOwnedBy($user->customerId())`; asynchronní varianta volá `isOwnedBy()` přímo s `actorId` z commandu. Petr je vlastník → pokračuje se. *Kdyby nebyl a příkaz přišel jiným vstupním bodem než controllerem → `AccessDeniedDomainException` → HTTP 403.*
 6. **Aggregate.** Handler volá `$order->cancel('changed mind', $now)`. Agregát ověří, že objednávka není odeslaná ani doručená a že od potvrzení neuplynulo víc než 24 h. Petr ji potvrdil před 30 minutami → stav se změní na `Cancelled` a vznikne událost `OrderCancelled`. *Kdyby už byla odeslaná → `InvalidOrderStateTransitionException` → HTTP 409.*
-7. **Persistence + outbox.** Handler zavolá `$repo->save($order)`; v jedné transakci se uloží stav agregátu a událost `OrderCancelled` do outbox tabulky.
+7. **Persistence + outbox.** Handler zavolá `$repo->save($order)` a uloží stav agregátu. S [Outbox Pattern](/outbox-pattern) se událost `OrderCancelled` zapíše v téže transakci do outbox tabulky; ukázka výše ji pro jednoduchost posílá rovnou na event bus.
 8. **Field-level (odpověď).** Controller přesměruje na detail objednávky. Kdyby detail obsahoval `audit_log` a Petr nebyl admin, read model by ho vynechal: u vlastní objednávky vidí stav, ale ne kdo a kdy ji upravoval.
 
 Každá vrstva selže po svém: jiný HTTP status, jiná chybová hláška, jiné logy. Generické „Access denied“ nestačí.
@@ -1096,7 +1097,7 @@ Každá vrstva selže po svém: jiný HTTP status, jiná chybová hláška, jin�
 :::callout{type="note"}
 ### 403 vs. 409: která chyba kdy? {#aggregate-403-vs-409-heading}
 
-Drobnost s velkým dopadem na UX. Když řekne „ne“ Voter (Petr není vlastník), aplikace vrací **HTTP 403 Forbidden**: přihlášený uživatel nemá oprávnění. Když řekne „ne“ agregát (objednávka už odešla), jde o **HTTP 409 Conflict**: uživatel právo má, ale stav prostředku operaci nedovolí. Aplikační vrstva proto mapuje výjimky zvlášť: `AccessDeniedDomainException → 403`, `InvalidOrderStateTransitionException → 409`. UI pak může ukázat srozumitelnou hlášku („Objednávku už nelze stornovat, byla odeslána“) místo generického „Access denied“.
+Drobnost s velkým dopadem na UX. Když řekne „ne“ Voter (Petr není vlastník), aplikace vrací **HTTP 403 Forbidden**: přihlášený uživatel nemá oprávnění. Když řekne „ne“ agregát (objednávka už odešla), jde o **HTTP 409 Conflict**: uživatel právo má, ale stav prostředku operaci nedovolí. HTTP vrstva proto mapuje výjimky zvlášť: `AccessDeniedDomainException → 403`, `InvalidOrderStateTransitionException → 409`. UI pak může ukázat srozumitelnou hlášku („Objednávku už nelze stornovat, byla odeslána“) místo generického „Access denied“.
 
 Překlad se ale neudělá sám. Bez posluchače vybublá doménová výjimka jako 500,
 i když uživatel udělal všechno správně a jen se netrefil do lhůty.
@@ -1184,7 +1185,7 @@ Nejjednodušší, ale s *únikem dat*: z databáze se načte všechno a ve view 
     <dt>Celkem</dt>   <dd>{{ (order.totalAmount / 100)|number_format(2, ',', ' ') }} Kč</dd>
     <dt>Stav</dt>     <dd>{{ order.status }}</dd>
 
-    {% if is_granted('order.audit_log', order) %}
+    {% if is_granted('ROLE_ADMIN') %}
         <dt>Audit log</dt>
         <dd>
             <ul class="audit">
@@ -1889,7 +1890,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Ordering\Infrastructure\Security;
 
-use App\Identity\Infrastructure\Security\SecurityUser;
 use App\Ordering\Domain\ValueObject\CustomerId;
 use App\Ordering\Infrastructure\Security\OrderVoter;
 use App\Tests\Identity\SecurityUserFixture;
@@ -1897,7 +1897,6 @@ use App\Tests\Ordering\Domain\OrderFactory;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
-use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 final class OrderVoterTest extends TestCase
@@ -2133,7 +2132,7 @@ Oproti testu s metodou na každý případ má tabulka dvě výhody. Nové pravi
 
 ## 11.11 Anti-vzory {#antivzory}
 
-Čtyři anti-vzory mají strukturu „symptom – důsledek – náprava“. První dva shrnují, co kapitola už rozebrala, aby šel v code review projít celý seznam na jednom místě.
+Čtyři anti-vzory mají zhruba strukturu „symptom – důsledek – náprava“. První dva shrnují, co kapitola už rozebrala, aby šel v code review projít celý seznam na jednom místě.
 
 ### Anti-vzor 1: Autorizace v controlleru {#anti-controller-heading}
 
@@ -2190,7 +2189,7 @@ Autorizace v DDD aplikaci na Symfony 8 sedí na čtyřech vrstvách, každá s v
 
 - **Edge** – Symfony firewall + `access_control`. Anonymní vs. přihlášený, hrubé dělení podle rolí. Žádná doménová znalost.
 - **Use Case** – Symfony Voter. „Smí Petr zrušit objednávku #42?“ Aplikační handler ověří oprávnění před doménovou operací: synchronně přes `isGranted()`, ve workeru proti `actorId` z commandu. Doména Security komponentu nezná.
-- **Aggregate** – doménový invariant + doménová výjimka. „Objednávku nelze stornovat po odeslání ani po 24 h od potvrzení.“ Agregát vyhazuje `InvalidOrderStateTransitionException` nebo `CancellationWindowExpiredException`; aplikační vrstva je mapuje na HTTP 409.
+- **Aggregate** – doménový invariant + doménová výjimka. „Objednávku nelze stornovat po odeslání ani po 24 h od potvrzení.“ Agregát vyhazuje `InvalidOrderStateTransitionException` nebo `CancellationWindowExpiredException`; HTTP vrstva je mapuje na 409 Conflict.
 - **Field** – Twig `is_granted` ve view (s rizikem úniku dat) nebo query filter / read model pro citlivá data (PII, audit log). Seznamy potřebují filtr v dotazu, ne Voter nad každým řádkem.
 
 Hrubá oprávnění pokryje RBAC. Jakmile pravidla závisí na vztazích mezi entitami, nastupuje uvažování v ABAC pojmech, implementované ale z Voterů, ne z vlastní policy vrstvy. Vícenájemnost řeší Doctrine SQLFilter s kernel listenerem, nastavený fail-closed, a v PostgreSQL k tomu RLS jako záchytná síť pod aplikací. Doménové stavové pravidlo patří do agregátu; vztah aktéra k agregátu (vlastnictví) definuje rovněž agregát a Voter se ho ptá.

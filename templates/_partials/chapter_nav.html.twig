@@ -1,23 +1,23 @@
 {# Renderuje prev/next link pár podle aktuální Symfony route. Pokud kapitola
    nemá souseda v dané ose (první/poslední), renderuje se nevidírelný spacer,
    aby grid layout zůstal symetrický. #}
-{%- set _n = ddd_chapter_neighbors(app.request.attributes.get('_route')) -%}
+{%- set _n = ddd_chapter_neighbors(ddd_route()) -%}
 {%- if _n.prev or _n.next -%}
-<nav class="art-nav" aria-label="Navigace kapitol">
+<nav class="art-nav" aria-label="{{ 'chapter.nav_label'|trans }}">
     {%- if _n.prev -%}
         <a class="art-nav-item art-nav-prev" href="{{ path(_n.prev.route) }}">
-            <span class="art-nav-dir">← Předchozí</span>
+            <span class="art-nav-dir">{{ 'chapter.prev'|trans }}</span>
             <span class="art-nav-num">{{ _n.prev.n }}</span>
-            <span class="art-nav-title">{{ _n.prev.t }}</span>
+            <span class="art-nav-title">{{ _n.prev.t }}</span>{% if not ddd_has_locale(_n.prev.route) %}<span class="cs-mark" title="{{ 'chapter.cs_only'|trans }}">CZ</span>{% endif %}
         </a>
     {%- else -%}
         <span class="art-nav-item art-nav-empty" aria-hidden="true"></span>
     {%- endif -%}
     {%- if _n.next -%}
         <a class="art-nav-item art-nav-next" href="{{ path(_n.next.route) }}">
-            <span class="art-nav-dir">Další →</span>
+            <span class="art-nav-dir">{{ 'chapter.next'|trans }}</span>
             <span class="art-nav-num">{{ _n.next.n }}</span>
-            <span class="art-nav-title">{{ _n.next.t }}</span>
+            <span class="art-nav-title">{{ _n.next.t }}</span>{% if not ddd_has_locale(_n.next.route) %}<span class="cs-mark" title="{{ 'chapter.cs_only'|trans }}">CZ</span>{% endif %}
         </a>
     {%- else -%}
         <span class="art-nav-item art-nav-empty" aria-hidden="true"></span>

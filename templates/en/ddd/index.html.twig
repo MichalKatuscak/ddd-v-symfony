@@ -1,0 +1,190 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Domain-Driven Design in Symfony 8 – an architecture guide{% endblock %}
+{% block meta_description %}A twenty-five-chapter guide for senior developers. From subdomains and Bounded Context through aggregate design, CQRS, and Event Sourcing to a full case study – in PHP 8.4+ and Symfony 8.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "@id": "{{ url('homepage') }}",
+    "name": "Domain-Driven Design in Symfony 8",
+    "alternateName": "DDD Architecture in Symfony 8",
+    "url": "{{ url('homepage') }}",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "translationOfWork": { "@type": "Book", "name": "Domain-Driven Design v Symfony 8", "inLanguage": "cs-CZ", "url": "{{ app.request.schemeAndHttpHost }}/" },
+    "numberOfPages": {{ chapters|length }},
+    "bookFormat": "https://schema.org/EBook",
+    "isAccessibleForFree": true,
+    "image": "{{ app.request.schemeAndHttpHost }}{{ asset('images/og/en/index.png') }}",
+    "author": {
+        "@type": "Person",
+        "name": "Michal Katuščák",
+        "url": "https://www.katuscak.cz/"
+    },
+    "publisher": {
+        "@type": "Person",
+        "name": "Michal Katuščák",
+        "url": "https://www.katuscak.cz/"
+    },
+    "hasPart": [
+        {%- for c in chapters|filter(c => ddd_has_locale(c.route)) -%}
+        {
+            "@type": "Chapter",
+            "position": {{ loop.index }},
+            "name": "{{ c.t|escape('js') }}",
+            "url": "{{ app.request.schemeAndHttpHost }}{{ path(c.route) }}",
+            "description": "{{ c.d|escape('js') }}"
+        }{% if not loop.last %},{% endif %}
+        {%- endfor -%}
+    ]
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}
+{% for c in chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set hours = (total_time / 60)|round(0, 'floor') %}
+{% set minutes = total_time - hours * 60 %}
+
+{% block body %}
+<div class="land">
+    <a class="resume-card" data-resume data-resume-link href="#" hidden>
+        <span class="resume-eyebrow">Continue reading</span>
+        <span class="resume-main">
+            <span class="resume-num" data-resume-num></span>
+            <span class="resume-title" data-resume-title></span>
+        </span>
+        <span class="resume-progress">
+            <span class="resume-track"><span class="resume-fill" data-resume-fill></span></span>
+            <span class="resume-pct" data-resume-pct></span>
+        </span>
+        <span class="resume-arrow" aria-hidden="true">→</span>
+    </a>
+
+    <section class="land-hero">
+        <div class="land-left">
+            <div class="land-eyebrow">
+                <span class="land-eyebrow-num">GUIDE</span>
+                <span class="land-eyebrow-rule"></span>
+                <span class="land-eyebrow-meta">FREE · OPEN SOURCE · ENGLISH EDITION</span>
+            </div>
+
+            <h1 class="land-title">
+                Domain-Driven Design<br>
+                <span class="land-em">in Symfony 8.</span>
+            </h1>
+
+            <p class="land-deck">
+                A twenty-five-chapter guide for senior developers and architects.
+                From subdomains and Bounded Contexts through aggregate design,
+                <em>CQRS</em>, and <em>Event Sourcing</em> to a full case study –
+                in PHP 8.4+ and Symfony 8.
+            </p>
+            <p class="land-deck">
+                The whole book is available in English, including the glossary and cheat sheet.
+                The video course is in Czech.
+            </p>
+
+            <a class="land-author" href="{{ path('about') }}">
+                <img
+                    class="land-author-mark"
+                    src="{{ asset('img/author.webp') }}"
+                    alt="Michal Katuščák – author of the guide"
+                    width="40"
+                    height="40"
+                    loading="eager"
+                >
+                <div>
+                    <div class="land-author-name">Michal Katuščák</div>
+                    <div class="land-author-role">PHP / Symfony · 13+ years of commercial development</div>
+                </div>
+            </a>
+
+            <div class="land-cta">
+                <a class="btn btn-primary" href="{{ path('what_is_ddd') }}">
+                    Open the first chapter <span class="btn-arrow">→</span>
+                </a>
+                <a class="land-skip" href="{{ path('preface') }}">
+                    or start with <span class="land-skip-tar">the preface · 00</span>
+                </a>
+            </div>
+
+        </div>
+
+        <div class="land-right">
+            <header class="land-toc-head">
+                <span class="land-toc-num">CONTENTS</span>
+                <span class="land-toc-rule"></span>
+                <span class="land-toc-meta">{{ chapters|length }} chapters · ~{{ hours }} h {{ minutes }} min reading</span>
+            </header>
+            <ol class="land-toc">
+                {% for c in chapters %}
+                <li>
+                    <a class="land-toc-item" href="{{ path(c.route) }}" data-route="{{ c.route }}">
+                        <span class="land-toc-n">{{ c.n }}</span>
+                        <div class="land-toc-text">
+                            <span class="land-toc-title">{{ c.t }}{% if not ddd_has_locale(c.route) %} <span class="cs-mark" title="Czech only">CZ</span>{% endif %}</span>
+                            <span class="land-toc-desc">{{ c.d }}</span>
+                        </div>
+                        <div class="land-toc-side">
+                            <span class="land-toc-tag">{{ c.tag }}</span>
+                            <span class="land-toc-time">{{ c.time }}′</span>
+                            <span class="land-toc-bar">
+                                {% for i in 1..4 %}<i class="{{ i <= c.lvl ? 'on' : '' }}"></i>{% endfor %}
+                            </span>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+                {% for e in extras %}
+                <li>
+                    <a class="land-toc-item" href="{{ path(e.route) }}" data-route="{{ e.route }}">
+                        <span class="land-toc-n">–</span>
+                        <div class="land-toc-text">
+                            <span class="land-toc-title">{{ e.t }}{% if not ddd_has_locale(e.route) %} <span class="cs-mark" title="Czech only">CZ</span>{% endif %}</span>
+                            <span class="land-toc-desc">{{ e.d }}</span>
+                        </div>
+                        <div class="land-toc-side">
+                            <span class="land-toc-tag">{{ e.tag }}</span>
+                        </div>
+                    </a>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    {% include '_partials/book_map.html.twig' %}
+
+    <section class="land-featured">
+        <a class="land-featured-card" href="{{ path('case_study') }}" aria-label="Open the case study: an end-to-end project management system">
+            <div>
+                <div class="land-featured-eyebrow">SYNTHESIS · CHAPTER 24</div>
+                <h2 class="land-featured-title">Case study: an end-to-end project management system{% if not ddd_has_locale('case_study') %} <span class="cs-mark" title="Czech only">CZ</span>{% endif %}</h2>
+                <p class="land-featured-deck">
+                    Domain analysis, Bounded Contexts, aggregates, CQRS, projections with reconciliation,
+                    and an event-driven workflow in one system. It combines what the earlier chapters cover separately.
+                </p>
+            </div>
+            <span class="btn btn-ghost" aria-hidden="true">Open <span class="btn-arrow">→</span></span>
+        </a>
+    </section>
+
+    <div class="land-marq" aria-hidden="true">
+        <div class="land-marq-row">
+            <span>PHP 8.4+</span><span class="land-marq-dot">·</span>
+            <span>Symfony 8</span><span class="land-marq-dot">·</span>
+            <span>Doctrine ORM</span><span class="land-marq-dot">·</span>
+            <span>Messenger</span><span class="land-marq-dot">·</span>
+            <span>EventStore</span><span class="land-marq-dot">·</span>
+            <span>{{ chapters|length }} chapters</span><span class="land-marq-dot">·</span>
+            <span>English</span><span class="land-marq-dot">·</span>
+            <span>free</span><span class="land-marq-dot">·</span>
+            <span>open source</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

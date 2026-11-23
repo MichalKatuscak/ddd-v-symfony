@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Sitemap;
 
 use App\Catalog\Chapters;
+use App\I18n\Locale;
+use App\I18n\LocalizedRoutes;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Yaml\Yaml;
 
@@ -13,6 +15,9 @@ use Symfony\Component\Yaml\Yaml;
  * a frontmatteru .md souborů (path, modified). Statické stránky
  * (huby, glosář, …) jsou definované zde – přidání kapitoly do
  * content/chapters/ se v sitemapě projeví bez dalšího zásahu.
+ *
+ * Stránky s jazykovou verzí (LocalizedRoutes) dostanou vedle sebe i anglickou
+ * URL a obě nesou `alternates` (jazyk → cesta) pro xhtml:link hreflang.
  */
 final class SitemapBuilder
 {
@@ -29,14 +34,71 @@ final class SitemapBuilder
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
+        private readonly ?LocalizedRoutes $routes = null,
     ) {}
+
+    /**
+     * @return list<array{loc:string, lastmod:?string, changefreq:string, priority:string, alternates?:array<string, string>}>
+     */
+    public function build(): array
+    {
+        return $this->withTranslations($this->buildDefault());
+    }
+
+    /**
+     * Ke každé české URL s protějškem v jiném jazyce přidá ten protějšek
+     * (hned za ni) a oběma doplní `alternates`.
+     *
+     * @param list<array{loc:string, lastmod:?string, changefreq:string, priority:string}> $urls
+     * @return list<array{loc:string, lastmod:?string, changefreq:string, priority:string, alternates?:array<string, string>}>
+     */
+    private function withTranslations(array $urls): array
+    {
+        if ($this->routes === null) {
+            return $urls;
+        }
+
+        $translated = [];
+        foreach (Locale::ALL as $locale) {
+            if ($locale !== Locale::DEFAULT) {
+                foreach ($this->chapterFrontmatters($locale) as $fm) {
+                    $translated[$fm['path']] = $fm['lastmod'];
+                }
+            }
+        }
+
+        $result = [];
+        foreach ($urls as $url) {
+            $canonical  = $this->routes->canonicalForCsPath($url['loc']);
+            $alternates = $canonical !== null ? $this->routes->pathsFor($canonical) : [];
+            if (\count($alternates) < 2) {
+                $result[] = $url;
+                continue;
+            }
+            $result[] = $url + ['alternates' => $alternates];
+            foreach ($alternates as $locale => $path) {
+                if ($locale === Locale::DEFAULT) {
+                    continue;
+                }
+                $result[] = [
+                    'loc'        => $path,
+                    'lastmod'    => \array_key_exists($path, $translated) ? $translated[$path] : $url['lastmod'],
+                    'changefreq' => $url['changefreq'],
+                    'priority'   => $url['priority'],
+                    'alternates' => $alternates,
+                ];
+            }
+        }
+
+        return $result;
+    }
 
     /**
      * @return list<array{loc:string, lastmod:?string, changefreq:string, priority:string}>
      */
-    public function build(): array
+    private function buildDefault(): array
     {
-        $chapters = $this->chapterFrontmatters();
+        $chapters = $this->chapterFrontmatters(Locale::DEFAULT);
 
         $latestOverall = null;
         $latestByGroup = [];
@@ -109,10 +171,10 @@ final class SitemapBuilder
      *
      * @return array<string, array{path:string, lastmod:?string}>
      */
-    private function chapterFrontmatters(): array
+    private function chapterFrontmatters(string $locale): array
     {
         $result = [];
-        foreach (glob($this->projectDir . '/content/chapters/*.md') ?: [] as $file) {
+        foreach (glob($this->projectDir . '/' . Locale::chapterDir($locale) . '/*.md') ?: [] as $file) {
             $raw = file_get_contents($file);
             if ($raw === false || !str_starts_with($raw, '---')) {
                 continue;

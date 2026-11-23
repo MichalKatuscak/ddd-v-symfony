@@ -1,0 +1,57 @@
+@startuml diagram-en
+!include ../theme.iuml
+
+package "Online Store" {
+  package "Product Catalog" {
+    [Catalog] as KZ
+    [Product] as P
+    [Category] as K
+    [Search] as V
+  }
+
+  package "Ordering" {
+    [Order] as O
+    [Order Item] as OP
+    [Shipping] as D
+    [Payment Method] as Z
+  }
+
+  package "Customers" {
+    [Customer] as ZA
+    [Address] as A
+    [Cart] as KO
+  }
+
+  package "Billing" {
+    [Invoice] as F
+    [Billing Address] as FA
+    [DPH (VAT)] as DPH
+  }
+}
+
+' Relationships between contexts
+KZ -[thickness=2]-> O : "Upstream / Downstream (OHS)"
+ZA -[thickness=2]- O : "Partnership"
+O -[thickness=2]-> F : "Customer / Supplier"
+
+' Links inside contexts
+KZ --> P
+P --> K
+KZ --> V
+
+O --> OP
+O --> D
+O --> Z
+
+ZA --> A
+ZA --> KO
+
+F --> FA
+F --> DPH
+
+' Links between entities from different contexts
+P .[#A6ADBB].> OP
+ZA .[#A6ADBB].> O
+O .[#A6ADBB].> F
+A .[#A6ADBB].> FA
+@enduml

@@ -1,0 +1,23 @@
+@startuml spectrum-en
+!include ../theme.iuml
+
+node "Eric Evans\n(Founder)\nStrongly for DDD + AI" as A
+node "Vaughn Vernon\nFor DDD + AI" as B
+node "Nick Tune\n(Practitioner)\nStrongly for DDD + AI" as C
+node "Kent Beck\nFor structured design" as D
+node "Martin Fowler\nCautiously for DDD" as E
+node "Microsoft\nImplicitly for DDD" as F
+node "Alberto Brandolini\nCautiously brings in AI" as G
+node "Sam Newman\nNo direct statement" as H
+node "DHH\n(Counterweight)\nSimplicity is enough" as I
+
+A --> B
+B --> C
+C --> D
+D --> E
+E --> F
+F --> G
+G --> H
+H --> I
+
+@enduml

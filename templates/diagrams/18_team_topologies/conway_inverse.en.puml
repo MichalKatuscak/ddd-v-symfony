@@ -1,0 +1,44 @@
+@startuml conway_inverse-en
+!include ../theme.iuml
+
+title Conway vs. Inverse Conway Maneuver
+
+' === Left: classic Conway ===
+package "Conway's Law (original direction)" {
+    rectangle "Org chart\n3 horizontal teams:\nFrontend / Backend / DBA" as org1
+    rectangle "Software\n3 monolithic layers:\nUI app / API / DB views" as sw1
+    org1 -down-> sw1 : <b>leads to</b>
+    note bottom of sw1
+      The architecture copies
+      the teams' communication
+      boundaries. Layered
+      architecture as a by-product
+      of the org chart, not
+      a deliberate decision.
+    end note
+}
+
+' === Right: Inverse Conway ===
+package "Inverse Conway Maneuver (deliberate)" {
+    rectangle "Target architecture:\n4 Bounded Contexts\n(Catalog, Ordering,\nBilling, Identity)" as sw2 #F0A456
+    rectangle "Reorganization into 4 stream-aligned\nteams + 1 Platform team\n(observability, CI/CD)\n+ 1 Enabling team (time-boxed)" as org2
+    sw2 -down-> org2 : <b>dictates</b>
+    note bottom of org2
+      First we decide
+      the architecture (Context Map),
+      then we build teams so
+      that they produce it naturally.
+      A re-org is a deliberate tool,
+      not a side effect.
+    end note
+}
+
+org1 -[hidden]right- sw2
+
+legend bottom
+  | Direction | What drives | What follows |
+  | Conway | Org chart | Architecture |
+  | Inverse Conway | Target architecture | Org chart |
+endlegend
+
+@enduml

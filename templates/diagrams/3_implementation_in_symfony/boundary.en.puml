@@ -1,0 +1,54 @@
+@startuml boundary-en
+!include ../theme.iuml
+
+title Where DDD ends and Symfony begins
+
+package "DDD – plain PHP, the only libraries are symfony/uid and Doctrine mapping" as DDD {
+  rectangle "**Entity**\nUser, Order" as entity
+  rectangle "**Value Object**\nEmail, Money, OrderId" as vo
+  rectangle "**Aggregate Root**\ninvariants, domain rules" as agg
+  rectangle "**Domain Event**\nUserRegistered, OrderPlaced" as event
+  rectangle "**Repository interface**\nUserRepository" as repo_if
+  rectangle "**Domain Service**\nMoneyTransferService" as dsvc
+  rectangle "**Specification**\nActiveUserSpecification" as spec
+}
+
+package "Symfony – framework infrastructure" as SYM {
+  rectangle "**Doctrine Repository**\nDoctrineUserRepository\nimplements UserRepository" as repo_impl
+  rectangle "**Doctrine ORM Mapping**\nXML / attributes" as mapping
+  rectangle "**Messenger**\nCommandBus, QueryBus\nHandlers" as messenger
+  rectangle "**Controller**\nHTTP entry point\nForm, Request, Response" as ctrl
+  rectangle "**EventDispatcher**\ndispatches domain events" as evdisp
+  rectangle "**services.yaml**\nautowiring, interface binding" as di
+}
+
+' Relationships inside DDD
+agg -down-> entity : contains
+agg -down-> vo : uses
+agg -right-> event : creates
+dsvc -up-> repo_if : depends on (interface)
+dsvc -up-> agg : operates on
+spec -up-> agg : filters
+
+' Boundary: Symfony implements DDD contracts
+repo_impl -up-|> repo_if : implements
+mapping -up-> entity : maps to DB
+messenger -up-> dsvc : calls via handler
+ctrl -right-> messenger : dispatch command/query
+evdisp -up-> event : propagates
+di -up-> repo_if : binds interface\n→ implementation
+
+note bottom of DDD
+  **Testable without a framework**
+  Unit tests need no Symfony kernel,
+  no Doctrine, no database.
+end note
+
+note bottom of SYM
+  **Replaceable**
+  Doctrine can be replaced by another ORM,
+  Messenger by another bus system –
+  domain logic stays the same.
+end note
+
+@enduml

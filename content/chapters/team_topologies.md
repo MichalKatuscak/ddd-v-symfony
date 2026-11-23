@@ -7,7 +7,7 @@ meta_description: "Bounded Context jako týmová hranice. Conway's Law, Team Top
 meta_keywords: "Conway's Law, Team Topologies, Inverse Conway Maneuver, Skelton, Pais, stream-aligned team, platform team, enabling team, complicated subsystem team, Bounded Context, DDD, kognitivní zátěž, Westrum, Vernon, organizační struktura, microservices"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-28
+modified: "2026-11-22"
 breadcrumb_name: Team Topologies
 schema_type: TechArticle
 schema_headline: "Conway's Law a Team Topologies – týmová struktura v DDD"
@@ -49,7 +49,7 @@ Rozhraní v kódu tedy zapisuje dohodu dvou skupin lidí.
 ### Komunikační struktura není organizační diagram {#komunikacni-struktura}
 
 Conway mluví o komunikační struktuře, ne o tom, kdo komu podléhá. Obojí splývá jen
-tam, kde formální hierarchie skutečně určuje, kdo s kým smí mluvit. Sám tím vysvětluje,
+tam, kde formální hierarchie skutečně určuje, kdo s kým smí mluvit. Tím se vysvětluje,
 proč vojensky řízené organizace vyrábějí systémy podobné svému organizačnímu diagramu.
 Jinde rozhoduje, kdo s kým denně řeší práci.
 
@@ -57,7 +57,7 @@ V celé kapitole proto „týmová hranice“ znamená tým, který doručuje a 
 ne políčko v organizačním diagramu. Team Topologies
 staví na stejném rozlišení: první kapitola knihy se jmenuje *The Problem with Org Charts*.
 
-### Tři případy z praxe
+### Tři případy z praxe {#tri-pripady}
 
 1. **Tým rozdělený podle vrstev → Layered Architecture.**
    Společnost s 30 vývojáři rozdělená na „frontend tým“, „backend tým“ a „DBA tým“
@@ -322,7 +322,7 @@ pair programming, code review, workshopy.
 Cíl: stream-aligned tým *to bude umět sám*. Pak Enabling team
 odejde k jinému stream-aligned týmu.
 
-Facilitating nemá přímý ekvivalent v Context Mapě, která řeší vztahy mezi BC, ne dovednosti uvnitř BC. Pozor na časový limit: Facilitating, který trvá rok a déle, se z definice mění v Center of Excellence.
+Facilitating nemá přímý ekvivalent v Context Mapě, která řeší vztahy mezi BC, ne dovednosti uvnitř BC. Pozor na časový limit: Facilitating, který trvá rok a déle, se fakticky mění v Center of Excellence.
 
 ### Mapování na Context Map má hranice {#mody-vs-context-map}
 
@@ -523,10 +523,10 @@ ohodnotí na škále 1–5 pět oblastí – doménovou a technickou komplexitu
 (intrinsic), stabilitu platformy a kvalitu dokumentace (extraneous, inverzně)
 a prostor na učení (germane).
 
-Vysoké body 1+2 znamenají, že tým má intrinsic zátěž pod kontrolou. Vysoké body 3+4, že Platform team funguje
-a extraneous load je nízký. Vysoký bod 5 ukazuje kapacitu na germane.
+Vysoký průměr u položek 1+2 znamená, že tým má intrinsic zátěž pod kontrolou. Vysoký průměr u položek 3+4, že Platform team funguje
+a extraneous load je nízký. Vysoké skóre u položky 5 ukazuje kapacitu na germane.
 
-*Je-li průměr bodu 5 pod 3, tým je v krizovém režimu: žádné nové BC, žádné nové
+*Je-li průměr položky 5 pod 3, tým je v krizovém režimu: žádné nové BC, žádné nové
 technologie. Nejdřív stabilizovat extraneous load.*
 
 Šablonu stačí vložit do `docs/cognitive-load.md` v repozitáři týmu. Vejde se
@@ -569,13 +569,13 @@ Komentář: ____________________________________________
 
 Průměr 1+2 (intrinsic kapacita): __
 Průměr 3+4 (extraneous tlak):    __
-Bod 5 (germane prostor):         __
+Položka 5 (germane prostor):     __
 
 ## Akce na další kvartál
 
-- [ ] Pokud bod 5 < 3 → zastavit přírůstek BC.
-- [ ] Pokud body 3+4 < 3 → eskalovat na Platform team (extraneous load).
-- [ ] Pokud body 1+2 < 3 → zvážit rozdělení BC nebo přidání člena týmu.
+- [ ] Pokud položka 5 < 3 → zastavit přírůstek BC.
+- [ ] Pokud položky 3+4 < 3 → eskalovat na Platform team (extraneous load).
+- [ ] Pokud položky 1+2 < 3 → zvážit rozdělení BC nebo přidání člena týmu.
 - [ ] Pokud > 4 BC ve vlastnictví → naplánovat rozdělení do 2 kvartálů.
 :::
 
@@ -795,7 +795,7 @@ softwaru. Westrum rozlišuje 3 typy:
 | Spolupráce | Nízká | Mírná | Vysoká |
 | Selhání | Hledá se obětní beránek | Vyvozuje se odpovědnost | Hledají se příčiny |
 | Nové nápady | Drceny | Považovány za problém | Vítány |
-| Sdílení informací | Skryto | Ignorováno | Aktivně podporováno |
+| Poslové špatných zpráv | Umlčeni | Přehlíženi | Vítáni |
 
 **Team Topologies funguje jen v generativní kultuře.** V patologické kultuře
 (manažer trestá za chyby, hierarchie je vše) stream-aligned týmy nedostanou autonomii.

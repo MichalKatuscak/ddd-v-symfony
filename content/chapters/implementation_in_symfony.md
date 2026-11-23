@@ -7,7 +7,7 @@ meta_description: "Mapování DDD konceptů na Symfony 8: adresářová struktur
 meta_keywords: "DDD v Symfony, implementace DDD, Symfony 8, bounded contexts, vertikální slice architektura, entity v Symfony, hodnotové objekty v PHP, agregáty, repozitáře Doctrine, doménové služby, PHP 8.4"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Implementace v Symfony
 schema_type: TechArticle
 schema_headline: "Implementace Domain-Driven Design v Symfony 8"
@@ -1421,8 +1421,9 @@ skládají kombinátory `and()`, `or()` a `not()` do složitějších, bez kopí
 podmínek po kódu.
 
 Plný výklad včetně implementace v PHP, kombinátorů a napojení na Doctrine
-na Doctrine najdete v kapitole
-[Specification Pattern](/mene-zname-vzory#specification).
+najdete v sekci
+[Specification Pattern](/mene-zname-vzory#specification)
+kapitoly Doplňující taktické vzory.
 
 ## 10.11 Implementace doménových událostí {#domain-events}
 
@@ -1606,6 +1607,11 @@ final class EmptyOrderException extends \DomainException
     public static function cannotBePlaced(): self
     {
         return new self('Order must contain at least one item.');
+    }
+
+    public static function hasNoItems(): self
+    {
+        return new self('Cannot compute the total of an order without items.');
     }
 }
 
@@ -2225,7 +2231,7 @@ services:
             - '../src/SharedKernel/Domain/'
 
     # ──────────────────────────────────────────────────
-    # Kontexty z kapitol o Outboxu a ságách
+    # Kontexty z kapitol o autorizaci, Outboxu a ságách
     #
     # POZOR: tyto adresáře vzniknou až v kapitolách 11, 14 a 15. Kdo čte
     # popořadě, přidá si každý řádek s jeho kapitolou – jinak kompilace
@@ -2305,5 +2311,5 @@ Doménové modely, repozitáře a hodnotové objekty konkrétního kontextu (vč
 - question: Mají doménové operace vyhazovat výjimky, nebo vracet Result typ?
   answer: 'V PHP a Symfony ekosystému jsou výjimky dominantní cestou. Při porušení invariantu agregát vyhodí konkrétní doménovou výjimku (například <code>InsufficientFundsException</code>). Aplikační vrstva ji přeloží na HTTP odpověď nebo zprávu uživateli. Result/Either typ je v PHP možný, ale přidává složitost bez odpovídajícího přínosu. Kontrolery zachytávají jen doménové podtypy, nikdy obecnou <code>Exception</code>. Rozbor variant v <a href="#error-handling">sekci Strategie zpracování chyb</a>.'
 - question: Kdy použít Doctrine Custom Type pro Value Object?
-  answer: 'Doctrine Custom Type se hodí tam, kde se hodnotový objekt ukládá jako jednoduchá hodnota v jednom sloupci: peněžní částka, e-mail, URL, vlastní identifikátor. Custom Type přeloží hodnotový objekt při zápisu do primitivu a při čtení ho zpět rekonstruuje. Doménový kód pak pracuje vždy s typovým objektem. Pro hodnotové objekty složené z více sloupců je vhodnější <code>embeddable</code> mapování. Detailní rozbor v <a href="#doctrine-custom-types">sekci Doctrine custom types pro Value Objects</a>.'
+  answer: 'Doctrine Custom Type se hodí tam, kde se hodnotový objekt ukládá jako jednoduchá hodnota v jednom sloupci: e-mail, URL, vlastní identifikátor. Custom Type přeloží hodnotový objekt při zápisu do primitivu a při čtení ho zpět rekonstruuje. Doménový kód pak pracuje vždy s typovým objektem. Pro hodnotové objekty složené z více sloupců, například <code>Money</code> s částkou a měnou, je vhodnější <code>embeddable</code> mapování (viz <a href="/navrh-agregatu#symfony-doctrine">Mapování v Doctrine</a>). Detailní rozbor v <a href="#doctrine-custom-types">sekci Doctrine custom types pro Value Objects</a>.'
 :::

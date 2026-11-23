@@ -2,8 +2,7 @@
 {% set _valid_types = ['pattern', 'anti', 'note', 'warn'] %}
 {% set type = type in _valid_types ? type : 'note' %}
 {% set glyphs = {'pattern': '◢', 'anti': '✕', 'note': '§', 'warn': '!'} %}
-{% set default_labels = {'pattern': 'Vzor', 'anti': 'Anti-vzor', 'note': 'Poznámka', 'warn': 'Pozor'} %}
-{% set _label = label|default(default_labels[type]) %}
+{% set _label = label|default(('callout.' ~ type)|trans) %}
 {# role="note" overruluje implicitní landmark role <aside>; bez něj axe-core flaguje
    "landmark-complementary-is-top-level" pro každý callout uvnitř <main> kontejneru. #}
 <aside class="callout callout-{{ type }}" role="note">

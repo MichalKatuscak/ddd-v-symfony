@@ -1,0 +1,473 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DDD Cheat Sheet – Decision Tree and Symfony ↔ DDD Mapping | DDD Symfony{% endblock %}
+
+{% block meta_description %}A one-page reference: when to use which DDD pattern, how Symfony constructs map to DDD concepts, and which word traps to watch for. With links to every detailed chapter.{% endblock %}
+
+{% block meta_keywords %}DDD cheat sheet, DDD decision tree, Symfony DDD mapping, false friends, tactical patterns, strategic patterns, reading paths, recommended DDD literature{% endblock %}
+
+{% block og_type %}article{% endblock %}
+
+{% block article_published_time %}2026-11-22{% endblock %}
+{% block article_modified_time %}2026-11-22{% endblock %}
+
+{% block breadcrumb_name %}Cheat Sheet{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": "DDD Cheat Sheet",
+          "headline": "DDD Cheat Sheet – Decision Tree and Symfony ↔ DDD Mapping",
+          "description": "{{ block('meta_description')|escape('js') }}",
+          "keywords": "{{ block('meta_keywords')|escape('js') }}",
+          "inLanguage": "en",
+          "url": "{{ url('cheat_sheet') }}",
+          "author": {
+            "@type": "Person",
+            "name": "Michal Katuščák",
+            "url": "https://www.katuscak.cz/",
+            "sameAs": [
+                "https://blog.katuscak.cz/",
+                "https://www.linkedin.com/in/michal-katu%C5%A1%C4%8D%C3%A1k-04a249184/"
+            ]
+          },
+          "publisher": {
+            "@type": "Person",
+            "name": "Michal Katuščák"
+          },
+          "datePublished": "{{ block('article_published_time')|trim }}",
+          "dateModified": "{{ block('article_modified_time')|trim }}",
+          "image": "{{ app.request.schemeAndHttpHost }}{{ asset('images/og/en/index.png') }}",
+          "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "{{ url('cheat_sheet') }}"
+          }
+        }
+    </script>
+{% endblock %}
+
+{% block body %}
+{# Chapter numbers, titles, and reading times come from the catalog (src/Catalog/Chapters.php) so they stay in sync with the content. #}
+{% set _ch = {} %}
+{% for c in ddd_chapters() %}{% set _ch = _ch|merge({(c.route): c}) %}{% endfor %}
+<article class="article">
+    {% include '_partials/article_head.html.twig' with {
+        category: 'Reference',
+        title: 'DDD Cheat Sheet',
+        deck: 'One-page navigation through the whole book. If you remember only a term, this page links you to the details. If you are unsure which pattern to use, walk through the decision tree. The page has no examples; those live in the linked chapters.',
+        published: block('article_published_time'),
+        last_updated: block('article_modified_time'),
+        author: 'M. Katuščák'
+    } %}
+
+    {% include '_partials/article_toc.html.twig' %}
+
+    <div class="art-body">
+        <p>
+            The cheat sheet complements the <a href="{{ path('glossary') }}">glossary</a> and the <a href="{{ path('hub_reference') }}">reference hub</a>.
+            A single page links to the part of the book you need right now, so you do not have to remember how the content is structured.
+        </p>
+
+        <section id="decision-tree" aria-labelledby="decision-tree-heading">
+            <h2 id="decision-tree-heading" class="h-section"><span class="h-num">cs.01</span> Decision tree – what to use and when</h2>
+            <p>
+                The table maps a <strong>typical symptom or requirement</strong> to a <strong>pattern</strong>
+                and links to the chapter with the details. It is not exhaustive. It covers the 14 most common situations
+                where DDD answers with a specific pattern.
+            </p>
+
+            <div class="table-responsive">
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Situation</th>
+                        <th>Pattern</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>A complex domain at the core of the business</td>
+                        <td>Full DDD – strategic and tactical</td>
+                        <td><a href="{{ path('what_is_ddd') }}">What Is Domain-Driven Design</a> · <a href="{{ path('subdomains') }}">Subdomains: Core, Supporting, Generic</a></td>
+                    </tr>
+                    <tr>
+                        <td>Two or more Bounded Contexts that communicate with each other</td>
+                        <td>Context Map</td>
+                        <td><a href="{{ path('context_mapping') }}">Bounded Context and Context Mapping</a></td>
+                    </tr>
+                    <tr>
+                        <td>A legacy system you need to take data from</td>
+                        <td>Anti-Corruption Layer (ACL)</td>
+                        <td><a href="{{ path('context_mapping') }}#acl">Context Mapping – ACL</a></td>
+                    </tr>
+                    <tr>
+                        <td>A long-running process with compensation</td>
+                        <td>Saga / Process Manager</td>
+                        <td><a href="{{ path('sagas') }}">Sagas and Process Managers</a></td>
+                    </tr>
+                    <tr>
+                        <td>State is a sequence of events</td>
+                        <td>Event Sourcing</td>
+                        <td><a href="{{ path('event_sourcing') }}">Event Sourcing</a></td>
+                    </tr>
+                    <tr>
+                        <td>Separate reads and writes</td>
+                        <td>CQRS</td>
+                        <td><a href="{{ path('cqrs') }}">CQRS</a></td>
+                    </tr>
+                    <tr>
+                        <td>Writing state and publishing an event in one transaction</td>
+                        <td>Outbox Pattern</td>
+                        <td><a href="{{ path('outbox_pattern') }}">Outbox Pattern</a></td>
+                    </tr>
+                    <tr>
+                        <td>A composable domain rule</td>
+                        <td>Specification</td>
+                        <td><a href="{{ path('lesser_known_patterns') }}#specification">Specification Pattern</a></td>
+                    </tr>
+                    <tr>
+                        <td>Logic that does not belong in an entity</td>
+                        <td>Domain Service</td>
+                        <td><a href="{{ path('lesser_known_patterns') }}#domain-services">Domain Services</a></td>
+                    </tr>
+                    <tr>
+                        <td>Complex creation of an aggregate</td>
+                        <td>Factory</td>
+                        <td><a href="{{ path('lesser_known_patterns') }}#factories">Factories</a></td>
+                    </tr>
+                    <tr>
+                        <td>A workshop for discovering the domain</td>
+                        <td>Event Storming</td>
+                        <td><a href="{{ path('event_storming') }}">Event Storming and Domain Storytelling</a></td>
+                    </tr>
+                    <tr>
+                        <td>Reorganizing teams around Bounded Contexts</td>
+                        <td>Team Topologies</td>
+                        <td><a href="{{ path('team_topologies') }}">Conway's Law and Team Topologies</a></td>
+                    </tr>
+                    <tr>
+                        <td>Authorization at the use case level</td>
+                        <td>Symfony Voter</td>
+                        <td><a href="{{ path('authorization_in_ddd') }}#use-case-voter">Authorization – Voter</a></td>
+                    </tr>
+                    <tr>
+                        <td>Gradual migration from CRUD</td>
+                        <td>Strangler Fig Pattern</td>
+                        <td><a href="{{ path('migration_from_crud') }}">Migrating from CRUD to DDD</a></td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+
+            {% set _decision_note %}
+                <p>
+                    If your case matches none of the rows, start with
+                    <a href="{{ path('basic_concepts') }}">DDD Building Blocks</a> and continue along the reading paths below.
+                </p>
+            {% endset %}
+            {% include '_partials/callout.html.twig' with {
+                type: 'note',
+                body: _decision_note
+            } %}
+        </section>
+
+        <section id="symfony-mapping" aria-labelledby="symfony-mapping-heading">
+            <h2 id="symfony-mapping-heading" class="h-section"><span class="h-num">cs.02</span> Symfony ↔ DDD mapping (quick table)</h2>
+            <p>
+                A short version of the table for quick orientation. The <strong>full version</strong>, with links to anti-patterns and chapters,
+                is in the <a href="{{ path('glossary') }}#symfony-ddd-mapping">Symfony ↔ DDD mapping (extended table) section of the glossary</a>.
+            </p>
+
+            <div class="table-responsive">
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Symfony construct</th>
+                        <th>DDD concept</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Controller</code></td>
+                        <td>Driving adapter (HTTP)</td>
+                        <td>Domain logic does not belong here</td>
+                    </tr>
+                    <tr>
+                        <td><code>#[AsMessageHandler]</code> handler</td>
+                        <td>Application service (use case)</td>
+                        <td>One command = one handler; it delegates domain logic to the aggregate</td>
+                    </tr>
+                    <tr>
+                        <td><code>EventSubscriber</code> (Doctrine/Kernel)</td>
+                        <td>Infrastructure</td>
+                        <td>Not a domain event handler</td>
+                    </tr>
+                    <tr>
+                        <td>Domain event handler</td>
+                        <td>Application service</td>
+                        <td>Reacts to a domain event and leaves the decision to the aggregate or a domain service</td>
+                    </tr>
+                    <tr>
+                        <td><code>Entity</code> (with ORM)</td>
+                        <td>Aggregate root or entity</td>
+                        <td>Attribute mapping is the default; a separate persistence model is described in <a href="{{ path('implementation_in_symfony') }}#persisted-object-pattern">Persisted Object</a></td>
+                    </tr>
+                    <tr>
+                        <td><code>Repository</code> (Doctrine)</td>
+                        <td>Repository</td>
+                        <td>Interface in the domain, implementation in the infrastructure</td>
+                    </tr>
+                    <tr>
+                        <td><code>Voter</code></td>
+                        <td>Use case authorization</td>
+                        <td>The aggregate guards domain invariants, not the Voter</td>
+                    </tr>
+                    <tr>
+                        <td><code>Service</code> (autowire)</td>
+                        <td>Application, domain, or infrastructure service</td>
+                        <td>The kind of service must be clear from the code</td>
+                    </tr>
+                    <tr>
+                        <td><code>Form</code></td>
+                        <td>Input mapping</td>
+                        <td>Fills a command DTO and does not call aggregate methods</td>
+                    </tr>
+                    <tr>
+                        <td>Messenger transport (sync)</td>
+                        <td>In-process command and event bus</td>
+                        <td>Monolith</td>
+                    </tr>
+                    <tr>
+                        <td>Messenger transport (async)</td>
+                        <td>Asynchronous processing</td>
+                        <td>Across a context boundary, only integration events through the <a href="{{ path('outbox_pattern') }}">Outbox</a> (AMQP, Kafka)</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section id="false-friends" aria-labelledby="false-friends-heading">
+            <h2 id="false-friends-heading" class="h-section"><span class="h-num">cs.03</span> False friends – word traps</h2>
+            <p>
+                The same word means something different in DDD than in Symfony, PHP, or SQL. The table summarizes the 7 most common mix-ups.
+                The <strong>complete overview</strong>, with 9 entries and a more detailed discussion, is in the
+                <a href="{{ path('glossary') }}#false-friends">Overloaded terms – false friends section of the glossary</a>.
+            </p>
+
+            <div class="table-responsive">
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Term</th>
+                        <th>In DDD</th>
+                        <th>In Symfony / in general</th>
+                        <th>How to tell them apart</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>ACL</strong></td>
+                        <td>Anti-Corruption Layer</td>
+                        <td>Access Control List</td>
+                        <td>In DDD literature, always the former</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Repository</strong></td>
+                        <td>A domain collection of aggregates</td>
+                        <td>The Doctrine <code>EntityRepository</code> class</td>
+                        <td>A DDD repository is an interface; the Doctrine class is its implementation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Service</strong></td>
+                        <td>A stateless object (domain, application, or infrastructure service)</td>
+                        <td>A Symfony service (anything in the DI container)</td>
+                        <td>The kind of service belongs in the name or namespace</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Event</strong></td>
+                        <td>A domain event (<code>OrderPlaced</code>)</td>
+                        <td>A Symfony EventDispatcher event</td>
+                        <td>A Symfony event ≠ a domain event</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Entity</strong></td>
+                        <td>An object with identity in the domain</td>
+                        <td>A Doctrine entity (mapped through the ORM)</td>
+                        <td>A DDD entity can also live inside an aggregate</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Aggregate</strong></td>
+                        <td>A consistent cluster of objects</td>
+                        <td>An SQL aggregate function (<code>SUM</code>, <code>COUNT</code>)</td>
+                        <td>The meanings do not overlap, but they confuse beginners</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Domain</strong></td>
+                        <td>An area of business</td>
+                        <td>A translation domain in Twig (<code>messages</code>)</td>
+                        <td>Usually the DDD meaning</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
+
+        <section id="reading-paths" aria-labelledby="reading-paths-heading">
+            <h2 id="reading-paths-heading" class="h-section"><span class="h-num">cs.04</span> Reading paths – what to read by role</h2>
+            <p>
+                The book has {{ _ch|length }} chapters, and nobody has to read all of them. Below are four paths for typical
+                roles and situations. Each one respects the dependencies between chapters and leads from the basics to advanced topics.
+                Reading times come from the estimates in the book's table of contents.
+            </p>
+
+            {% set _path = ['what_is_ddd', 'basic_concepts', 'aggregate_design', 'implementation_in_symfony', 'testing_ddd'] %}
+            {% set _minutes = 0 %}{% for r in _path %}{% set _minutes = _minutes + _ch[r].time %}{% endfor %}
+            <h3 id="path-junior-heading">Junior PHP developer, first contact with DDD</h3>
+            <p>
+                If you have never worked with DDD and want to understand what it is about before you start refactoring
+                production code:
+            </p>
+            <ol>
+                {% for r in _path %}
+                <li><a href="{{ path(r) }}">{{ _ch[r].n }} – {{ _ch[r].t }}</a></li>
+                {% endfor %}
+            </ol>
+            <p>
+                <strong>Reading time:</strong> about {{ _minutes }} minutes. <strong>Goal:</strong> understand the vocabulary and know
+                what “aggregate” or “Bounded Context” means in a code review.
+            </p>
+
+            {% set _path = ['subdomains', 'context_mapping', 'event_storming', 'team_topologies', 'architectural_styles', 'microservices_and_ddd'] %}
+            {% set _minutes = 0 %}{% for r in _path %}{% set _minutes = _minutes + _ch[r].time %}{% endfor %}
+            <h3 id="path-architekt-heading">Architect on a new project</h3>
+            <p>
+                You are building a greenfield project and want to lay out the strategic design from the start: Bounded Contexts,
+                team topology, and integration patterns:
+            </p>
+            <ol>
+                {% for r in _path %}
+                <li><a href="{{ path(r) }}">{{ _ch[r].n }} – {{ _ch[r].t }}</a></li>
+                {% endfor %}
+            </ol>
+            <p>
+                <strong>Reading time:</strong> about {{ _minutes }} minutes. <strong>Goal:</strong> a complete picture for an architecture
+                review and a roadmap.
+            </p>
+
+            {% set _path = ['what_is_ddd', 'event_storming', 'basic_concepts', 'aggregate_design', 'migration_from_crud', 'anti_patterns'] %}
+            {% set _minutes = 0 %}{% for r in _path %}{% set _minutes = _minutes + _ch[r].time %}{% endfor %}
+            <h3 id="path-migrace-heading">Migrating an existing Symfony project</h3>
+            <p>
+                You have a production CRUD application in Symfony and want to move it to DDD gradually, without rewriting it all at once:
+            </p>
+            <ol>
+                <li><a href="{{ path('what_is_ddd') }}">{{ _ch.what_is_ddd.n }} – {{ _ch.what_is_ddd.t }}</a></li>
+                <li><a href="{{ path('event_storming') }}">{{ _ch.event_storming.n }} – {{ _ch.event_storming.t }}</a> (discovering the implicit domain)</li>
+                <li><a href="{{ path('basic_concepts') }}">{{ _ch.basic_concepts.n }} – {{ _ch.basic_concepts.t }}</a></li>
+                <li><a href="{{ path('aggregate_design') }}">{{ _ch.aggregate_design.n }} – {{ _ch.aggregate_design.t }}</a></li>
+                <li><a href="{{ path('migration_from_crud') }}">{{ _ch.migration_from_crud.n }} – {{ _ch.migration_from_crud.t }}</a> (including the <a href="{{ path('migration_from_crud') }}#refactoring-kucharka">refactoring cookbook</a>)</li>
+                <li><a href="{{ path('anti_patterns') }}">{{ _ch.anti_patterns.n }} – {{ _ch.anti_patterns.t }}</a></li>
+            </ol>
+            <p>
+                <strong>Reading time:</strong> about {{ _minutes }} minutes, then weeks of refactoring. <strong>Goal:</strong> a
+                concrete plan for the first five pull requests of the migration.
+            </p>
+
+            {% set _path = ['cqrs', 'event_sourcing', 'sagas', 'outbox_pattern', 'testing_ddd'] %}
+            {% set _minutes = 0 %}{% for r in _path %}{% set _minutes = _minutes + _ch[r].time %}{% endfor %}
+            <h3 id="path-techlead-heading">Tech lead before a release</h3>
+            <p>
+                Before a production release, you want to be sure the infrastructure patterns (CQRS, Event Sourcing, sagas,
+                and Outbox) are built correctly and tested:
+            </p>
+            <ol>
+                {% for r in _path %}
+                <li><a href="{{ path(r) }}">{{ _ch[r].n }} – {{ _ch[r].t }}</a></li>
+                {% endfor %}
+            </ol>
+            <p>
+                <strong>Reading time:</strong> about {{ _minutes }} minutes. <strong>Goal:</strong> a checklist for the
+                pre-release review.
+            </p>
+        </section>
+
+        <section id="must-read" aria-labelledby="must-read-heading">
+            <h2 id="must-read-heading" class="h-section"><span class="h-num">cs.05</span> External resources worth reading</h2>
+            <p>
+                Five books and three talks for anyone who wants to use DDD seriously.
+                The <strong>complete bibliography</strong> (articles, repositories, courses, communities, and official documentation)
+                is on a separate page, <a href="{{ path('resources') }}">Resources</a>.
+            </p>
+
+            <h3 id="must-read-books-heading">Five books</h3>
+            <div class="table-responsive">
+            <table class="glossary-table">
+                <thead>
+                    <tr>
+                        <th>Author</th>
+                        <th>Title</th>
+                        <th>Why read it</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Eric Evans (2003)</td>
+                        <td><em>Domain-Driven Design: Tackling Complexity in the Heart of Software</em></td>
+                        <td>The founding book. The vocabulary of the whole field.</td>
+                    </tr>
+                    <tr>
+                        <td>Vaughn Vernon (2013)</td>
+                        <td><em>Implementing Domain-Driven Design</em></td>
+                        <td>A practical follow-up to Evans: implementation patterns and CQRS.</td>
+                    </tr>
+                    <tr>
+                        <td>Vaughn Vernon (2016)</td>
+                        <td><em>Domain-Driven Design Distilled</em></td>
+                        <td>A concise digest for readers who hesitate to invest time in the full <em>Implementing DDD</em>.</td>
+                    </tr>
+                    <tr>
+                        <td>Vlad Khononov (2021)</td>
+                        <td><em>Learning Domain-Driven Design</em></td>
+                        <td>A view from 18 years after Evans. It gives more room to strategic design and to deciding where DDD pays off.</td>
+                    </tr>
+                    <tr>
+                        <td>Greg Young (2010)</td>
+                        <td><em>CQRS Documents</em> (free PDF)</td>
+                        <td>The original texts by the author who described CQRS. Dense and precise.</td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+
+            <h3 id="must-read-talks-heading">Three talks</h3>
+            <ol>
+                <li>
+                    <a href="https://www.youtube.com/watch?v=dnUFEg68ESM" target="_blank" rel="noopener noreferrer">Eric Evans – Tackling Complexity in the Heart of Software</a>
+                    (DDD Europe keynote, ~55 min). A shorter account of the ideas from the book of the same name. If you have no time for the book, at least watch the talk.
+                </li>
+                <li>
+                    <a href="https://www.youtube.com/watch?v=JHGkaShoyNs" target="_blank" rel="noopener noreferrer">Greg Young – CQRS and Event Sourcing</a>
+                    (Code on the Beach 2014, ~65 min). Using practical cases, Young shows when it makes sense to separate commands from queries and when to go all the way to event-based storage.
+                </li>
+                <li>
+                    <a href="https://www.youtube.com/watch?v=SUiWfhAhgQw" target="_blank" rel="noopener noreferrer">Jimmy Bogard – Vertical Slice Architecture</a>
+                    (NDC, ~60 min). The case for vertical slices instead of horizontal layers. It concerns how code is organized inside a Bounded Context.
+                </li>
+            </ol>
+        </section>
+
+        <p>
+            Concrete implementation examples are in <a href="{{ path('practical_examples') }}">Practical Examples</a>
+            and in the chapter <a href="{{ path('implementation_in_symfony') }}">Implementation in Symfony 8</a>.
+            A more detailed vocabulary is in the <a href="{{ path('glossary') }}">Glossary</a>.
+        </p>
+    </div>
+</article>
+{% endblock %}
+
+{% block toc %}<p class="toc-title">On this page</p>{% endblock %}

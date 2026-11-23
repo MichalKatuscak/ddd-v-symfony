@@ -1,0 +1,26 @@
+@startuml saga_state_machine-en
+!include ../theme.iuml
+
+title OrderProcessManager state machine
+
+[*] --> AwaitingPayment : OrderPlaced
+
+AwaitingPayment --> AwaitingStockReservation : PaymentSucceeded
+AwaitingPayment --> Failed : PaymentFailed
+
+AwaitingStockReservation --> AwaitingShipment : StockReserved
+AwaitingStockReservation --> Compensating : StockReservationFailed
+
+AwaitingShipment --> Completed : ShipmentCreated
+
+Compensating --> Failed : compensation done
+
+Completed --> [*]
+Failed --> [*]
+
+note right of Compensating
+  RefundCustomer
+  CancelOrder
+end note
+
+@enduml

@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DDD in Practice and Operations | DDD Symfony 8{% endblock %}
+{% block meta_description %}Six chapters on what actually happens when DDD meets legacy code, deadlines, and a team: testing, migrating from CRUD, microservices, pain points, anti-patterns, and when not to use DDD.{% endblock %}
+{% block breadcrumb_name %}Practice{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "DDD in Practice and Operations",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · PRACTICE AND OPERATIONS',
+        hub_h_main: 'Practice and operations,',
+        hub_h_em: 'where it hurts and where it breaks.',
+        hub_deck: 'This section tests the theory against real projects. <strong>Testing</strong> covers unit, integration, asynchronous, and architecture tests. <strong>Migrating from CRUD</strong> describes a gradual transition with the Strangler Fig Pattern. <strong>DDD and microservices</strong> addresses when a Bounded Context should become its own service and when to stay with a modular monolith. <strong>Where it hurts</strong>, <strong>anti-patterns</strong> and <strong>when not to use DDD</strong> collect the notes that usually come up only in code review.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Prerequisites', v: 'Tactics · architecture · patterns' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART V',
+        hub_part_title: 'Tests · migration · services · traps',
+        hub_part_sub: 'the reality behind the diagrams',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

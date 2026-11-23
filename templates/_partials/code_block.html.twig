@@ -22,12 +22,12 @@
         <span class="code-dot" data-lang="{{ language }}">{{ language }}</span>
         <span class="code-file">{{ filename }}</span>
         <span class="code-spacer"></span>
-        <button class="code-copy" type="button" data-copy aria-label="Kopírovat kód">
+        <button class="code-copy" type="button" data-copy aria-label="{{ 'code.copy_label'|trans }}">
             <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
                 <rect x="2.5" y="2.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1"/>
                 <rect x="4.5" y="4.5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1"/>
             </svg>
-            <span class="code-copy-label" aria-live="polite">Kopírovat</span>
+            <span class="code-copy-label" aria-live="polite">{{ 'code.copy'|trans }}</span>
         </button>
     </header>
     {# tabindex="0" činí scrollable code container fokusovatelný klávesnicí (axe a11y). #}

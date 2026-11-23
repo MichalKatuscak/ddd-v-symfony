@@ -1,8 +1,8 @@
 {# Desktop: sticky levostranná TOC. Mobile (<900px): kolapsovatelný <details>. #}
 {# Oba seznamy plní article-toc.js z <h2> v .art-body. #}
 {# <nav> místo <aside> — sémantika navigace; aria-label rozlišuje od main nav. #}
-<nav class="toc" data-toc-target aria-label="Obsah kapitoly">
-    <div class="toc-label">Obsah kapitoly</div>
+<nav class="toc" data-toc-target aria-label="{{ 'chapter.toc'|trans }}">
+    <div class="toc-label">{{ 'chapter.toc'|trans }}</div>
     <ol class="toc-list" data-toc-list>
         {# Naplní article-toc.js #}
     </ol>
@@ -10,7 +10,7 @@
 
 <details class="toc-m" data-toc-mobile>
     <summary class="toc-m-summary">
-        <span class="toc-m-label">Obsah kapitoly</span>
+        <span class="toc-m-label">{{ 'chapter.toc'|trans }}</span>
         <span class="toc-m-count" data-toc-count aria-hidden="true"></span>
         <svg class="toc-m-chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
             <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -23,7 +23,7 @@
 
 {# Plovoucí tlačítko „Obsah kapitoly" – dostupné během čtení na mobilu. #}
 <div class="toc-fab" data-toc-fab>
-    <button class="toc-fab-btn" type="button" data-toc-fab-toggle aria-expanded="false" aria-controls="toc-fab-panel" aria-label="Obsah kapitoly">
+    <button class="toc-fab-btn" type="button" data-toc-fab-toggle aria-expanded="false" aria-controls="toc-fab-panel" aria-label="{{ 'chapter.toc'|trans }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <line x1="8" y1="7" x2="20" y2="7"/>
             <line x1="8" y1="12" x2="20" y2="12"/>
@@ -32,7 +32,7 @@
         </svg>
     </button>
     <div class="toc-fab-panel" id="toc-fab-panel" data-toc-fab-panel hidden>
-        <div class="toc-fab-head">Obsah kapitoly</div>
+        <div class="toc-fab-head">{{ 'chapter.toc'|trans }}</div>
         <ol class="toc-list toc-fab-list" data-toc-list>
             {# Naplní article-toc.js #}
         </ol>

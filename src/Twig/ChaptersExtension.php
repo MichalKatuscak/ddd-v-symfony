@@ -6,6 +6,8 @@ namespace App\Twig;
 
 use App\Catalog\Chapters;
 use App\Catalog\VideoCourse;
+use App\I18n\Locale;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -17,21 +19,32 @@ final class ChaptersExtension extends AbstractExtension
         'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec',
     ];
 
-    /** Memoizace v rámci requestu – skenuje se jen jednou. */
-    private ?string $lastModified = null;
+    private const MONTHS_EN = [
+        1 => 'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+
+    /** @var array<string, string> Memoizace v rámci requestu (podle jazyka) – skenuje se jen jednou. */
+    private array $lastModified = [];
 
     public function __construct(
         private readonly string $projectDir,
         private readonly VideoCourse $videoCourse,
+        private readonly ?RequestStack $requestStack = null,
     ) {}
+
+    private function locale(): string
+    {
+        return Locale::normalize($this->requestStack?->getCurrentRequest()?->getLocale());
+    }
 
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('ddd_chapters',          static fn(): array => Chapters::all()),
-            new TwigFunction('ddd_extras',            static fn(): array => Chapters::extras()),
-            new TwigFunction('ddd_chapters_by_group', static fn(string $group): array => Chapters::byGroup($group)),
-            new TwigFunction('ddd_chapter_neighbors', static fn(string $route): array => Chapters::neighbors($route)),
+            new TwigFunction('ddd_chapters',          fn(): array => Chapters::all($this->locale())),
+            new TwigFunction('ddd_extras',            fn(): array => Chapters::extras($this->locale())),
+            new TwigFunction('ddd_chapters_by_group', fn(string $group): array => Chapters::byGroup($group, $this->locale())),
+            new TwigFunction('ddd_chapter_neighbors', fn(string $route): array => Chapters::neighbors($route, $this->locale())),
             new TwigFunction('ddd_last_modified',     fn(): string => $this->lastModified()),
             new TwigFunction('ddd_og_image',          fn(string $path): ?string => $this->ogImage($path)),
         ];
@@ -60,12 +73,13 @@ final class ChaptersExtension extends AbstractExtension
      */
     private function lastModified(): string
     {
-        if ($this->lastModified !== null) {
-            return $this->lastModified;
+        $locale = $this->locale();
+        if (isset($this->lastModified[$locale])) {
+            return $this->lastModified[$locale];
         }
 
         $latest = null;
-        foreach (glob($this->projectDir . '/content/chapters/*.md') ?: [] as $file) {
+        foreach (glob($this->projectDir . '/' . Locale::chapterDir($locale) . '/*.md') ?: [] as $file) {
             $raw = file_get_contents($file);
             if ($raw === false) {
                 continue;
@@ -78,7 +92,8 @@ final class ChaptersExtension extends AbstractExtension
             }
         }
 
-        foreach ($this->videoCourse->released() as $episode) {
+        // Videokurz je český – do data anglické verze se nepočítá.
+        foreach ($locale === Locale::DEFAULT ? $this->videoCourse->released() : [] as $episode) {
             $iso = $episode['publishedIso'] ?? null;
             if ($iso === null) {
                 continue;
@@ -92,12 +107,13 @@ final class ChaptersExtension extends AbstractExtension
         }
 
         if ($latest === null) {
-            return $this->lastModified = '';
+            return $this->lastModified[$locale] = '';
         }
 
-        $month = (int) substr($latest, 4, 2);
-        $year  = substr($latest, 0, 4);
+        $month  = (int) substr($latest, 4, 2);
+        $year   = substr($latest, 0, 4);
+        $months = $locale === Locale::EN ? self::MONTHS_EN : self::MONTHS_CS;
 
-        return $this->lastModified = self::MONTHS_CS[$month] . ' ' . $year;
+        return $this->lastModified[$locale] = $months[$month] . ' ' . $year;
     }
 }

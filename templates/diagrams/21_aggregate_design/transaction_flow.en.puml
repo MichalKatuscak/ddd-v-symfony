@@ -1,0 +1,42 @@
+@startuml transaction_flow-en
+!include ../theme.iuml
+
+title Transaction flow: one aggregate per transaction + saga via events
+
+actor "Client" as user
+participant "Application\n(InitiateTransferHandler)" as app
+database "DB" as db
+queue "Outbox\n+ Messenger" as bus
+participant "Saga\n(TransferSaga)" as saga
+
+== Transaction 1: withdrawal from the source account (aggregate A) ==
+user -> app : InitiateTransfer(sourceId, targetId, amount)
+app -> db : begin
+app -> db : SELECT account WHERE id = sourceId\n(also loads version)
+app -> db : UPDATE account SET balance = ..., version = version + 1\nWHERE id = ? AND version = ?\n(optimistic lock)
+app -> db : INSERT outbox(MoneyWithdrawn)
+app -> db : commit
+app --> user : 202 Accepted (transferId)
+
+== Asynchronously: outbox relay ==
+db -> bus : MoneyWithdrawn
+
+== Transaction 2: deposit to the target account (aggregate B, separate) ==
+bus -> saga : MoneyWithdrawn
+saga -> db : begin
+saga -> db : UPDATE account SET balance = ..., version = version + 1\nWHERE id = targetId AND version = ?\n(another aggregate, another transaction)
+saga -> db : commit
+
+note over saga, db
+  If the deposit fails, the saga returns
+  the money to the source account in
+  another transaction (compensation, refund).
+end note
+
+note over app, saga
+  No transaction crosses
+  an aggregate boundary. Sagas handle
+  consistency between aggregates.
+end note
+
+@enduml

@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}DDD Foundations and Strategy | DDD Symfony 8{% endblock %}
+{% block meta_description %}Five chapters that start every encounter with Domain-Driven Design: philosophy and Ubiquitous Language, subdomains, Bounded Context and Context Mapping, Event Storming, and Team Topologies.{% endblock %}
+{% block breadcrumb_name %}Foundations and strategy{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "url": "{{ app.request.schemeAndHttpHost }}{{ app.request.pathInfo }}",
+    "name": "DDD Foundations and Strategy",
+    "description": "{{ block('meta_description')|escape('js') }}",
+    "inLanguage": "en",
+    "isPartOf": {
+        "@type": "WebSite",
+        "name": "DDD Architecture in Symfony 8",
+        "url": "{{ url('homepage') }}"
+    }
+}
+</script>
+{% endblock %}
+
+{% set total_time = 0 %}{% for c in hub_chapters %}{% set total_time = total_time + c.time %}{% endfor %}
+{% set updated = "now"|date("F j, Y") %}
+
+{% block body %}
+    {% include '_partials/hub.html.twig' with {
+        hub_eyebrow: 'GUIDE · SECTION · FOUNDATIONS AND STRATEGY',
+        hub_h_main: 'Foundations and strategy,',
+        hub_h_em: 'before you draw the first class.',
+        hub_deck: 'The opening part of the guide. It starts with philosophy and a shared language, moves on to subdomains, Bounded Contexts, and the relationships between them, and closes with the workshops that uncover the domain and a look at team structure as part of the architecture. Come back here whenever a discussion about code drifts from concepts to opinions.',
+        hub_meta: [
+            { k: 'Chapters', v: hub_chapters|length },
+            { k: 'Reading', v: '~' ~ total_time ~ ' min' },
+            { k: 'Prerequisites', v: 'none' },
+            { k: 'Updated', v: updated }
+        ],
+        hub_part: 'PART I',
+        hub_part_title: 'Philosophy · subdomains · BC · workshops · teams',
+        hub_part_sub: 'what to settle before code',
+        hub_chapters: hub_chapters
+    } only %}
+{% endblock %}

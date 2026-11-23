@@ -1,0 +1,53 @@
+@startuml strangler_fig-en
+!include ../theme.iuml
+
+title Strangler Fig: gradual CRUD → DDD migration without a big-bang rewrite
+
+skinparam rectangle {
+  BackgroundColor #161A22
+  BorderColor #3D424E
+  FontColor #E6E8EC
+}
+
+rectangle "Phase 0: Legacy CRUD\n(starting point)" as p0 {
+  rectangle "Monolithic\nCRUD application" as p0_app #1B202A
+  rectangle "User\nrequests" as p0_user #11141A
+  p0_user -[#F0A456]-> p0_app
+}
+
+rectangle "Phase 1: Routing layer\n(Strangler Facade)" as p1 {
+  rectangle "Strangler\nFacade\n(reverse proxy)" as p1_strangler #1B202A
+  rectangle "Legacy CRUD" as p1_legacy #11141A
+  rectangle "DDD module\nUserManagement" as p1_new #1B202A
+  p1_strangler -[#F0A456]-> p1_legacy : most routes
+  p1_strangler -[#F0A456]-> p1_new : /register,\n/users/$id
+}
+
+rectangle "Phase 2: Gradual extraction\n(BC by BC)" as p2 {
+  rectangle "Strangler\nFacade" as p2_strangler #1B202A
+  rectangle "Legacy CRUD\n(the rest)" as p2_legacy #11141A
+  rectangle "UserManagement" as p2_um #1B202A
+  rectangle "Ordering" as p2_ord #1B202A
+  rectangle "Catalog" as p2_cat #1B202A
+  p2_strangler -[#F0A456]-> p2_legacy : reporting only
+  p2_strangler -[#F0A456]-> p2_um
+  p2_strangler -[#F0A456]-> p2_ord
+  p2_strangler -[#F0A456]-> p2_cat
+}
+
+rectangle "Phase 3: Legacy retired" as p3 {
+  rectangle "DDD application\n(fully migrated)" as p3_ddd #1B202A
+  rectangle "Strangler Facade\n(removed)" as p3_facade #11141A
+  p3_ddd -[#7A5530,dashed]-> p3_facade : retire
+}
+
+p0 -[#F0A456]-> p1 : 1. workshop\n2. proxy rollout
+p1 -[#F0A456]-> p2 : extracting 1 BC\nat a time\n(weeks–months)
+p2 -[#F0A456]-> p3 : last BC\nmigrates, legacy off
+
+note bottom of p3
+  Key: every phase is deployable and testable
+  in isolation. No “big migration” over a weekend.
+end note
+
+@enduml

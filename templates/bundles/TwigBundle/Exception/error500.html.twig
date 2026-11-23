@@ -1,13 +1,11 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Interní chyba serveru | Architektura DDD v Symfony 8{% endblock %}
-{% block meta_description %}Na serveru došlo k neočekávané chybě.{% endblock %}
-
+{% block title %}{{ 'error.e500_page'|trans }} | {{ 'site.name'|trans }}{% endblock %}
+{% block meta_description %}{{ 'error.e500_meta'|trans }}{% endblock %}
 {% block body %}
     {% include '_partials/error.html.twig' with {
         code: '500',
-        eyebrow: 'Chyba serveru',
-        title: 'Něco se pokazilo na naší straně',
-        description: 'Při zpracování požadavku došlo k neočekávané chybě. Zkuste prosím obnovit stránku za chvíli, nebo se vraťte na úvod a vyberte kapitolu znovu.'
+        eyebrow: 'error.e500_eyebrow'|trans,
+        title: 'error.e500_title'|trans,
+        description: 'error.e500_desc'|trans
     } only %}
 {% endblock %}

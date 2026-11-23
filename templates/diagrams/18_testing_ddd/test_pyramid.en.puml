@@ -1,0 +1,46 @@
+@startuml test_pyramid-en
+!include ../theme.iuml
+
+title Test pyramid for a DDD application
+
+skinparam rectangle {
+  BackgroundColor $BG_ALT
+  BorderColor $STROKE
+  FontColor $FG
+}
+
+rectangle "End-to-end (E2E)\n5% of tests\n– critical flows only\n– Symfony Panther / Cypress" as e2e #260000
+rectangle "Integration (Kernel)\n15% of tests\n– Symfony KernelTestCase\n– Doctrine in-memory / SQLite\n– Command + Query handlers" as int #1B202A
+rectangle "Component (BC)\n30% of tests\n– module/BC isolated\n– in-memory repository\n– Application Services" as comp #1B202A
+rectangle "Unit\n50% of tests\n– plain PHPUnit\n– Aggregate, VO, Domain Service\n– no framework, no DB\n– fast (ms)" as unit #102B00
+
+unit -[#F0A456]up-> comp
+comp -[#F0A456]up-> int
+int -[#F0A456]up-> e2e
+
+note right of unit
+  The **domain layer** in DDD is plain PHP.
+  Aggregate invariant test = unit test.
+  No EntityManager, no Symfony container.
+end note
+
+note right of comp
+  **Aggregate + Application Service** in a BC.
+  In-memory repository to test coordination.
+  Validates the use case, not framework integration.
+end note
+
+note right of int
+  **Real container, real DB.**
+  Checks that the Doctrine mapping works,
+  a unique constraint throws the right exception,
+  the outbox stores the event in the same transaction.
+end note
+
+note right of e2e
+  Expensive (running a browser, full stack).
+  They cover ONLY business-critical scenarios:
+  “registration → login”, “checkout → payment”.
+end note
+
+@enduml

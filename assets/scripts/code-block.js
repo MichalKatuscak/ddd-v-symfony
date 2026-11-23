@@ -1,6 +1,7 @@
 // ──────────────────────────────────────────────────────────────────────────
 // Code block — copy button; zvýraznění i řádky (.ln) renderuje server
 // ──────────────────────────────────────────────────────────────────────────
+import { t } from './i18n.js';
 
 // Scrollable region a11y: tabindex="0" na .table-responsive (overflow-x: auto),
 // aby keyboard users mohli scrollovat. Code-body má tabindex="0" už v partialu
@@ -49,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const label = btn.querySelector('.code-copy-label');
     if (!label) return;
     const original = label.textContent;
-    label.textContent = 'zkopírováno ✓';
+    label.textContent = t('code.copied');
     btn.classList.add('code-copied');
     setTimeout(function () {
       label.textContent = original;

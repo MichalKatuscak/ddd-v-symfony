@@ -1,0 +1,33 @@
+@startuml event_store_replay-en
+!include ../theme.iuml
+
+title Event Sourcing: replaying an aggregate from the event stream
+
+participant "Repository" as repo
+database "Event Store\n(events table)" as es
+participant "EventSourcedAggregate\n(Order)" as agg
+
+repo -> es : SELECT * FROM events\nWHERE aggregate_id = $id\nORDER BY version ASC
+es --> repo : [OrderPlaced, ItemAdded, ItemAdded,\n OrderConfirmed, OrderPaid, OrderShipped]
+
+note right of repo
+  The stream carries the complete history.
+  Aggregate state = projection of all events.
+end note
+
+repo -> agg : new Order() (empty)
+
+loop for each event in order
+  repo -> agg : apply(event)
+  agg -> agg : update internal state\nwithout emitting new events
+end
+
+repo --> agg : aggregate in the state after\nall events (current state)
+
+note over agg
+  The aggregate is now as if it had gone
+  through the original sequence, but WITHOUT side effects.
+  No new events were created.
+end note
+
+@enduml

@@ -7,7 +7,7 @@ meta_description: "Layered, Hexagonal, Onion nebo Clean Architecture? Kdy který
 meta_keywords: "Hexagonal Architecture, Ports and Adapters, Onion Architecture, Clean Architecture, Layered Architecture, Vertical Slice, DDD, Symfony, Cockburn, Palermo, Martin, Dependency Rule"
 og_type: article
 published: "2026-04-29"
-modified: 2026-09-29
+modified: "2026-11-22"
 breadcrumb_name: Architektonické styly
 schema_type: TechArticle
 schema_headline: "Architektonické styly: Hexagonal, Onion, Clean – co si vybrat"
@@ -1110,7 +1110,7 @@ Většina příkladů v knize používá vertikální slice s těmito konvencemi
 
 ### Co Vertical Slice mění {#vs-rozdil-heading}
 
-- **Adresářová struktura** – místo `Controller/, Service/, Domain/, Infrastructure/` máte `Ordering/PlaceOrder/, Ordering/CancelOrder/, Ordering/GetOrderHistory/`.
+- **Adresářová struktura** – místo `Controller/, Service/, Domain/, Infrastructure/` na nejvyšší úrovni máte `Ordering/PlaceOrder/, Ordering/CancelOrder/, Ordering/GetOrderHistory/` vedle sdíleného `Ordering/Domain/`.
 - Závislosti mezi feature klesají na minimum. Každá feature je téměř samostatná; sdílí se jen agregáty, hodnotové objekty a sběrnice (event bus, command bus).
 - Diff jedné feature sedí většinou v jednom adresáři, takže recenzent vidí při code review celý use case na jednom místě. Mimo slice sahá, jen když mění sdílený doménový model.
 - Akceptační test pokryje celý slice najednou (HTTP request → response) bez mockování jednotlivých vrstev.

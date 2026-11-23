@@ -7,7 +7,7 @@ meta_description: "Základní stavební kameny taktického DDD: entity, hodnotov
 meta_keywords: "DDD koncepty, entity, hodnotové objekty, value objects, kořeny agregátů, aggregate roots, doménové služby, repozitáře, doménové události, Symfony implementace"
 og_type: article
 published: "2025-04-24"
-modified: 2026-09-28
+modified: "2026-11-22"
 breadcrumb_name: Základní koncepty
 schema_type: TechArticle
 schema_headline: "Základní koncepty Domain-Driven Design"
@@ -43,7 +43,8 @@ jazyk je jednotný slovník, na kterém se vývojáři domluví s doménovými e
 a který pak důsledně platí v kódu, dokumentaci i běžné konverzaci
 [[2]](https://martinfowler.com/bliki/UbiquitousLanguage.html).
 Proč jazyk vzniká a jak se buduje, popisuje kapitola [Co je DDD](/co-je-ddd); kde jeden
-jazyk končí a začíná druhý, určuje hranice kontextu z [Context Mappingu](/context-mapping).
+jazyk končí a začíná druhý, určuje hranice Bounded Contextu (sekce [06.01](#bounded-contexts));
+vztahy mezi kontexty rozebírá [Context Mapping](/context-mapping).
 
 :::diagram{fig="06.2-A" title="Všudypřítomný jazyk" src="images/diagrams/4_ubiquitous_language/diagram.svg"}
 :::
@@ -557,7 +558,7 @@ final class Order
     public function totalAmount(): Money
     {
         if ($this->items === []) {
-            throw EmptyOrderException::cannotBePlaced();
+            throw EmptyOrderException::hasNoItems();
         }
 
         $total = $this->items[0]->unitPrice->multiply($this->items[0]->quantity);
