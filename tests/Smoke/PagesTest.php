@@ -61,14 +61,18 @@ final class PagesTest extends WebTestCase
     public function testUnreleasedEpisodeReturns404(): void
     {
         $client = self::createClient();
-        // Nezveřejněný díl (bere se z katalogu, napevno zvolený díl časem vyjde) a neexistující 99 vracejí 404.
+        $client->request('GET', '/videokurz/99');
+        self::assertResponseStatusCodeSame(404, '/videokurz/99');
+
+        // Nezveřejněný díl se bere z katalogu (napevno zvolený díl časem vyjde).
         $course = self::getContainer()->get(\App\Catalog\VideoCourse::class);
         $unreleased = array_values(array_filter($course->all(), static fn(array $e): bool => !$e['released']));
-        self::assertNotEmpty($unreleased, 'Všechny díly jsou zveřejněné – test nemá co ověřit.');
-        foreach (['/videokurz/' . $unreleased[0]['ep'], '/videokurz/99'] as $path) {
-            $client->request('GET', $path);
-            self::assertResponseStatusCodeSame(404, $path);
+        if ([] === $unreleased) {
+            self::markTestSkipped('Všechny díly jsou zveřejněné, případ nezveřejněného dílu není co ověřit.');
         }
+        $path = '/videokurz/' . $unreleased[0]['ep'];
+        $client->request('GET', $path);
+        self::assertResponseStatusCodeSame(404, $path);
     }
 
     public function testChapterWithReleasedEpisodeEmbedsFacadeOnly(): void
